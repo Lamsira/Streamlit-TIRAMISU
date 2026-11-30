@@ -183,7 +183,6 @@ def page_translation():
                 st.success(
                     f"Translation **{mech_from}** into **{mech_to}** done "
                     f"(maximum number of permutations: {max_perm})."
-                    f"{[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
                 )
             except Exception as e:
                 st.error(f"Translation **{mech_from}** → **{mech_to}** failed: {e}")
@@ -218,10 +217,13 @@ def page_translation():
             if iso_groups.translations != {}:
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
-                    
+                    st.success(f"1 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                     )
                     for sub_group in iso_groups.translations:
                         col_key, col_sel, col_status, col_plot = st.columns([1, 2, 1, 2])
                         with col_key:
+                            st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                        )
                             st.write(sub_group)
                         with col_sel:
                             st.selectbox(
