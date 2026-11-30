@@ -209,6 +209,8 @@ def page_translation():
  #                           )
 
     result = st.session_state.get("translation_result")
+    st.sucess(f"{[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                )
     if result:
         for iso_groups in result:
             name=''.join(x+str(y) for x,y in iso_groups.atomic_composition)
