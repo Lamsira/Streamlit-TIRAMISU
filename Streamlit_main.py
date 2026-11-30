@@ -239,7 +239,7 @@ def page_translation():
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
                             if choice != " ":
                                 st.success(f"1 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                     )
+                     )          st.success(f"2 {[x for x in iso_groups.model1_species]}")
 
                                 st.write(iso_groups.model1_species)
                                 st.write(iso_groups.model2_species)
