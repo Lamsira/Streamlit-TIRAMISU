@@ -239,6 +239,8 @@ def page_translation():
                                 import pandas as pd
 
                                 st.write(iso_groups.model1_species)
+                                st.write(iso_groups.model2_species)
+
                                 spe1=iso_groups.return_species(sub_group, 1)
                                 spe2=iso_groups.return_species(choice, 2)
                                 
