@@ -8,6 +8,7 @@ Created on Wed Nov 25 16:16:23 2026
 import streamlit as st
 import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
+import matplotlib.pyplot as plt
 import chardet
 import numpy as np
 import pandas as pd
@@ -251,6 +252,28 @@ def page_translation():
                                 G_diff=np.array(G_model1)-np.array(G_model2)
                                 
                                 st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=120)
+                    col_check, col_chart = st.columns([1, 4])
+                    with col_check:
+                        st.markdown("**Species**")
+                        for sp in _species_list(iso_groups.model1_species) + _species_list(iso_groups.model2_species):
+                            st.checkbox(sp.name, value=True, key=f"chk_{name}_{sp.name}")
+                    with col_chart:
+                        fig, ax = plt.subplots(figsize=(7, 3))
+                        for container, ls in (
+                            (iso_groups.model1_species, "-"),
+                            (iso_groups.model2_species, "--"),
+                        ):
+                            for sp in _species_list(container):
+                                if st.session_state.get(f"chk_{name}_{sp.name}", True):
+                                    data = sp.plot_data()
+                                    g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
+                                    ax.plot(data["T"], g, linestyle=ls, label=sp.name)
+                        ax.set_xlabel("T (K)")
+                        ax.set_ylabel("G/RT")
+                        fig.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
+                        fig.subplots_adjust(right=0.75)
+                        st.pyplot(fig)
+                
 # ============================================================
 # 2. DONNÉES
 # ============================================================
