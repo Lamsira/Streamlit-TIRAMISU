@@ -248,7 +248,7 @@ def page_translation():
                                 G_model1 = [x for x,y in zip(spe1.G_new(temp),temp)]
                                 G_model2 = [x for x,y in zip(spe2.G_new(temp),temp)]
                                 
-                                G_diff=(np.array(G_model1)-np.array(G_model2))/np.array(G_model1)
+                                G_diff=np.array(G_model1)-np.array(G_model2)
                                 
                                 st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=120)
 # ============================================================
