@@ -192,9 +192,10 @@ def page_translation():
     if result:
         for iso_groups in result:
             name=''.join(x+str(y) for x,y in iso_groups.atomic_composition)
-            with st.container(border=True):
-                st.markdown(f"atomic composition: `{name}`")
-                if iso_groups.translations != {}:
+            
+            if iso_groups.translations != {}:
+                with st.container(border=True):
+                    st.markdown(f"atomic composition: `{name}`")
                     for sub_group in iso_groups.translations:
                         col_key, col_sel = st.columns([1, 2])
                         with col_key:
