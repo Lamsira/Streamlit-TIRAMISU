@@ -238,17 +238,14 @@ def page_translation():
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
                             if choice != " ":
-                                st.success(f"1 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                                 )          
-                                st.success(f"2 {[x for x in iso_groups.model1_species]}")
+                                
+                                st.success(f"2 {iso_groups.model1_species}")
                                 st.write(iso_groups.model1_species)
                                 st.write(iso_groups.model2_species)
-                                st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                     )
+                                st.success(f"3 {iso_groups.model1_species}")
                                 spe1=iso_groups.return_species(sub_group, 1)
                                 spe2=iso_groups.return_species(choice, 2)
-                                st.success(f"3 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                     )
+
                                 low_temp = max(spe1.temp_list[0], spe2.temp_list[0])
                                 high_temp = min(spe1.temp_list[2], spe2.temp_list[2])
                                 temp = np.linspace(low_temp, high_temp, 350)
