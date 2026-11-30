@@ -256,7 +256,7 @@ def page_translation():
                     with col_check:
                         st.markdown("**Species**")
                         for sp in iso_groups.model1_species+iso_groups.model2_species :
-                            st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.name}")
+                            st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}")
                     with col_chart:
                         fig, ax = plt.subplots(figsize=(7, 3))
                         for container, ls in (
@@ -264,10 +264,10 @@ def page_translation():
                             (iso_groups.model2_species, "--"),
                         ):
                             for sp in container:
-                                if st.session_state.get(f"chk_{name}_{sp.name}", True):
+                                if st.session_state.get(f"chk_{name}_{sp.species}", True):
                                     data = sp.plot_data()
                                     g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
-                                    ax.plot(data["T"], g, linestyle=ls, label=sp.name)
+                                    ax.plot(data["T"], g, linestyle=ls, label=sp.species)
                         ax.set_xlabel("T (K)")
                         ax.set_ylabel("G/RT")
                         fig.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
