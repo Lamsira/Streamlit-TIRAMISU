@@ -240,8 +240,7 @@ def page_translation():
                             if choice != " ":
                                 
                                 st.write(f"{iso_groups.model1_species}")
-                                st.write(iso_groups.model2_species)
-                                st.success(f"3 {iso_groups.model1_species}")
+                                st.write(f"{sub_group}, {choice}")
                                 spe1=iso_groups.return_species(sub_group, 1)
                                 spe2=iso_groups.return_species(choice, 2)
 
