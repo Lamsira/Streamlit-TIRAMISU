@@ -9,6 +9,8 @@ import streamlit as st
 import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
 import chardet
+import numpy as np
+import pandas as pd
 st.set_page_config(
     page_title="TIRAMISU",
     page_icon="🗂️",
@@ -215,8 +217,7 @@ def page_translation():
             if iso_groups.translations != {}:
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
-                    st.success(f"1 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                     )
+                    
                     for sub_group in iso_groups.translations:
                         col_key, col_sel, col_status, col_plot = st.columns([1, 2, 1, 2])
                         with col_key:
@@ -235,21 +236,19 @@ def page_translation():
                                 key=f"status_{name}_{sub_group}",
                             )
                         with col_plot:
-                            st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                            )
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
-                            st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                            )
                             if choice != " ":
-                                import numpy as np
-                                import pandas as pd
+                                st.success(f"1 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                     )
 
                                 st.write(iso_groups.model1_species)
                                 st.write(iso_groups.model2_species)
-
+                                st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                     )
                                 spe1=iso_groups.return_species(sub_group, 1)
                                 spe2=iso_groups.return_species(choice, 2)
-                                
+                                st.success(f"3 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                     )
                                 low_temp = max(spe1.temp_list[0], spe2.temp_list[0])
                                 high_temp = min(spe1.temp_list[2], spe2.temp_list[2])
                                 temp = np.linspace(low_temp, high_temp, 350)
