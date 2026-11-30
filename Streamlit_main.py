@@ -241,8 +241,8 @@ def page_translation():
                                 
                                 st.write(f"{iso_groups.model1_species}")
                                 st.write(f"{sub_group}, {choice}")
-                                spe1=iso_groups.return_species(sub_group, 1)
-                                spe2=iso_groups.return_species(choice, 2)
+                                spe1=iso_groups.return_species(str(sub_group), 1)
+                                spe2=iso_groups.return_species(str(choice), 2)
 
                                 low_temp = max(spe1.temp_list[0], spe2.temp_list[0])
                                 high_temp = min(spe1.temp_list[2], spe2.temp_list[2])
