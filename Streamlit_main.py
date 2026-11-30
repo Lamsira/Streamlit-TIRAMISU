@@ -239,8 +239,6 @@ def page_translation():
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
                             if choice != " ":
                                 
-                                st.write(f"{iso_groups.model1_species}")
-                                st.write(f"{sub_group}, {choice}")
                                 spe1=iso_groups.return_species(str(sub_group), 1)
                                 spe2=iso_groups.return_species(str(choice), 2)
 
