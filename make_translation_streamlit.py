@@ -17,7 +17,8 @@ class IsomerGroup:
         self.r2_permutations = list()
         self.model_save=[therm.species for therm in self.model2_species]
         self.flat_errors=[]
-
+    def return_species(self, model, name) :
+        return {x.species : x for x in model}[name]
     def nb_permutation(self,x,y) :
         return(math.factorial(x)/(math.factorial(x-y)))
 
