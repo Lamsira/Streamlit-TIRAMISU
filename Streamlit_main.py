@@ -252,11 +252,15 @@ def page_translation():
                                 G_diff=np.array(G_model1)-np.array(G_model2)
                                 
                                 st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=120)
-                    col_check, col_chart = st.columns([1, 4])
-                    with col_check:
-                        st.markdown("**Species**")
-                        for sp in iso_groups.model1_species+iso_groups.model2_species :
-                            st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}")
+                    col_check1, col_check2, col_chart = st.columns([1, 1, 4])
+                    with col_check1:
+                        st.markdown("**Species 1**")
+                        for sp in iso_groups.model1_species :
+                            st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}_1")
+                    with col_check2: 
+                        st.markdown("**Species 2**")
+                        for sp in iso_groups.model2_species :
+                            st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}_2")
                     with col_chart:
                         fig, ax = plt.subplots(figsize=(7, 3))
                         for container, ls in (
@@ -264,7 +268,11 @@ def page_translation():
                             (iso_groups.model2_species, "--"),
                         ):
                             for sp in container:
-                                if st.session_state.get(f"chk_{name}_{sp.species}", True):
+                                if st.session_state.get(f"chk_{name}_{sp.species}_1", True):
+                                    data = sp.plot_data()
+                                    g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
+                                    ax.plot(data["T"], g, linestyle=ls, label=sp.species)
+                                elif st.session_state.get(f"chk_{name}_{sp.species}_2", True):
                                     data = sp.plot_data()
                                     g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
                                     ax.plot(data["T"], g, linestyle=ls, label=sp.species)
