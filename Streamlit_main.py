@@ -188,6 +188,25 @@ def page_translation():
                 st.error(f"Translation **{mech_from}** → **{mech_to}** failed: {e}")
 
     # --- Display the translation result: one container per member of the list ---
+ #   result = st.session_state.get("translation_result")
+ #   if result:
+ #       for iso_groups in result:
+ #           name=''.join(x+str(y) for x,y in iso_groups.atomic_composition)
+            
+ #           if iso_groups.translations != {}:
+ #               with st.container(border=True):
+ #                   st.markdown(f"atomic composition: `{name}`")
+ #                   for sub_group in iso_groups.translations:
+ #                       col_key, col_sel = st.columns([1, 2])
+ #                       with col_key:
+ #                           st.write(sub_group)
+ #                       with col_sel:
+ #                           st.selectbox(
+ #                               f"Translation of {sub_group}",
+ #                               iso_groups.model2_species,
+ #                               key=f"trans_{name}_{sub_group}",
+ #                           )
+
     result = st.session_state.get("translation_result")
     if result:
         for iso_groups in result:
@@ -196,16 +215,40 @@ def page_translation():
             if iso_groups.translations != {}:
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
+                    
                     for sub_group in iso_groups.translations:
-                        col_key, col_sel = st.columns([1, 2])
+                        col_key, col_sel, col_status, col_plot = st.columns([1, 2, 1, 2])
                         with col_key:
                             st.write(sub_group)
                         with col_sel:
                             st.selectbox(
                                 f"Translation of {sub_group}",
-                                iso_groups.model2_species,
+                                [" "] + list(iso_groups.model2_species),
                                 key=f"trans_{name}_{sub_group}",
                             )
+                        with col_status:
+                            st.selectbox(
+                                "Status",
+                                [" ", "Confident", "Not sure", "Remove species"],
+                                key=f"status_{name}_{sub_group}",
+                            )
+                        with col_plot:
+                            choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
+                            if choice != " ":
+                                import numpy as np
+                                import pandas as pd
+                                
+                                spe1=iso_groups.return_species(sub_group, 1)
+                                spe2=iso_groups.return_species(choice, 2)
+                                
+                                low_temp = max(spe1.temp_list[0], spe2.temp_list[0])
+                                high_temp = min(spe1.temp_list[2], spe2.temp_list[2])
+                                temp = np.linspace(low_temp, high_temp, 350)
+                                G_model1 = [x for x,y in zip(spe1.G_new(temp),temp)]
+                                G_model2 = [x for x,y in zip(spe2.G_new(temp),temp)]
+                                G_diff=np.array(G_model1)-np.array(G_model2)
+                                
+                                st.line_chart(pd.DataFrame({"G/RT": G_diff}, index=temp))
 # ============================================================
 # 2. DONNÉES
 # ============================================================
