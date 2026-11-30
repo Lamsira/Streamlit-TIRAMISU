@@ -208,8 +208,6 @@ def page_translation():
  #                           )
 
     result = st.session_state.get("translation_result")
-    st.success(f"{[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                )
     if result:
         for iso_groups in result:
             name=''.join(x+str(y) for x,y in iso_groups.atomic_composition)
@@ -222,8 +220,7 @@ def page_translation():
                     for sub_group in iso_groups.translations:
                         col_key, col_sel, col_status, col_plot = st.columns([1, 2, 1, 2])
                         with col_key:
-                            st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
-                        )
+                            
                             st.write(sub_group)
                         with col_sel:
                             st.selectbox(
@@ -238,7 +235,11 @@ def page_translation():
                                 key=f"status_{name}_{sub_group}",
                             )
                         with col_plot:
+                            st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                            )
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
+                            st.success(f"2 {[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
+                            )
                             if choice != " ":
                                 import numpy as np
                                 import pandas as pd
