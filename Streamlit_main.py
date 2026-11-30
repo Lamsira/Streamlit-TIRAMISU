@@ -183,7 +183,7 @@ def page_translation():
                 st.success(
                     f"Translation **{mech_from}** into **{mech_to}** done "
                     f"(maximum number of permutations: {max_perm})."
-                    f"{result[-1].model1_species}, {result[-1].model2_species}"
+                    f"{[x.model1_species for x in result]}, {[x.model2_species for x in result]}"
                 )
             except Exception as e:
                 st.error(f"Translation **{mech_from}** → **{mech_to}** failed: {e}")
