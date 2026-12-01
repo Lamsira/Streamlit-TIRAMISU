@@ -257,7 +257,7 @@ def page_translation():
                                 st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=120)
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
-                    col_check1, col_check2, col_chart = st.columns([1, 1, 4])
+                    col_check1, col_check2, col_chart = st.columns([1, 1, 6])
                     with col_check1:
                         st.markdown("**Species 1**")
                         for sp in iso_groups.model1_species:
@@ -304,7 +304,7 @@ def page_translation():
                         chart = alt.layer(
                             alt.Chart(df1).mark_line().encode(**enc1),                 # model1: solid
                             alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc2)  # model2: dashed
-                        ).properties(height=200).interactive()                          # zoom/pan enabled
+                        ).properties(height=300).interactive()                          # zoom/pan enabled
                         st.altair_chart(chart, width='stretch')
                 
 # ============================================================
