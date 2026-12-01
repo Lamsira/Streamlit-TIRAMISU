@@ -313,7 +313,7 @@ def page_translation():
                         ).resolve(
                             # without this, Vega-Lite UNIFIES the color scales of the two layers
                             # -> merged legend + default colors; independent keeps both scales
-                            scale=alt.Resolve(channel="color", resolve="independent")
+                            scale=alt.ResolveScale(channel="color", resolve="independent")
                         ).properties(height=300).interactive()                          # zoom/pan enabled
                         st.altair_chart(chart, width="stretch")
                 
