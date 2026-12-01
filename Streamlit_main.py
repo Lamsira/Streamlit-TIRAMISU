@@ -265,6 +265,11 @@ def page_translation():
                                 G_diff = np.array(G_model1) - np.array(G_model2)
 
                                 st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=200, x_label='T (K)', y_label='G/RT')
+                            else :
+                                st.line_chart(
+                                    pd.DataFrame({"ΔG/RT": [float("nan"), float("nan")]}, index=[0, 1]),
+                                    height=200,, x_label='T (K)', y_label='G/RT',
+                                )
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
