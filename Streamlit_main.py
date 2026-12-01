@@ -330,7 +330,7 @@ def page_translation():
                             # -> merged legend + default colors; independent keeps both scales
                             color="independent"
                         ).properties(height=300).interactive()                          # zoom/pan enabled
-                        st.altair_chart(chart, width="stretch"
+                        st.altair_chart(chart, width="stretch")
                 
 # ============================================================
 # 2. DONNÉES
