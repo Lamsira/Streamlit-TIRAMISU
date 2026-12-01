@@ -270,10 +270,11 @@ def page_translation():
                         species1 = list(iso_groups.model1_species)
                         species2 = list(iso_groups.model2_species)
                         rows1, rows2 = [], []
-                        color_of = {}  # species name -> fixed color (rank in the FULL list)
+                        color_of = {}  # species name -> fixed color
                         for model_idx, (species, rows) in enumerate(
                             ((species1, rows1), (species2, rows2)), start=1
                         ):
+                            # palette continues from model1 into model2: no color reset
                             offset = len(species1) if model_idx == 2 else 0
                             for j, sp in enumerate(species):
                                 r, g, b = COLOR_PALETTE[(offset + j) % len(COLOR_PALETTE)]
@@ -283,24 +284,28 @@ def page_translation():
                                     gvals = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
                                     for t, gv in zip(data["T"], gvals):
                                         rows.append({"T": t, "G/RT": gv, "species": sp.species})
-                        df1, df2 = pd.DataFrame(rows1), pd.DataFrame(rows2)
+                        df1 = pd.DataFrame(rows1).rename(columns={"species": "sp1"})
+                        df2 = pd.DataFrame(rows2).rename(columns={"species": "sp2"})
 
-                        color_enc = alt.Color(
-                            "species:N",
-                            scale=alt.Scale(domain=list(color_of.keys()), range=list(color_of.values())),
-                            legend=alt.Legend(orient="right"),  # legend on the right of the chart
+                        # one shared color scale (stable colors), but TWO legends
+                        scale = alt.Scale(domain=list(color_of.keys()), range=list(color_of.values()))
+                        enc1 = dict(
+                            x="T:Q", y="G/RT:Q",
+                            color=alt.Color("sp1:N", scale=scale,
+                                            legend=alt.Legend(title="Model 1", orient="right")),
+                            tooltip=["sp1:N", "T:Q", "G/RT:Q"],
                         )
-                        enc = dict(
-                            x="T:Q",
-                            y="G/RT:Q",
-                            color=color_enc,
-                            tooltip=["species:N", "T:Q", "G/RT:Q"],
+                        enc2 = dict(
+                            x="T:Q", y="G/RT:Q",
+                            color=alt.Color("sp2:N", scale=scale,
+                                            legend=alt.Legend(title="Model 2", orient="right")),
+                            tooltip=["sp2:N", "T:Q", "G/RT:Q"],
                         )
                         chart = alt.layer(
-                            alt.Chart(df1).mark_line().encode(**enc),                    # model1: solid
-                            alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc),     # model2: dashed
-                        ).properties(height=200).interactive()                             # zoom/pan enabled
-                        st.altair_chart(chart, width='stretch')
+                            alt.Chart(df1).mark_line().encode(**enc1),                 # model1: solid
+                            alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc2)  # model2: dashed
+                        ).properties(height=200).interactive()                          # zoom/pan enabled
+                        st.altair_chart(chart, use_container_width=True)
                 
 # ============================================================
 # 2. DONNÉES
