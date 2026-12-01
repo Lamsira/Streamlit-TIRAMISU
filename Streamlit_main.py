@@ -277,7 +277,8 @@ def page_translation():
                         ax.set_xlabel("T (K)")
                         ax.set_ylabel("G/RT")
                         fig.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
-                        fig.subplots_ad
+                        fig.subplots_adjust(right=0.75)
+                        st.pyplot(fig)
                 
 # ============================================================
 # 2. DONNÉES
