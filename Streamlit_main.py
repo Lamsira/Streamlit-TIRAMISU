@@ -224,9 +224,17 @@ def page_translation():
             if iso_groups.translations != {}:
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
-
+                    col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
+                    with col_key:
+                        st.write('Species to translate')
+                    with col_sel:
+                        st.write('Translation')
+                    with col_status:
+                        st.write('Status')
+                    with col_plot:
+                        st.write('G(T)/RT$_species_to_translate$ - G(T)/RT$_translation$')
                     for sub_group in iso_groups.translations:
-                        col_key, col_sel, col_status, col_plot = st.columns([1, 2, 1, 2])
+                        col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
                             st.write(sub_group)
                         with col_sel:
@@ -234,12 +242,14 @@ def page_translation():
                                 f"Translation of {sub_group}",
                                 [" "] + list(iso_groups.model2_species),
                                 key=f"trans_{name}_{sub_group}",
+                                label_visibility="collapsed",
                             )
                         with col_status:
                             st.selectbox(
                                 "Status",
                                 [" ", "Confident", "Not sure", "Remove species"],
                                 key=f"status_{name}_{sub_group}",
+                                label_visibility="collapsed",
                             )
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
@@ -254,7 +264,7 @@ def page_translation():
                                 G_model2 = [x for x, y in zip(spe2.G_new(temp), temp)]
                                 G_diff = np.array(G_model1) - np.array(G_model2)
 
-                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=120)
+                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=120, x_label='T (K)', y_label='G/RT')
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
@@ -290,13 +300,13 @@ def page_translation():
                         # one scale PER MODEL (own domain) so the two legends stay separate;
                         # the palette offset above keeps the colors continuous across models
                         enc1 = dict(
-                            x="T:Q", y="G/RT:Q",
+                            x="T (K):Q", y="G/RT:Q",
                             color=alt.Color(
                                 "sp1:N",
                                 scale=alt.Scale(domain=list(color_of1.keys()), range=list(color_of1.values())),
                                 legend=alt.Legend(title="Species 1", orient="right"),
                             ),
-                            tooltip=["sp1:N", "T:Q", "G/RT:Q"],
+                            tooltip=["sp1:N", "T (K):Q", "G/RT:Q"],
                         )
                         enc2 = dict(
                             x="T:Q", y="G/RT:Q",
