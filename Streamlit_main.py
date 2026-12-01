@@ -232,7 +232,7 @@ def page_translation():
                     with col_status:
                         st.write('Status')
                     with col_plot:
-                        st.write('G(T)/RT$_{species to translate}$ - G(T)/RT$_{translation}$')
+                        st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
