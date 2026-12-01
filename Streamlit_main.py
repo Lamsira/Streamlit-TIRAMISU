@@ -265,12 +265,14 @@ def page_translation():
                                         
                                     else :
                                         if translation[0][1] != translation[0][2] :
+                                            pass
                                             # first_part=f'!CHECK {iso} = {translation[0][1]}'
-                                            first_part=f'{iso} = {translation[0][1]}'
-                                            result.write(f'{first_part:<50}{" ":10}!Should be ok but look : {translation[0][0:3]} {translation[0][3]} {translation[2]:.1f}\n')
+                                            #first_part=f'{iso} = {translation[0][1]}'
+                                            #result.write(f'{first_part:<50}{" ":10}!Should be ok but look : {translation[0][0:3]} {translation[0][3]} {translation[2]:.1f}\n')
                                         else :
-                                            first_part=f'{iso} = {translation[0][1]}'
-                                            result.write(f'{first_part:<50}{" ":10}!Should be ok {translation[2]:.1f}\n')
+                                            pass
+                                            #first_part=f'{iso} = {translation[0][1]}'
+                                            #result.write(f'{first_part:<50}{" ":10}!Should be ok {translation[2]:.1f}\n')
                                     
                                 
 
