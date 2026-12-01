@@ -310,6 +310,10 @@ def page_translation():
                         chart = alt.layer(
                             alt.Chart(df1).mark_line().encode(**enc1),                 # model1: solid
                             alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc2)  # model2: dashed
+                        ).resolve(
+                            # without this, Vega-Lite UNIFIES the color scales of the two layers
+                            # -> merged legend + default colors; independent keeps both scales
+                            scale=alt.Resolve(channel=alt.Channel.COLOR, resolve="independent")
                         ).properties(height=300).interactive()                          # zoom/pan enabled
                         st.altair_chart(chart, width="stretch")
                 
