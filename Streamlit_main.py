@@ -69,22 +69,24 @@ def page_accueil():
         with st.container(border=True):
             st.markdown(f"**Mechanism {i}**")
             paths_i = []
-            for kind, label in [
+            cols = st.columns(3)
+            for col, (kind, label) in zip(cols, [
                 ("mech", "Gas-phase kinetics file"),
                 ("therm", "Thermodynamics data file"),
                 ("trans", "Gas transport data file"),
-            ]:
-                name = f"{kind}_{i}"
-                uploaded = st.file_uploader(label, key=f"upload_{name}")
-                if uploaded is not None:
-                    chemin = os.path.join(upload_dir, uploaded.name)
-                    with open(chemin, "wb") as f:
-                        f.write(uploaded.getbuffer())
-                    st.caption(f"File received, path: `{chemin}`")
-                else:
-                    chemin = ""
-                    st.caption("No file provided yet.")
-                paths_i.append(chemin)
+            ]):
+                with col:
+                    name = f"{kind}_{i}"
+                    uploaded = st.file_uploader(label, key=f"upload_{name}")
+                    if uploaded is not None:
+                        chemin = os.path.join(upload_dir, uploaded.name)
+                        with open(chemin, "wb") as f:
+                            f.write(uploaded.getbuffer())
+                        st.caption(f"File received, path: `{chemin}`")
+                    else:
+                        chemin = ""
+                        st.caption("No file provided yet.")
+                    paths_i.append(chemin)
             chemins[f"mech{i}"] = paths_i
 
     # Paths stored in session state so the other pages can use them
