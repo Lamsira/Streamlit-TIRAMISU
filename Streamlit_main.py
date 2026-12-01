@@ -215,16 +215,15 @@ def page_translation():
     result = st.session_state.get("translation_result")
     if result:
         for iso_groups in result:
-            name=''.join(x+str(y) for x,y in iso_groups.atomic_composition)
-            
+            name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
+
             if iso_groups.translations != {}:
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
-                    
+
                     for sub_group in iso_groups.translations:
                         col_key, col_sel, col_status, col_plot = st.columns([1, 2, 1, 2])
                         with col_key:
-                            
                             st.write(sub_group)
                         with col_sel:
                             st.selectbox(
@@ -241,48 +240,44 @@ def page_translation():
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
                             if choice != " ":
-                                
-                                spe1=iso_groups.return_species(str(sub_group), 1)
-                                spe2=iso_groups.return_species(str(choice), 2)
+                                spe1 = iso_groups.return_species(str(sub_group), 1)
+                                spe2 = iso_groups.return_species(str(choice), 2)
 
                                 low_temp = max(spe1.temp_list[0], spe2.temp_list[0])
                                 high_temp = min(spe1.temp_list[2], spe2.temp_list[2])
                                 temp = np.linspace(low_temp, high_temp, 350)
-                                G_model1 = [x for x,y in zip(spe1.G_new(temp),temp)]
-                                G_model2 = [x for x,y in zip(spe2.G_new(temp),temp)]
-                                
-                                G_diff=np.array(G_model1)-np.array(G_model2)
-                                
+                                G_model1 = [x for x, y in zip(spe1.G_new(temp), temp)]
+                                G_model2 = [x for x, y in zip(spe2.G_new(temp), temp)]
+                                G_diff = np.array(G_model1) - np.array(G_model2)
+
                                 st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=120)
+
+                    # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
                     with col_check1:
                         st.markdown("**Species 1**")
-                        for sp in iso_groups.model1_species :
+                        for sp in iso_groups.model1_species:
                             st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}_1")
-                    with col_check2: 
+                    with col_check2:
                         st.markdown("**Species 2**")
-                        for sp in iso_groups.model2_species :
+                        for sp in iso_groups.model2_species:
                             st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}_2")
                     with col_chart:
                         fig, ax = plt.subplots(figsize=(7, 3))
-                        for container, ls in (
-                            (iso_groups.model1_species, "-"),
-                            (iso_groups.model2_species, "--"),
+                        for model_idx, (container, ls) in enumerate(
+                            ((iso_groups.model1_species, "-"), (iso_groups.model2_species, "--")),
+                            start=1,
                         ):
                             for sp in container:
-                                if st.session_state.get(f"chk_{name}_{sp.species}_1", True):
-                                    data = sp.plot_data()
-                                    g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
-                                    ax.plot(data["T"], g, linestyle=ls, label=sp.species)
-                                elif st.session_state.get(f"chk_{name}_{sp.species}_2", True):
+                                # FIX: use the checkbox key of THIS model (_1 or _2)
+                                if st.session_state.get(f"chk_{name}_{sp.species}_{model_idx}", True):
                                     data = sp.plot_data()
                                     g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
                                     ax.plot(data["T"], g, linestyle=ls, label=sp.species)
                         ax.set_xlabel("T (K)")
                         ax.set_ylabel("G/RT")
                         fig.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
-                        fig.subplots_adjust(right=0.75)
-                        st.pyplot(fig)
+                        fig.subplots_ad
                 
 # ============================================================
 # 2. DONNÉES
