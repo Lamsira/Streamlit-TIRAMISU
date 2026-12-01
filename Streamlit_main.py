@@ -287,25 +287,31 @@ def page_translation():
                         df1 = pd.DataFrame(rows1).rename(columns={"species": "sp1"})
                         df2 = pd.DataFrame(rows2).rename(columns={"species": "sp2"})
 
-                        # one shared color scale (stable colors), but TWO legends
-                        scale = alt.Scale(domain=list(color_of.keys()), range=list(color_of.values()))
+                        # same color mapping for both models (stable colors), but TWO legends,
+                        # each with its own Scale instance
                         enc1 = dict(
                             x="T:Q", y="G/RT:Q",
-                            color=alt.Color("sp1:N", scale=scale,
-                                            legend=alt.Legend(title="Model 1", orient="right")),
+                            color=alt.Color(
+                                "sp1:N",
+                                scale=alt.Scale(domain=list(color_of.keys()), range=list(color_of.values())),
+                                legend=alt.Legend(title="Model 1", orient="right"),
+                            ),
                             tooltip=["sp1:N", "T:Q", "G/RT:Q"],
                         )
                         enc2 = dict(
                             x="T:Q", y="G/RT:Q",
-                            color=alt.Color("sp2:N", scale=scale,
-                                            legend=alt.Legend(title="Model 2", orient="right")),
+                            color=alt.Color(
+                                "sp2:N",
+                                scale=alt.Scale(domain=list(color_of.keys()), range=list(color_of.values())),
+                                legend=alt.Legend(title="Model 2", orient="right"),
+                            ),
                             tooltip=["sp2:N", "T:Q", "G/RT:Q"],
                         )
                         chart = alt.layer(
                             alt.Chart(df1).mark_line().encode(**enc1),                 # model1: solid
                             alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc2)  # model2: dashed
                         ).properties(height=300).interactive()                          # zoom/pan enabled
-                        st.altair_chart(chart, width='stretch')
+                        st.altair_chart(chart, width="stretch")
                 
 # ============================================================
 # 2. DONNÉES
