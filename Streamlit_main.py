@@ -232,7 +232,7 @@ def page_translation():
                     with col_status:
                         st.write('Status')
                     with col_plot:
-                        st.write('          G(T)/RT$_{species to translate}$ - G(T)/RT$_{translation}$')
+                        st.write('G(T)/RT$_{species to translate}$ - G(T)/RT$_{translation}$')
                     for sub_group in iso_groups.translations:
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
@@ -305,13 +305,13 @@ def page_translation():
                         # one scale PER MODEL (own domain) so the two legends stay separate;
                         # the palette offset above keeps the colors continuous across models
                         enc1 = dict(
-                            x="T (K):Q", y="G/RT:Q",
+                            x=alt.X("T:Q", title="T (K)"), y="G/RT:Q",
                             color=alt.Color(
                                 "sp1:N",
                                 scale=alt.Scale(domain=list(color_of1.keys()), range=list(color_of1.values())),
                                 legend=alt.Legend(title="Species 1", orient="right"),
                             ),
-                            tooltip=["sp1:N", "T (K):Q", "G/RT:Q"],
+                            tooltip=["sp1:N", "T:Q", "G/RT:Q"],
                         )
                         enc2 = dict(
                             x="T:Q", y="G/RT:Q",
@@ -330,7 +330,7 @@ def page_translation():
                             # -> merged legend + default colors; independent keeps both scales
                             color="independent"
                         ).properties(height=300).interactive()                          # zoom/pan enabled
-                        st.altair_chart(chart, width="stretch")
+                        st.altair_chart(chart, width="stretch"
                 
 # ============================================================
 # 2. DONNÉES
