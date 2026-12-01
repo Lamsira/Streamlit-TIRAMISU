@@ -300,7 +300,7 @@ def page_translation():
                             alt.Chart(df1).mark_line().encode(**enc),                    # model1: solid
                             alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc),     # model2: dashed
                         ).properties(height=200).interactive()                             # zoom/pan enabled
-                        st.altair_chart(chart, width='Stretch')
+                        st.altair_chart(chart, width='stretch')
                 
 # ============================================================
 # 2. DONNÉES
