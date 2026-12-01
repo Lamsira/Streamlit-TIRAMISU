@@ -270,9 +270,9 @@ def page_translation():
                         species1 = list(iso_groups.model1_species)
                         species2 = list(iso_groups.model2_species)
                         rows1, rows2 = [], []
-                        color_of = {}  # species name -> fixed color
-                        for model_idx, (species, rows) in enumerate(
-                            ((species1, rows1), (species2, rows2)), start=1
+                        color_of1, color_of2 = {}, {}  # species name -> fixed color, per model
+                        for model_idx, (species, rows, color_of) in enumerate(
+                            ((species1, rows1, color_of1), (species2, rows2, color_of2)), start=1
                         ):
                             # palette continues from model1 into model2: no color reset
                             offset = len(species1) if model_idx == 2 else 0
@@ -287,14 +287,14 @@ def page_translation():
                         df1 = pd.DataFrame(rows1).rename(columns={"species": "sp1"})
                         df2 = pd.DataFrame(rows2).rename(columns={"species": "sp2"})
 
-                        # same color mapping for both models (stable colors), but TWO legends,
-                        # each with its own Scale instance
+                        # one scale PER MODEL (own domain) so the two legends stay separate;
+                        # the palette offset above keeps the colors continuous across models
                         enc1 = dict(
                             x="T:Q", y="G/RT:Q",
                             color=alt.Color(
                                 "sp1:N",
-                                scale=alt.Scale(domain=list(color_of.keys()), range=list(color_of.values())),
-                                legend=alt.Legend(title="Model 1", orient="right"),
+                                scale=alt.Scale(domain=list(color_of1.keys()), range=list(color_of1.values())),
+                                legend=alt.Legend(title="Species 1", orient="right"),
                             ),
                             tooltip=["sp1:N", "T:Q", "G/RT:Q"],
                         )
@@ -302,8 +302,8 @@ def page_translation():
                             x="T:Q", y="G/RT:Q",
                             color=alt.Color(
                                 "sp2:N",
-                                scale=alt.Scale(domain=list(color_of.keys()), range=list(color_of.values())),
-                                legend=alt.Legend(title="Model 2", orient="right"),
+                                scale=alt.Scale(domain=list(color_of2.keys()), range=list(color_of2.values())),
+                                legend=alt.Legend(title="Species 2", orient="right"),
                             ),
                             tooltip=["sp2:N", "T:Q", "G/RT:Q"],
                         )
