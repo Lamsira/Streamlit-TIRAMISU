@@ -9,6 +9,7 @@ import streamlit as st
 import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
 import matplotlib.pyplot as plt
+import altair as alt
 import chardet
 import numpy as np
 import pandas as pd
@@ -263,22 +264,40 @@ def page_translation():
                         for sp in iso_groups.model2_species:
                             st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}_2")
                     with col_chart:
-                        fig, ax = plt.subplots(figsize=(7, 3))
-                        for model_idx, (container, ls) in enumerate(
-                            ((iso_groups.model1_species, "-"), (iso_groups.model2_species, "--")),
-                            start=1,
+                        species1 = list(iso_groups.model1_species)
+                        species2 = list(iso_groups.model2_species)
+                        rows1, rows2 = [], []
+                        color_of = {}  # species name -> fixed color (rank in the FULL list)
+                        for model_idx, (species, rows) in enumerate(
+                            ((species1, rows1), (species2, rows2)), start=1
                         ):
-                            for sp in container:
-                                # FIX: use the checkbox key of THIS model (_1 or _2)
+                            offset = len(species1) if model_idx == 2 else 0
+                            for j, sp in enumerate(species):
+                                r, g, b = COLOR_PALETTE[(offset + j) % len(COLOR_PALETTE)]
+                                color_of[sp.species] = f"rgb({int(r*255)},{int(g*255)},{int(b*255)})"
                                 if st.session_state.get(f"chk_{name}_{sp.species}_{model_idx}", True):
                                     data = sp.plot_data()
-                                    g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
-                                    ax.plot(data["T"], g, linestyle=ls, label=sp.species)
-                        ax.set_xlabel("T (K)")
-                        ax.set_ylabel("G/RT")
-                        fig.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
-                        fig.subplots_adjust(right=0.75)
-                        st.pyplot(fig)
+                                    gvals = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
+                                    for t, gv in zip(data["T"], gvals):
+                                        rows.append({"T": t, "G/RT": gv, "species": sp.species})
+                        df1, df2 = pd.DataFrame(rows1), pd.DataFrame(rows2)
+
+                        color_enc = alt.Color(
+                            "species:N",
+                            scale=alt.Scale(domain=list(color_of.keys()), range=list(color_of.values())),
+                            legend=alt.Legend(orient="right"),  # legend on the right of the chart
+                        )
+                        enc = dict(
+                            x="T:Q",
+                            y="G/RT:Q",
+                            color=color_enc,
+                            tooltip=["species:N", "T:Q", "G/RT:Q"],
+                        )
+                        chart = alt.layer(
+                            alt.Chart(df1).mark_line().encode(**enc),                    # model1: solid
+                            alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc),     # model2: dashed
+                        ).properties(height=200).interactive()                             # zoom/pan enabled
+                        st.altair_chart(chart, use_container_width=True)
                 
 # ============================================================
 # 2. DONNÉES
