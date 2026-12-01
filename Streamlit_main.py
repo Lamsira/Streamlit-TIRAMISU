@@ -234,6 +234,50 @@ def page_translation():
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
+                        
+                        confidence=''
+                        default_translation=''
+                        tmp_translation=iso_groups.translations[sub_group]
+                        if type(tmp_translation[0]) is list :
+                            check_error=tmp_translation[0][3]
+                            
+                            if check_error[1] == 0 :
+                                confidence = 0
+                                default_translation=tmp_translation[0][1]
+                                
+                            elif check_error[0] == 0 and tmp_translation[0][0] != None :
+                                default_translation=tmp_translation[0][0]
+                                confidence = 0
+                                
+                            else :
+                                diff_trans=check_error[1]/check_error[2]
+                                
+                                if diff_trans > 0.8 :
+                                    confidence = 3
+                                    default_translation=tmp_translation[0][1] if tmp_translation[0][1] != None else ''
+                                
+                                elif diff_trans > 0.1 :
+                                    
+                                    if tmp_translation[0][0] != tmp_translation[0][1] :
+                                        
+                                        confidence = 3
+                                        default_translation=tmp_translation[1][0]
+                                        
+                                    else :
+                                        if translation[0][1] != translation[0][2] :
+                                            # first_part=f'!CHECK {iso} = {translation[0][1]}'
+                                            first_part=f'{iso} = {translation[0][1]}'
+                                            result.write(f'{first_part:<50}{" ":10}!Should be ok but look : {translation[0][0:3]} {translation[0][3]} {translation[2]:.1f}\n')
+                                        else :
+                                            first_part=f'{iso} = {translation[0][1]}'
+                                            result.write(f'{first_part:<50}{" ":10}!Should be ok {translation[2]:.1f}\n')
+                                    
+                                
+
+
+
+
+                                
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
                             st.write(sub_group)
