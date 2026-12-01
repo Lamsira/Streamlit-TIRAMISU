@@ -232,7 +232,7 @@ def page_translation():
                     with col_status:
                         st.write('Status')
                     with col_plot:
-                        st.write('G(T)/RT$_{species_to_translate}$ - G(T)/RT$_{translation}$')
+                        st.write('\t\tG(T)/RT$_{species to translate}$ - G(T)/RT$_{translation}$')
                     for sub_group in iso_groups.translations:
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
@@ -268,7 +268,7 @@ def page_translation():
                             else :
                                 st.line_chart(
                                     pd.DataFrame({"ΔG/RT": [float("nan"), float("nan")]}, index=[0, 1]),
-                                    height=200,, x_label='T (K)', y_label='G/RT',
+                                    height=200, x_label='T (K)', y_label='G/RT',
                                 )
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
