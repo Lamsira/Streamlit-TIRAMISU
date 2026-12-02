@@ -199,15 +199,26 @@ def page_translation():
             mech_to = st.selectbox("To mechanism", list(models.keys()), key="trans_to")
 
     # --- Translate button + checkbox to collapse the completed groups ---
-    col_btn, col_chk = st.columns([3, 2])
+    col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
         translate_clicked = st.button("🔀 Translate")
+    with col_reset:
+        reset_clicked = st.button("🔄 Reset")
     with col_chk:
         collapse_done = st.checkbox(
             "Collapse completed groups",
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
+    if reset_clicked:
+        # clear previous translation choices (keep the mechanism selectors / max_perm inputs)
+        keep = {"trans_from", "trans_to", "trans_max_perm"}
+        for key in list(st.session_state.keys()):
+            if key == "translation_result" or (
+                key.startswith(("trans_", "status_", "chk_")) and key not in keep
+            ):
+                del st.session_state[key]
+        st.rerun()
     if translate_clicked:
         if not mech_from or not mech_to or mech_from == mech_to:
             st.info("Select two different mechanisms to translate.")
