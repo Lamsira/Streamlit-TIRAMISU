@@ -36,6 +36,10 @@ def format_str(value) :
     else :
         return(f'{value:.1e}')
 
+def _reset_translation(key, default):
+    if st.session_state.get(key) == RESET_LABEL:
+        st.session_state[key] = default
+
 def page_accueil():
     st.title("🍮 TIRAMISU")
     st.markdown(
@@ -223,7 +227,7 @@ def page_translation():
                     with col_sel:
                         st.write('Translation')
                     with col_status:
-                        st.write('Status')
+                        st.write('Confidence')
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
@@ -297,10 +301,12 @@ def page_translation():
                         with col_sel:
                             st.selectbox(
                                 f"Translation of {sub_group}",
-                                [" "] + list(iso_groups.model2_species),
+                                [" "] + list(iso_groups.model2_species) + [RESET_LABEL],
                                 key=f"trans_{name}_{sub_group}",
                                 label_visibility="collapsed",
                                 index=index_default_translation,
+                                on_change=_reset_translation,
+                                args=(f"trans_{name}_{sub_group}", default_value),
                             )
                         with col_status:
                             st.selectbox(
