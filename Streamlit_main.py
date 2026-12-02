@@ -280,7 +280,6 @@ def page_translation():
                         col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                         with col_key:
                             st.write(sub_group)
-                            st.write('Methode1, Methode2 best, Methode2 second')
 
                         with col_sel:
                             st.selectbox(
@@ -318,6 +317,10 @@ def page_translation():
                                     height=200, x_label='T (K)', y_label='G/RT',
                                 )
                         with st.expander("🔍 detail"):
+                            if type(tmp_translation[0]) is list :
+                                st.write(f"Guess method 1:             {tmp_translation[0][0]:<20} Matching score: {tmp_translation[1][0]:<20}")
+                                st.write(f"Guess method 2 best:        {tmp_translation[0][1]:<20} Matching score: {tmp_translation[1][1]:<20}")
+                                st.write(f"Guess method 2 second best: {tmp_translation[0][2]:<20} Matching score: {tmp_translation[1][2]:<20}")
                             st.write(f"confidence: {confidence}")
                             st.write(f"default translation: {default_translation}")
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
