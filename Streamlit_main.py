@@ -295,7 +295,7 @@ def page_translation():
                             else :
                                 raise Exception(f'ERROR : {translation} not True nor False')
 
-                        index_default_translation=0 if default_translation == None or default_translation == '' else model2_species.index(default_translation)+1
+                        index_default_translation=0 if default_translation == None or default_translation == '' else iso_groups.model2_species.index(default_translation)+1
                         
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
