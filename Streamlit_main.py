@@ -204,7 +204,7 @@ def page_translation():
             if iso_groups.translations != {}:
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
-                    col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
+                    col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                     with col_key:
                         st.write('Species to translate')
                     with col_sel:
