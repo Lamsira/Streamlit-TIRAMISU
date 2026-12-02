@@ -31,8 +31,6 @@ st.markdown(
         border-radius: 8px;
     }
     /* translation containers: green when all statuses are done, red-ish otherwise */
-    div[data-testid="stContainer"]:has(.iso-ok)   { background-color: #DFF0D8; }
-    div[data-testid="stContainer"]:has(.iso-todo) { background-color: #F2DEDE; }
     </style>
     """,
     unsafe_allow_html=True,
