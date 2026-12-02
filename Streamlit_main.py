@@ -280,9 +280,8 @@ def page_translation():
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
                             st.write(sub_group)
-                            with st.expander("🔍 detail"):
-                                st.write(f"confidence: {confidence}")
-                                st.write(f"default translation: {default_translation}")
+                            st.write('')
+
                         with col_sel:
                             st.selectbox(
                                 f"Translation of {sub_group}",
@@ -318,7 +317,9 @@ def page_translation():
                                     pd.DataFrame({"ΔG/RT": [float("nan"), float("nan")]}, index=[0, 1]),
                                     height=200, x_label='T (K)', y_label='G/RT',
                                 )
-
+                        with st.expander("🔍 detail"):
+                            st.write(f"confidence: {confidence}")
+                            st.write(f"default translation: {default_translation}")
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
                     with col_check1:
