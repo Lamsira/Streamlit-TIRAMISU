@@ -24,7 +24,7 @@ st.set_page_config(
 def format_str(value) :
     value=float(value)
     if value >= 1000 :
-        return f'{value:.3e}'
+        return f'{value:.1e}'
     elif value >= 100 :
         return f'{value:.1f}'
     elif value >= 10 :
@@ -34,7 +34,7 @@ def format_str(value) :
     elif value >= 0.1 : 
         return(f'{value:.3f}')
     else :
-        return(f'{value:.3e}')
+        return(f'{value:.1e}')
 
 def page_accueil():
     st.title("🍮 TIRAMISU")
