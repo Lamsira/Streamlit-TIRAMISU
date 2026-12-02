@@ -318,9 +318,9 @@ def page_translation():
                                 )
                         with st.expander("🔍 detail"):
                             if type(tmp_translation[0]) is list :
-                                st.write(f"Guess method 1:             {tmp_translation[0][0]:<20} Matching score: {tmp_translation[1][4][0]:<20}")
-                                st.write(f"Guess method 2 best:        {tmp_translation[0][1]:<20} Matching score: {tmp_translation[1][4][1]:<20}")
-                                st.write(f"Guess method 2 second best: {tmp_translation[0][2]:<20} Matching score: {tmp_translation[1][4][2]:<20}")
+                                st.write(f"Guess method 1:             {tmp_translation[0][0]:<20} Matching score: {tmp_translation[0][4][0]:<20}")
+                                st.write(f"Guess method 2 best:        {tmp_translation[0][1]:<20} Matching score: {tmp_translation[0][4][1]:<20}")
+                                st.write(f"Guess method 2 second best: {tmp_translation[0][2]:<20} Matching score: {tmp_translation[0][4][2]:<20}")
                             st.write(f"confidence: {confidence}")
                             st.write(f"default translation: {default_translation}")
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
