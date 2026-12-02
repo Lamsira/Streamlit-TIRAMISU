@@ -361,7 +361,7 @@ def page_translation():
                                   
                                 with col_det3:
                                     st.write(f"{format_str(tmp_translation[2][0])}")
-                                if tmp_translation[-1] != '' :
+                                if tmp_translation[1] is True :
                                     st.write(tmp_translation[-1])
                                
 
