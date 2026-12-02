@@ -256,7 +256,7 @@ def page_translation():
                     with col_sel:
                         st.write('Translation')
                     with col_status:
-                        st.write('Status')
+                        st.write('Confidence')
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
@@ -363,13 +363,35 @@ def page_translation():
                             else:
                                 st.line_chart(
                                     pd.DataFrame({"ΔG/RT": [float("nan"), float("nan")]}, index=[0, 1]),
-                                    height=200, x_label='T (K)', y_label='G/RT',
+                                    height=150, x_label='T (K)', y_label='G/RT',
                                 )
 
                         # full-width line under each sub_group row: unfoldable details
                         with st.expander("🔍 detail"):
-                            st.write(f"confidence: {confidence}")
-                            st.write(f"default translation: {default_translation}")
+                            if type(tmp_translation[0]) is list:
+                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
+                                with col_det1:
+                                    st.write("Guess method 1 / Matching score:")
+                                    st.write("Guess method 2 best / Matching score:")
+                                    st.write("Guess method 2 second best / Matching score:")
+                                with col_det2:
+                                    st.write(f"{tmp_translation[0][0]}")
+                                    st.write(f"{tmp_translation[0][1]}")
+                                    st.write(f"{tmp_translation[0][2]}")
+                                with col_det3:
+                                    st.write(f"{format_str(tmp_translation[0][3][0])}")
+                                    st.write(f"{format_str(tmp_translation[0][3][1])}")
+                                    st.write(f"{format_str(tmp_translation[0][3][2])}")
+                            else:
+                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
+                                with col_det1:
+                                    st.write("Guess method 1 / Matching score:")
+                                with col_det2:
+                                    st.write(f"{tmp_translation[0]}")
+                                with col_det3:
+                                    st.write(f"{format_str(tmp_translation[2][0])}")
+                                if tmp_translation[1] is True:
+                                    st.write(tmp_translation[-1])
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
