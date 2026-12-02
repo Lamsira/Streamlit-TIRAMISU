@@ -321,6 +321,7 @@ def page_translation():
                             st.write(f"confidence: {confidence}")
                             st.write(f"default translation: {default_translation}")
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
+                    st.divider()
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
                     with col_check1:
                         st.markdown("**Species 1**")
