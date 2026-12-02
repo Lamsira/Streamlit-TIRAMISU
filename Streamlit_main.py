@@ -383,7 +383,7 @@ def page_translation():
                                     st.write(f"{format_str(tmp_translation[0][3][1])}")
                                     st.write(f"{format_str(tmp_translation[0][3][2])}")
                             else:
-                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
+                                col_det1, col_det2, col_det3, col_null = st.columns([3, 1, 1,2])
                                 with col_det1:
                                     st.write("Guess method 1 / Matching score:")
                                 with col_det2:
