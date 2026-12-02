@@ -162,11 +162,11 @@ class IsomerGroup:
                                               trad_errors[i_min][j_min]))
                 
             if is_sup==0 :
-                self.translations[model1_species.pop(i_min)] = [model2_species.pop(j_min), ambiguous_key, [trad_errors[i_min][j_min]], flat_errors[i_min][j_min]]
+                self.translations[model1_species.pop(i_min)] = [model2_species.pop(j_min), ambiguous_key, [trad_errors[i_min][j_min]], flat_errors[i_min][j_min], '']
                 
             elif is_sup==2 :
                 ambiguous_key=True
-                self.translations[model1_species.pop(i_min)] = [model2_species.pop(j_min), ambiguous_key, [trad_errors[i_min][j_min]], flat_errors[i_min][j_min]]
+                self.translations[model1_species.pop(i_min)] = [model2_species.pop(j_min), ambiguous_key, [trad_errors[i_min][j_min]], flat_errors[i_min][j_min], f'Number of species too high to use method 2 (number of permutation needed: {n_permut}.']
                 
             elif model1_species[i_min] in self.translations and self.translations[model1_species[i_min]][0][3][0] != 42 :
                 
