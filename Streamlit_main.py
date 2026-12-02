@@ -23,18 +23,6 @@ st.set_page_config(
     layout="wide",
 )
 
-st.markdown(
-    """
-    <style>
-    div[data-testid="stContainer"] {
-        background-color: #F0F7FF;   /* default light blue */
-        border-radius: 8px;
-    }
-    /* translation containers: green when all statuses are done, red-ish otherwise */
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
 
 def format_str(value) :
@@ -238,12 +226,13 @@ def page_translation():
                 statuses = [st.session_state.get(f"status_{name}_{sg}", " ") for sg in iso_groups.translations]
                 all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
-                st.markdown(
-                    f"<style>.st-key-iso_{name} {{ background-color: {color} !important; }}</style>",
-                    unsafe_allow_html=True,
-                )
-                with st.container(border=True, key=f"iso_{name}"):
-                    st.markdown(f"atomic composition: `{name}`")
+
+                with st.container(border=True):
+                    st.markdown(
+                        f'<div style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
+                        f"atomic composition: <code>{name}</code></div>",
+                        unsafe_allow_html=True,
+                    )
                     col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                     with col_key:
                         st.write('Species to translate')
