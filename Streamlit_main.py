@@ -14,6 +14,7 @@ import chardet
 import numpy as np
 import pandas as pd
 
+RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
 
 st.set_page_config(
