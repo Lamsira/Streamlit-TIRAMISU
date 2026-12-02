@@ -280,7 +280,7 @@ def page_translation():
                         col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                         with col_key:
                             st.write(sub_group)
-                            st.write('')
+                            st.write('Methode1, Methode2 best, Methode2 second')
 
                         with col_sel:
                             st.selectbox(
