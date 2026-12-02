@@ -280,6 +280,9 @@ def page_translation():
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
                             st.write(sub_group)
+                            with st.expander("🔍 detail"):
+                                st.write(f"confidence: {confidence}")
+                                st.write(f"default translation: {default_translation}")
                         with col_sel:
                             st.selectbox(
                                 f"Translation of {sub_group}",
