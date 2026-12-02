@@ -331,7 +331,7 @@ def page_translation():
                                 )
                         with st.expander("🔍 detail"):
                             if type(tmp_translation[0]) is list :
-                                col_det1, col_det2, col_det3 = st.columns([1, 1, 1])
+                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
                                 with col_det1:
                                     st.write(f"Guess method 1 / Matching score:")
                                     st.write(f"Guess method 2 best / Matching score:")
