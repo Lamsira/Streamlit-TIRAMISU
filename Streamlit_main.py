@@ -13,7 +13,7 @@ import altair as alt
 import chardet
 import numpy as np
 import pandas as pd
-
+#test
 RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
 STATUS_OPTIONS = ["Maximum", "Very high", "High", "Low", "Very low", "Remove species"]
