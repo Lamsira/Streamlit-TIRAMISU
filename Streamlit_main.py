@@ -273,7 +273,7 @@ def page_translation():
                                     default_translation=tmp_translation[0]
                                     
                             else :
-                                raise Exception(f'ERROR : {translation} not True nor False')
+                                raise Exception(f'ERROR : {tmp_translation} index 1 not True nor False')
 
                         index_default_translation=0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation)+1
                         
