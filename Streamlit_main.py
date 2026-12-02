@@ -237,15 +237,15 @@ def page_translation():
             name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
 
             if iso_groups.translations != {}:
+                statuses = [st.session_state.get(f"status_{name}_{sg}", " ") for sg in iso_groups.translations]
+                all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
+                color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
+                st.markdown(
+                    f"<style>.st-key-iso_{name} {{ background-color: {color}; }}</style>",
+                    unsafe_allow_html=True,
+                )
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
-                    # invisible marker used by the CSS :has() rules to color this container
-                    statuses = [st.session_state.get(f"status_{name}_{sg}", " ") for sg in iso_groups.translations]
-                    all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
-                    st.markdown(
-                        f'<span class="{"iso-ok" if all_done else "iso-todo"}" style="display:none"></span>',
-                        unsafe_allow_html=True,
-                    )
                     col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                     with col_key:
                         st.write('Species to translate')
