@@ -22,6 +22,23 @@ st.set_page_config(
     page_icon="🗂️",
     layout="wide",
 )
+
+st.markdown(
+    """
+    <style>
+    div[data-testid="stContainer"] {
+        background-color: #F0F7FF;   /* default light blue */
+        border-radius: 8px;
+    }
+    /* translation containers: green when all statuses are done, red-ish otherwise */
+    div[data-testid="stContainer"]:has(.iso-ok)   { background-color: #DFF0D8; }
+    div[data-testid="stContainer"]:has(.iso-todo) { background-color: #F2DEDE; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 def format_str(value) :
     value=float(value)
     if value >= 1000 :
@@ -222,6 +239,13 @@ def page_translation():
             if iso_groups.translations != {}:
                 with st.container(border=True):
                     st.markdown(f"atomic composition: `{name}`")
+                    # invisible marker used by the CSS :has() rules to color this container
+                    statuses = [st.session_state.get(f"status_{name}_{sg}", " ") for sg in iso_groups.translations]
+                    all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
+                    st.markdown(
+                        f'<span class="{"iso-ok" if all_done else "iso-todo"}" style="display:none"></span>',
+                        unsafe_allow_html=True,
+                    )
                     col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                     with col_key:
                         st.write('Species to translate')
