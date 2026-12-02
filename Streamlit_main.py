@@ -18,6 +18,68 @@ RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
 STATUS_OPTIONS = ["Maximum", "Very high", "High", "Low", "Very low", "Remove species"]
 
+def compute_confidence(tmp_translation):
+    """Return (confidence_index, default_translation) from a raw translations entry."""
+    confidence = ""
+    default_translation = ""
+    if type(tmp_translation[0]) is list:
+        check_error = tmp_translation[0][3]
+
+        if check_error[1] == 0:
+            confidence = 0
+            default_translation = tmp_translation[0][1]
+
+        elif check_error[0] == 0 and tmp_translation[0][0] != None:
+            default_translation = tmp_translation[0][0]
+            confidence = 0
+
+        else:
+            diff_trans = check_error[1] / check_error[2]
+
+            if diff_trans > 0.8:
+                confidence = 3
+                default_translation = tmp_translation[0][1] if tmp_translation[0][1] != None else ""
+
+            elif diff_trans > 0.1:
+
+                if tmp_translation[0][0] != tmp_translation[0][1]:
+                    confidence = 3
+                    default_translation = tmp_translation[0][1]
+
+                else:
+                    if tmp_translation[0][1] != tmp_translation[0][2]:
+                        confidence = 2
+                        default_translation = tmp_translation[0][0]
+
+                    else:
+                        confidence = 1
+                        default_translation = tmp_translation[0][0]
+
+            else:
+                confidence = 1
+                default_translation = tmp_translation[0][1]
+
+    else:
+
+        if tmp_translation[1] is False:
+            confidence = 1
+            default_translation = tmp_translation[0]
+
+        elif tmp_translation[1] is True:
+
+            if tmp_translation[2][0] == 0:
+                confidence = 2
+                default_translation = tmp_translation[0]
+
+            else:
+                confidence = 4
+                default_translation = tmp_translation[0]
+
+        else:
+            raise Exception(f"ERROR : {tmp_translation} index 1 not True nor False")
+
+    return confidence, default_translation
+
 st.set_page_config(
     page_title="TIRAMISU",
     page_icon="🗂️",
@@ -279,65 +341,9 @@ def page_translation():
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
-
-                        confidence = ''
-                        default_translation = ''
+    
                         tmp_translation = iso_groups.translations[sub_group]
-                        if type(tmp_translation[0]) is list:
-                            check_error = tmp_translation[0][3]
-
-                            if check_error[1] == 0:
-                                confidence = 0
-                                default_translation = tmp_translation[0][1]
-
-                            elif check_error[0] == 0 and tmp_translation[0][0] != None:
-                                default_translation = tmp_translation[0][0]
-                                confidence = 0
-
-                            else:
-                                diff_trans = check_error[1] / check_error[2]
-
-                                if diff_trans > 0.8:
-                                    confidence = 3
-                                    default_translation = tmp_translation[0][1] if tmp_translation[0][1] != None else ''
-
-                                elif diff_trans > 0.1:
-
-                                    if tmp_translation[0][0] != tmp_translation[0][1]:
-                                        confidence = 3
-                                        default_translation = tmp_translation[0][1]
-
-                                    else:
-                                        if tmp_translation[0][1] != tmp_translation[0][2]:
-                                            confidence = 2
-                                            default_translation = tmp_translation[0][0]
-
-                                        else:
-                                            confidence = 1
-                                            default_translation = tmp_translation[0][0]
-
-                                else:
-                                    confidence = 1
-                                    default_translation = tmp_translation[0][1]
-
-                        else:
-
-                            if tmp_translation[1] is False:
-                                confidence = 1
-                                default_translation = tmp_translation[0]
-
-                            elif tmp_translation[1] is True:
-
-                                if tmp_translation[2][0] == 0:
-                                    confidence = 2
-                                    default_translation = tmp_translation[0]
-
-                                else:
-                                    confidence = 4
-                                    default_translation = tmp_translation[0]
-
-                            else:
-                                raise Exception(f'ERROR : {sub_group} not True nor False')
+                        confidence, default_translation = compute_confidence(tmp_translation)
 
                         index_default_translation = 0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation) + 1
 
@@ -472,7 +478,43 @@ def page_translation():
                             color="independent"
                         ).properties(height=300).interactive()                          # zoom/pan enabled
                         st.altair_chart(chart, width="stretch")
-                
+
+        # --- Final "Translate mechanism" button: enabled only when ALL groups are done ---
+        done_statuses = ("Maximum", "Very high", "High", "Remove species")
+        all_groups_done = True
+        for iso_groups in result:
+            name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
+            for sg in iso_groups.translations:
+                key = f"status_{name}_{sg}"
+                if key in st.session_state:
+                    status = st.session_state[key]
+                else:
+                    status = STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]]
+                if status not in done_statuses:
+                    all_groups_done = False
+
+        if st.button("🧭 Translate mechanism", disabled=not all_groups_done):
+            # build {species from col_key: species from col_sel}; "Remove species" entries are skipped
+            translation_dict = {}
+            for iso_groups in result:
+                name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
+                for sg in iso_groups.translations:
+                    key = f"status_{name}_{sg}"
+                    status = st.session_state.get(key, STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]])
+                    choice = st.session_state.get(f"trans_{name}_{sg}", " ")
+                    if status != "Remove species" and choice not in (" ", RESET_LABEL):
+                        translation_dict[str(sg)] = choice
+            st.session_state["final_translation"] = translation_dict
+            st.success(f"Translation dict built: {len(translation_dict)} species.")
+
+        if "final_translation" in st.session_state:
+            txt = "\n".join(f"{k} -> {v}" for k, v in st.session_state["final_translation"].items())
+            st.download_button(
+                "📥 Download translation (.txt)",
+                data=txt,
+                file_name="translation.txt",
+                mime="text/plain",
+            )
 # ============================================================
 # 2. DONNÉES
 # ============================================================
