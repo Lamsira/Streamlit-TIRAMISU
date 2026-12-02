@@ -16,6 +16,7 @@ import pandas as pd
 
 RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
+STATUS_OPTIONS = ["Maximum", "Very high", "High", "Low", "Very low", "Remove species"]
 
 st.set_page_config(
     page_title="TIRAMISU",
@@ -245,7 +246,14 @@ def page_translation():
             if iso_groups.translations != {}:
                 # color of the header line depends on the statuses inside:
                 # green when all done, red-ish otherwise
-                statuses = [st.session_state.get(f"status_{name}_{sg}", " ") for sg in iso_groups.translations]
+                statuses = []
+                for sg in iso_groups.translations:
+                    key = f"status_{name}_{sg}"
+                    if key in st.session_state:
+                        statuses.append(st.session_state[key])
+                    else:
+                        conf, _ = compute_confidence(iso_groups.translations[sg])
+                        statuses.append(STATUS_OPTIONS[conf])
                 all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
                 # completed groups become a collapsed expander when the checkbox is on
