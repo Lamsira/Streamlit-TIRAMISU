@@ -259,27 +259,44 @@ def page_translation():
                                 elif diff_trans > 0.1 :
                                     
                                     if tmp_translation[0][0] != tmp_translation[0][1] :
-                                        
                                         confidence = 3
-                                        default_translation=tmp_translation[1][0]
+                                        default_translation=tmp_translation[0][1]
                                         
                                     else :
-                                        if translation[0][1] != translation[0][2] :
-                                            pass
-                                            # first_part=f'!CHECK {iso} = {translation[0][1]}'
-                                            #first_part=f'{iso} = {translation[0][1]}'
-                                            #result.write(f'{first_part:<50}{" ":10}!Should be ok but look : {translation[0][0:3]} {translation[0][3]} {translation[2]:.1f}\n')
+                                        if tmp_translation[0][1] != tmp_translation[0][2] :
+                                            confidence = 2
+                                            default_translation=tmp_translation[0][0]
+                                            
                                         else :
-                                            pass
-                                            #first_part=f'{iso} = {translation[0][1]}'
-                                            #result.write(f'{first_part:<50}{" ":10}!Should be ok {translation[2]:.1f}\n')
+                                            confidence = 1
+                                            default_translation=tmp_translation[0][0]
+                                            
+                                else :
+                                    confidence = 1
+                                    default_translation=tmp_translation[0][1]
+
                                     
+                        else :
+                            
+                            if tmp_translation[1] is False :
+                                confidence = 1
+                                default_translation=tmp_translation[0]
                                 
-
-
-
-
+                            elif tmp_translation[1] is True :
                                 
+                                if tmp_translation[2][0] == 0 :
+                                    confidence = 2
+                                    default_translation=tmp_translation[0]
+                                    
+                                else :
+                                    confidence = 4
+                                    default_translation=tmp_translation[0]
+                                    
+                            else :
+                                raise Exception(f'ERROR : {translation} not True nor False')
+
+                        index_default_translation=0 if default_translation == None or default_translation == '' else model2_species.index(default_translation)+1
+                        
                         col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
                             st.write(sub_group)
@@ -289,13 +306,15 @@ def page_translation():
                                 [" "] + list(iso_groups.model2_species),
                                 key=f"trans_{name}_{sub_group}",
                                 label_visibility="collapsed",
+                                index=index_default_translation,
                             )
                         with col_status:
                             st.selectbox(
                                 "Status",
-                                [" ", "Confident", "Not sure", "Remove species"],
+                                ["Maximum", "Very high", "High", "Low", "Very low", "Remove species"],
                                 key=f"status_{name}_{sub_group}",
                                 label_visibility="collapsed",
+                                index=confidence,
                             )
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
