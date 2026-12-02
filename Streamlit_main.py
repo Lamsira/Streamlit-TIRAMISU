@@ -307,7 +307,7 @@ def page_translation():
                                 label_visibility="collapsed",
                                 index=index_default_translation,
                                 on_change=_reset_translation,
-                                args=(f"trans_{name}_{sub_group}", default_value),
+                                args=(f"trans_{name}_{sub_group}", default_translation if default_translation not in (None, "") else " "),
                             )
                         with col_status:
                             st.selectbox(
