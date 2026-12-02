@@ -241,7 +241,7 @@ def page_translation():
                 all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
                 st.markdown(
-                    f"<style>.st-key-iso_{name} {{ background-color: {color}; }}</style>",
+                    f"<style>.st-key-iso_{name} {{ background-color: {color} !important; }}</style>",
                     unsafe_allow_html=True,
                 )
                 with st.container(border=True):
