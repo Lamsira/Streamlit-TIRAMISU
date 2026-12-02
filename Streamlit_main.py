@@ -277,7 +277,7 @@ def page_translation():
 
                         index_default_translation=0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation)+1
                         
-                        col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
+                        col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                         with col_key:
                             st.write(sub_group)
                             st.write('')
