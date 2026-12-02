@@ -198,8 +198,17 @@ def page_translation():
         with col_to:
             mech_to = st.selectbox("To mechanism", list(models.keys()), key="trans_to")
 
-    # --- Translate button: does nothing if a mechanism is missing or both are the same ---
-    if st.button("🔀 Translate"):
+    # --- Translate button + checkbox to collapse the completed groups ---
+    col_btn, col_chk = st.columns([3, 2])
+    with col_btn:
+        translate_clicked = st.button("🔀 Translate")
+    with col_chk:
+        collapse_done = st.checkbox(
+            "Collapse completed groups",
+            value=False,
+            help="When checked, isomer groups whose statuses are all done are shown collapsed.",
+        )
+    if translate_clicked:
         if not mech_from or not mech_to or mech_from == mech_to:
             st.info("Select two different mechanisms to translate.")
         else:
@@ -223,93 +232,99 @@ def page_translation():
             name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
 
             if iso_groups.translations != {}:
+                # color of the header line depends on the statuses inside:
+                # green when all done, red-ish otherwise
                 statuses = [st.session_state.get(f"status_{name}_{sg}", " ") for sg in iso_groups.translations]
                 all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
-
-                with st.container(border=True):
-                    st.markdown(
-                        f'<div style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
-                        f"atomic composition: <code>{name}</code></div>",
-                        unsafe_allow_html=True,
-                    )
-                    col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
+                # completed groups become a collapsed expander when the checkbox is on
+                use_expander = all_done and collapse_done
+                if use_expander:
+                    ctx = st.expander(f"✅ atomic composition: `{name}` (done)", expanded=False)
+                else:
+                    ctx = st.container(border=True)
+                with ctx:
+                    if not use_expander:
+                        st.markdown(
+                            f'<div style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
+                            f"atomic composition: <code>{name}</code></div>",
+                            unsafe_allow_html=True,
+                        )
+                    col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                     with col_key:
                         st.write('Species to translate')
                     with col_sel:
                         st.write('Translation')
                     with col_status:
-                        st.write('Confidence')
+                        st.write('Status')
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
-                        
-                        confidence=''
-                        default_translation=''
-                        tmp_translation=iso_groups.translations[sub_group]
-                        if type(tmp_translation[0]) is list :
-                            check_error=tmp_translation[0][3]
-                            
-                            if check_error[1] == 0 :
+
+                        confidence = ''
+                        default_translation = ''
+                        tmp_translation = iso_groups.translations[sub_group]
+                        if type(tmp_translation[0]) is list:
+                            check_error = tmp_translation[0][3]
+
+                            if check_error[1] == 0:
                                 confidence = 0
-                                default_translation=tmp_translation[0][1]
-                                
-                            elif check_error[0] == 0 and tmp_translation[0][0] != None :
-                                default_translation=tmp_translation[0][0]
+                                default_translation = tmp_translation[0][1]
+
+                            elif check_error[0] == 0 and tmp_translation[0][0] != None:
+                                default_translation = tmp_translation[0][0]
                                 confidence = 0
-                                
-                            else :
-                                diff_trans=check_error[1]/check_error[2]
-                                
-                                if diff_trans > 0.8 :
+
+                            else:
+                                diff_trans = check_error[1] / check_error[2]
+
+                                if diff_trans > 0.8:
                                     confidence = 3
-                                    default_translation=tmp_translation[0][1] if tmp_translation[0][1] != None else ''
-                                
-                                elif diff_trans > 0.1 :
-                                    
-                                    if tmp_translation[0][0] != tmp_translation[0][1] :
+                                    default_translation = tmp_translation[0][1] if tmp_translation[0][1] != None else ''
+
+                                elif diff_trans > 0.1:
+
+                                    if tmp_translation[0][0] != tmp_translation[0][1]:
                                         confidence = 3
-                                        default_translation=tmp_translation[0][1]
-                                        
-                                    else :
-                                        if tmp_translation[0][1] != tmp_translation[0][2] :
+                                        default_translation = tmp_translation[0][1]
+
+                                    else:
+                                        if tmp_translation[0][1] != tmp_translation[0][2]:
                                             confidence = 2
-                                            default_translation=tmp_translation[0][0]
-                                            
-                                        else :
+                                            default_translation = tmp_translation[0][0]
+
+                                        else:
                                             confidence = 1
-                                            default_translation=tmp_translation[0][0]
-                                            
-                                else :
+                                            default_translation = tmp_translation[0][0]
+
+                                else:
                                     confidence = 1
-                                    default_translation=tmp_translation[0][1]
+                                    default_translation = tmp_translation[0][1]
 
-                                    
-                        else :
-                            
-                            if tmp_translation[1] is False :
+                        else:
+
+                            if tmp_translation[1] is False:
                                 confidence = 1
-                                default_translation=tmp_translation[0]
-                                
-                            elif tmp_translation[1] is True :
-                                
-                                if tmp_translation[2][0] == 0 :
-                                    confidence = 2
-                                    default_translation=tmp_translation[0]
-                                    
-                                else :
-                                    confidence = 4
-                                    default_translation=tmp_translation[0]
-                                    
-                            else :
-                                raise Exception(f'ERROR : {tmp_translation} index 1 not True nor False')
+                                default_translation = tmp_translation[0]
 
-                        index_default_translation=0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation)+1
-                        
-                        col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
+                            elif tmp_translation[1] is True:
+
+                                if tmp_translation[2][0] == 0:
+                                    confidence = 2
+                                    default_translation = tmp_translation[0]
+
+                                else:
+                                    confidence = 4
+                                    default_translation = tmp_translation[0]
+
+                            else:
+                                raise Exception(f'ERROR : {sub_group} not True nor False')
+
+                        index_default_translation = 0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation) + 1
+
+                        col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
                         with col_key:
                             st.write(sub_group)
-
                         with col_sel:
                             st.selectbox(
                                 f"Translation of {sub_group}",
@@ -318,7 +333,10 @@ def page_translation():
                                 label_visibility="collapsed",
                                 index=index_default_translation,
                                 on_change=_reset_translation,
-                                args=(f"trans_{name}_{sub_group}", default_translation if default_translation not in (None, "") else " "),
+                                args=(
+                                    f"trans_{name}_{sub_group}",
+                                    default_translation if default_translation not in (None, "") else " ",
+                                ),
                             )
                         with col_status:
                             st.selectbox(
@@ -341,43 +359,19 @@ def page_translation():
                                 G_model2 = [x for x, y in zip(spe2.G_new(temp), temp)]
                                 G_diff = np.array(G_model1) - np.array(G_model2)
 
-                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=150, x_label='T (K)', y_label='G/RT')
-                            else :
+                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=200, x_label='T (K)', y_label='G/RT')
+                            else:
                                 st.line_chart(
                                     pd.DataFrame({"ΔG/RT": [float("nan"), float("nan")]}, index=[0, 1]),
-                                    height=150, x_label='T (K)', y_label='G/RT',
+                                    height=200, x_label='T (K)', y_label='G/RT',
                                 )
+
+                        # full-width line under each sub_group row: unfoldable details
                         with st.expander("🔍 detail"):
-                            if type(tmp_translation[0]) is list :
-                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
-                                with col_det1:
-                                    st.write(f"Guess method 1 / Matching score:")
-                                    st.write(f"Guess method 2 best / Matching score:")
-                                    st.write(f"Guess method 2 second best / Matching score:")
-                                with col_det2:
-                                    st.write(f"{tmp_translation[0][0]}")
-                                    st.write(f"{tmp_translation[0][1]}")
-                                    st.write(f"{tmp_translation[0][2]}")
-                                with col_det3:
-                                    st.write(f"{format_str(tmp_translation[0][3][0])}")
-                                    st.write(f"{format_str(tmp_translation[0][3][1])}")
-                                    st.write(f"{format_str(tmp_translation[0][3][2])}")
-                            else :
-                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
-                                with col_det1:
-                                    st.write(f"Guess method 1 / Matching score:")
-                
-                                with col_det2:
-                                    st.write(f"{tmp_translation[0]}")
-                                  
-                                with col_det3:
-                                    st.write(f"{format_str(tmp_translation[2][0])}")
-                                if tmp_translation[1] is True :
-                                    st.write(tmp_translation[-1])
-                               
+                            st.write(f"confidence: {confidence}")
+                            st.write(f"default translation: {default_translation}")
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
-                    st.divider()
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
                     with col_check1:
                         st.markdown("**Species 1**")
