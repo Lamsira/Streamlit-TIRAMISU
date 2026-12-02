@@ -323,11 +323,11 @@ def page_translation():
                                 G_model2 = [x for x, y in zip(spe2.G_new(temp), temp)]
                                 G_diff = np.array(G_model1) - np.array(G_model2)
 
-                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=200, x_label='T (K)', y_label='G/RT')
+                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=150, x_label='T (K)', y_label='G/RT')
                             else :
                                 st.line_chart(
                                     pd.DataFrame({"ΔG/RT": [float("nan"), float("nan")]}, index=[0, 1]),
-                                    height=200, x_label='T (K)', y_label='G/RT',
+                                    height=150, x_label='T (K)', y_label='G/RT',
                                 )
                         with st.expander("🔍 detail"):
                             if type(tmp_translation[0]) is list :
@@ -345,8 +345,6 @@ def page_translation():
                                     st.write(f"{format_str(tmp_translation[0][3][1])}")
                                     st.write(f"{format_str(tmp_translation[0][3][2])}")
 
-                            st.write(f"confidence: {confidence}")
-                            st.write(f"default translation: {default_translation}")
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     st.divider()
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
