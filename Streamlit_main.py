@@ -250,7 +250,7 @@ def page_translation():
                             f"atomic composition: <code>{name}</code></div>",
                             unsafe_allow_html=True,
                         )
-                    col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
+                    col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                     with col_key:
                         st.write('Species to translate')
                     with col_sel:
@@ -322,7 +322,7 @@ def page_translation():
 
                         index_default_translation = 0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation) + 1
 
-                        col_key, col_sel, col_status, col_plot = st.columns([1, 1, 1, 3])
+                        col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                         with col_key:
                             st.write(sub_group)
                         with col_sel:
@@ -359,7 +359,7 @@ def page_translation():
                                 G_model2 = [x for x, y in zip(spe2.G_new(temp), temp)]
                                 G_diff = np.array(G_model1) - np.array(G_model2)
 
-                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=200, x_label='T (K)', y_label='G/RT')
+                                st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=150, x_label='T (K)', y_label='G/RT')
                             else:
                                 st.line_chart(
                                     pd.DataFrame({"ΔG/RT": [float("nan"), float("nan")]}, index=[0, 1]),
