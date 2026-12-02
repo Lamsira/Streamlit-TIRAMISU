@@ -361,6 +361,8 @@ def page_translation():
                                   
                                 with col_det3:
                                     st.write(f"{format_str(tmp_translation[2][0])}")
+                                if tmp_translation[-1] != '' :
+                                    st.write(tmp_translation[-1])
                                
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
