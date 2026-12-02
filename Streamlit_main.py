@@ -244,7 +244,7 @@ def page_translation():
                     f"<style>.st-key-iso_{name} {{ background-color: {color} !important; }}</style>",
                     unsafe_allow_html=True,
                 )
-                with st.container(border=True):
+                with st.container(border=True, key=f"iso_{name}"):
                     st.markdown(f"atomic composition: `{name}`")
                     col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                     with col_key:
