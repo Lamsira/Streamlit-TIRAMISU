@@ -351,6 +351,17 @@ def page_translation():
                                     st.write(f"{format_str(tmp_translation[0][3][0])}")
                                     st.write(f"{format_str(tmp_translation[0][3][1])}")
                                     st.write(f"{format_str(tmp_translation[0][3][2])}")
+                            else :
+                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
+                                with col_det1:
+                                    st.write(f"Guess method 1 / Matching score:")
+                
+                                with col_det2:
+                                    st.write(f"{tmp_translation[0]}")
+                                  
+                                with col_det3:
+                                    st.write(f"{format_str(tmp_translation[2])}")
+                               
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     st.divider()
