@@ -264,7 +264,7 @@ def page_translation():
     # --- Translate button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
-        translate_clicked = st.button("🔀 Translate")
+        translate_clicked = st.button("🔀 Compute translation")
     with col_reset:
         reset_clicked = st.button("🔄 Reset")
     with col_chk:
@@ -493,7 +493,7 @@ def page_translation():
                 if status not in done_statuses:
                     all_groups_done = False
 
-        if st.button("🧭 Translate mechanism", disabled=not all_groups_done):
+        if st.button("🧭 Build translated mechanism", disabled=not all_groups_done):
             # build {species from col_key: species from col_sel}; "Remove species" entries are skipped
             translation_dict = {}
             for iso_groups in result:
