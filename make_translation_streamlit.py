@@ -607,7 +607,7 @@ def translate(model1, translation):
                 translated.trans.pop(spe)
 
         for rea in copy.deepcopy(translated.reactions[2]) :
-            testing=[x for x in [*rea.species[0],*rea.species[1]] if x in list_species]
+            testing=[x for x in [*rea.species[0],*rea.species[1]] if x in list_spe_remove]
             if len(testing)>0 :
                 # print(testing)
                 for index,r in enumerate(translated.reactions[2]) :
