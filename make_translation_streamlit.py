@@ -538,12 +538,16 @@ def translate(model1, translation):
     
     translated = copy.deepcopy(model1)
     model1_copy = copy.deepcopy(model1)
-    
+    list_spe_remove=[]
     for species in translation :
         if species not in model1.spe :
             raise Exception(f'You probably erased a letter. {species} (trad : {translation[species]}) not in the model to translate.')
 
-    
+    for spe,translat in translation.items() :
+        if translat == '*to_remove*' :
+            list_spe_remove.append(spe)
+    translation = {x:y for x,y in translation.items() if x not in list_spe_remove}
+            
     for ind,species in enumerate(translated.spe.copy()) :
         if species in translation :
             tmp=translated.spe_model.pop(species)
@@ -574,6 +578,7 @@ def translate(model1, translation):
         for ind2,side in enumerate(reaction.species) :
             for ind3,spe in enumerate(side) :
                 if spe in translation :
+
                     # print(spe, translation[spe])
                     translated.reactions[2][ind].species[ind2][ind3] = translation[spe]
         pattern = r'^\s*(?:[A-Za-z0-9\-\+]+\s*/\s*[-+]?(?:\d*\.\d+|\d+\.\d*|\d+)(?:[eE][-+]?\d+)?\s*/\s*)+$'
@@ -591,8 +596,29 @@ def translate(model1, translation):
                 tmp_i_line=' / '.join(tmp_i_line)+' /'
                 reaction.supinfo[num] = tmp_i_line
                     
-                    
-    return(translated)
+    rea_removed=[]
+    if list_spe_remove != [] :
+        rea_removed=[]
+        spe_removed=[]
+        for spe in list_spe_remove :
+            if spe in translated.spe 
+                translated.spe=translated.spe.pop(translated.spe.index(spe))
+                translated.therm.pop(spe)
+                translated.trans.pop(spe)
+
+        for rea in copy.deepcopy(translated.rea) :
+            testing=[x for x in [*rea.species[0],*rea.species[1]] if x in list_species]
+            if len(testing)>0 :
+                # print(testing)
+                for index,r in enumerate(translated.rea) :
+                    if r.eq_rea(rea) :
+                        # print('a ',index)
+                        break
+                # print('b ',index)
+                rea_removed.append(copy.deepcopy(translated.rea[index]))
+                del translated.rea[index]
+            
+    return translated, rea_removed
 
 def streamlit_translation(model1, model2, max_permut,n=350):
     
