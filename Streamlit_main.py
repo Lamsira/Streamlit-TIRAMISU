@@ -332,7 +332,7 @@ def page_translation():
             except Exception as e:
                 st.error(f"Translation **{mech_from}** → **{mech_to}** failed: {e}")
                 st.error(f"{st.session_state["models"][mech_from].spe}")
-                st.error(f"{st.session_state["models"][mech_to].spe[0]}")
+                st.error(f"{st.session_state["models"][mech_to].spe[0].__dict__}")
     result = st.session_state.get("translation_result")
     if result:
         for iso_groups in result:
