@@ -601,7 +601,7 @@ def translate(model1, translation):
         rea_removed=[]
         spe_removed=[]
         for spe in list_spe_remove :
-            if spe in translated.spe 
+            if spe in translated.spe :
                 translated.spe=translated.spe.pop(translated.spe.index(spe))
                 translated.therm.pop(spe)
                 translated.trans.pop(spe)
