@@ -541,33 +541,54 @@ def page_translation():
                     all_groups_done = False
 
         if st.button("🧭 Build translated mechanism", disabled=not all_groups_done):
-            # build {species from col_key: species from col_sel}
-            # - status "Remove species" -> "*to_remove*" (kept, with a marker; priority over the choice)
-            # - empty choice -> None
+            # translation_dict: {species from col_key: species from col_sel}
+            # - status "Remove species" -> "*to_remove*" (priority over the choice)
+            # - empty choice -> NOT kept in the dict, but written as None in the .txt
             translation_dict = {}
+            txt_lines = []
             for iso_groups in result:
                 name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
                 for sg in iso_groups.translations:
                     key = f"status_{name}_{sg}"
                     status = st.session_state.get(key, STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]])
                     choice = st.session_state.get(f"trans_{name}_{sg}", " ")
+                    sg = str(sg)
                     if status == "Remove species":
-                        translation_dict[str(sg)] = "*to_remove*"
+                        translation_dict[sg] = "*to_remove*"
+                        txt_lines.append(f"{sg} -> *to_remove*")
                     elif choice in (" ", RESET_LABEL, None, ""):
-                        translation_dict[str(sg)] = None
+                        txt_lines.append(f"{sg} -> None")  # empty translation, only in the file
                     else:
-                        translation_dict[str(sg)] = choice
+                        translation_dict[sg] = choice
+                        txt_lines.append(f"{sg} -> {choice}")
             st.session_state["final_translation"] = translation_dict
+            st.session_state["final_translation_txt"] = "\n".join(txt_lines)
             st.success(f"Translation dict built: {len(translation_dict)} species.")
 
-        if "final_translation" in st.session_state:
-            txt = "\n".join(f"{k} -> {v}" for k, v in st.session_state["final_translation"].items())
+            # build the translated mechanism from the source one + the dict
+            try:
+                new_mech, removed_reactions = mt.translate(st.session_state["models"][mech_from], translation_dict)
+                new_key = f"translated_{mech_from}"
+                st.session_state["models"][new_key] = new_mech
+                st.session_state["removed_reactions"] = removed_reactions
+                st.success(
+                    f"Mechanism **{new_key}** created: {len(new_mech.spe)} species, "
+                    f"{len(new_mech.rea)} reactions ({len(removed_reactions)} reactions removed)."
+                )
+            except Exception as e:
+                st.error(f"Mechanism translation failed: {e}")
+
+        if "final_translation_txt" in st.session_state:
             st.download_button(
                 "📥 Download translation (.txt)",
-                data=txt,
+                data=st.session_state["final_translation_txt"],
                 file_name="translation.txt",
                 mime="text/plain",
             )
+        if st.session_state.get("removed_reactions"):
+            with st.expander("🗑️ Removed reactions"):
+                for r in st.session_state["removed_reactions"]:
+                    st.write(r)
 # ============================================================
 # 2. DONNÉES
 # ============================================================
