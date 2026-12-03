@@ -286,7 +286,12 @@ def page_translation():
         key="upload_translation",
         on_change=_preset_uploaded,  # sets trans_max_perm = "1"
     )
-    user_presets = parse_translation_file(uploaded_trans) if uploaded_trans is not None else {}
+    use_presets = st.checkbox(
+        "Use preset translation file",
+        value=uploaded_trans is not None,
+        help="Apply the uploaded file as default translations/statuses. Uncheck to ignore it.",
+    )
+    user_presets = parse_translation_file(uploaded_trans) if (uploaded_trans is not None and use_presets) else {}
 
     # --- Translate button + Reset button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
@@ -378,15 +383,17 @@ def page_translation():
                         index_default_translation = 0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation) + 1
                         status_index = confidence
                         # user presets from an uploaded translation file redefine the defaults
-                        preset = user_presets.get(str(sub_group))
-                        if preset == "*to_remove*":
-                            status_index = STATUS_OPTIONS.index("Remove species")  # translation default unchanged
-                        elif preset in (None, "", "None"):
-                            index_default_translation = 0                         # empty translation
-                            status_index = STATUS_OPTIONS.index("User preset")
-                        elif preset in [x.species for x in iso_groups.model2_species]:
-                            index_default_translation = [x.species for x in iso_groups.model2_species].index(preset) + 1
-                            status_index = STATUS_OPTIONS.index("User preset")
+                        # (only when the species is actually present in the file)
+                        if user_presets and str(sub_group) in user_presets:
+                            preset = user_presets[str(sub_group)]
+                            if preset == "*to_remove*":
+                                status_index = STATUS_OPTIONS.index("Remove species")  # translation default unchanged
+                            elif preset in ("", "None"):
+                                index_default_translation = 0                         # empty translation
+                                status_index = STATUS_OPTIONS.index("User preset")
+                            elif preset in [x.species for x in iso_groups.model2_species]:
+                                index_default_translation = [x.species for x in iso_groups.model2_species].index(preset) + 1
+                                status_index = STATUS_OPTIONS.index("User preset")
 
                         col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                         with col_key:
