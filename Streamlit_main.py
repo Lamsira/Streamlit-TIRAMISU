@@ -261,10 +261,19 @@ def page_translation():
         with col_to:
             mech_to = st.selectbox("To mechanism", list(models.keys()), key="trans_to")
 
-    # --- Translate button + checkbox to collapse the completed groups ---
+    # --- Optional: upload a previous translation file to preset the defaults ---
+    uploaded_trans = st.file_uploader(
+        "Upload a translation file (.txt) to preset the translations",
+        type=["txt"],
+        key="upload_translation",
+        on_change=_preset_uploaded,  # sets trans_max_perm = "1"
+    )
+    user_presets = parse_translation_file(uploaded_trans) if uploaded_trans is not None else {}
+
+    # --- Translate button + Reset button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
-        translate_clicked = st.button("🔀 Compute translation")
+        translate_clicked = st.button("🔀 Translate")
     with col_reset:
         reset_clicked = st.button("🔄 Reset")
     with col_chk:
@@ -307,7 +316,10 @@ def page_translation():
 
             if iso_groups.translations != {}:
                 # color of the header line depends on the statuses inside:
-                # green when all done, red-ish otherwise
+                # green when all done, red-ish otherwise.
+                # fallback to the widget default (STATUS_OPTIONS[confidence]) when the key
+                # is not in session_state yet (e.g. right after a Reset), otherwise the
+                # header would stay red until the next rerun
                 statuses = []
                 for sg in iso_groups.translations:
                     key = f"status_{name}_{sg}"
@@ -316,7 +328,7 @@ def page_translation():
                     else:
                         conf, _ = compute_confidence(iso_groups.translations[sg])
                         statuses.append(STATUS_OPTIONS[conf])
-                all_done = all(s in ("Maximum", "Very high", "High", "Remove species") for s in statuses)
+                all_done = all(s in DONE_STATUSES for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
                 # completed groups become a collapsed expander when the checkbox is on
                 use_expander = all_done and collapse_done
@@ -341,11 +353,22 @@ def page_translation():
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
-    
+
                         tmp_translation = iso_groups.translations[sub_group]
                         confidence, default_translation = compute_confidence(tmp_translation)
 
                         index_default_translation = 0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation) + 1
+                        status_index = confidence
+                        # user presets from an uploaded translation file redefine the defaults
+                        preset = user_presets.get(str(sub_group))
+                        if preset == "*to_remove*":
+                            status_index = STATUS_OPTIONS.index("Remove species")  # translation default unchanged
+                        elif preset in (None, "", "None"):
+                            index_default_translation = 0                         # empty translation
+                            status_index = STATUS_OPTIONS.index("User preset")
+                        elif preset in [x.species for x in iso_groups.model2_species]:
+                            index_default_translation = [x.species for x in iso_groups.model2_species].index(preset) + 1
+                            status_index = STATUS_OPTIONS.index("User preset")
 
                         col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                         with col_key:
@@ -366,10 +389,10 @@ def page_translation():
                         with col_status:
                             st.selectbox(
                                 "Status",
-                                ["Maximum", "Very high", "High", "Low", "Very low", "Remove species"],
+                                STATUS_OPTIONS,
                                 key=f"status_{name}_{sub_group}",
                                 label_visibility="collapsed",
-                                index=confidence,
+                                index=status_index,
                             )
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
@@ -408,7 +431,7 @@ def page_translation():
                                     st.write(f"{format_str(tmp_translation[0][3][1])}")
                                     st.write(f"{format_str(tmp_translation[0][3][2])}")
                             else:
-                                col_det1, col_det2, col_det3, col_null = st.columns([3, 1, 1,2])
+                                col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
                                 with col_det1:
                                     st.write("Guess method 1 / Matching score:")
                                 with col_det2:
@@ -479,8 +502,7 @@ def page_translation():
                         ).properties(height=300).interactive()                          # zoom/pan enabled
                         st.altair_chart(chart, width="stretch")
 
-        # --- Final "Translate mechanism" button: enabled only when ALL groups are done ---
-        done_statuses = ("Maximum", "Very high", "High", "Remove species")
+        # --- Final "Build translated mechanism" button: enabled only when ALL groups are done ---
         all_groups_done = True
         for iso_groups in result:
             name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
@@ -490,7 +512,7 @@ def page_translation():
                     status = st.session_state[key]
                 else:
                     status = STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]]
-                if status not in done_statuses:
+                if status not in DONE_STATUSES:
                     all_groups_done = False
 
         if st.button("🧭 Build translated mechanism", disabled=not all_groups_done):
