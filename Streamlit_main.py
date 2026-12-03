@@ -107,6 +107,23 @@ def _reset_translation(key, default):
     if st.session_state.get(key) == RESET_LABEL:
         st.session_state[key] = default
 
+def _preset_uploaded():
+    """on_change of the translation-file uploader: translations are already known,
+    so the permutation search can be skipped (max_perm = 1)."""
+    st.session_state["trans_max_perm"] = "1"
+
+
+def parse_translation_file(uploaded):
+    """Parse a translation .txt ('SPECIES -> value') into a dict of presets."""
+    presets = {}
+    for line in uploaded.getvalue().decode("utf-8").splitlines():
+        line = line.strip()
+        if not line or "->" not in line:
+            continue
+        k, v = (x.strip() for x in line.split("->", 1))
+        presets[k] = v
+    return presets
+
 def page_accueil():
     st.title("🍮 TIRAMISU")
     st.markdown(
