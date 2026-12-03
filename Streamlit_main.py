@@ -494,7 +494,9 @@ def page_translation():
                     all_groups_done = False
 
         if st.button("🧭 Build translated mechanism", disabled=not all_groups_done):
-            # build {species from col_key: species from col_sel}; "Remove species" entries are skipped
+            # build {species from col_key: species from col_sel}
+            # - status "Remove species" -> "*to_remove*" (kept, with a marker; priority over the choice)
+            # - empty choice -> None
             translation_dict = {}
             for iso_groups in result:
                 name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
@@ -502,7 +504,11 @@ def page_translation():
                     key = f"status_{name}_{sg}"
                     status = st.session_state.get(key, STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]])
                     choice = st.session_state.get(f"trans_{name}_{sg}", " ")
-                    if status != "Remove species" and choice not in (" ", RESET_LABEL):
+                    if status == "Remove species":
+                        translation_dict[str(sg)] = "*to_remove*"
+                    elif choice in (" ", RESET_LABEL, None, ""):
+                        translation_dict[str(sg)] = None
+                    else:
                         translation_dict[str(sg)] = choice
             st.session_state["final_translation"] = translation_dict
             st.success(f"Translation dict built: {len(translation_dict)} species.")
