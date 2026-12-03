@@ -551,7 +551,7 @@ def translate(model1, translation):
     for ind,species in enumerate(translated.spe.copy()) :
         if species in translation :
             tmp=translated.spe_model.pop(species)
-            translated.spe[ind]=translation[species]
+            translated.reactions[1][ind]=translation[species]
             translated.spe_model[translation[species]]=tmp
     for ind,species in enumerate(translated.therm.copy()) :
         if species in translation :
@@ -601,22 +601,22 @@ def translate(model1, translation):
         rea_removed=[]
         spe_removed=[]
         for spe in list_spe_remove :
-            if spe in translated.spe :
-                translated.spe=translated.spe.pop(translated.spe.index(spe))
+            if spe in translated.reactions[1] :
+                translated.reactions[1]=translated.reactions[1].pop(translated.reactions[1].index(spe))
                 translated.therm.pop(spe)
                 translated.trans.pop(spe)
 
-        for rea in copy.deepcopy(translated.rea) :
+        for rea in copy.deepcopy(translated.reactions[2]) :
             testing=[x for x in [*rea.species[0],*rea.species[1]] if x in list_species]
             if len(testing)>0 :
                 # print(testing)
-                for index,r in enumerate(translated.rea) :
+                for index,r in enumerate(translated.reactions[2]) :
                     if r.eq_rea(rea) :
                         # print('a ',index)
                         break
                 # print('b ',index)
-                rea_removed.append(copy.deepcopy(translated.rea[index]))
-                del translated.rea[index]
+                rea_removed.append(copy.deepcopy(translated.reactions[2][index]))
+                del translated.reactions[2][index]
             
     return translated, rea_removed
 
