@@ -16,7 +16,8 @@ import pandas as pd
 #test
 RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
-STATUS_OPTIONS = ["Maximum", "Very high", "High", "Low", "Very low", "Remove species"]
+STATUS_OPTIONS = ["Maximum", "Very high", "High", "Low", "Very low", "Remove species", "User preset"]
+DONE_STATUSES = ("Maximum", "Very high", "High", "Remove species", "User preset")
 
 def compute_confidence(tmp_translation):
     """Return (confidence_index, default_translation) from a raw translations entry."""
