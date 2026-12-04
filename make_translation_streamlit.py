@@ -544,6 +544,7 @@ def translate(model1, translation):
     for species in translation :
         if species not in model1.spe :
             raise Exception(f'You probably erased a letter. {species} (trad : {translation[species]}) not in the model to translate.')
+    st.write(f'translate 1.5 {translation}')
 
     for spe,translat in translation.items() :
         if translat == '*to_remove*' :
