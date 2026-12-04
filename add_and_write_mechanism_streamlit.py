@@ -40,8 +40,9 @@ def recursive_addition(to_add_mech, model1_translated, model2, warning, depth=1e
                 count=0
                 for reaction in model1_translated.reactions[2] :
 
-                    if n_spe in reaction.species[0] or n_spe in reaction.species[1] and not any([x for x in exclude if x in [*reaction.species[0], *reaction.species[1]]]):
-
+                    if n_spe in reaction.species[0] or n_spe in reaction.species[1] :
+                        if any([x for x in exclude if x in [*reaction.species[0], *reaction.species[1]]]) :
+                            st.write(f'{reaction.species}')
                         if reaction in model2.reactions[2] :
                             st.write(f'Reaction already in mech2')
                             print(reaction.species, "Error ?")
