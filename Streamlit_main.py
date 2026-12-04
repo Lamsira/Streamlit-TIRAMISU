@@ -577,6 +577,7 @@ def page_translation():
                 st.session_state["removed_reactions"] = removed_reactions
                 st.write(f'2 {st.session_state["models"][new_key].spe} ; {st.session_state["models"][new_key].reactions[1]}')
                 st.write(f'3 {new_mech.spe} ; {new_mech.reactions[1]}')
+                st.write(f'1 {new_mech.spe}')
 
                 st.success(
                     f"Mechanism **{new_key}** created: {len(new_mech.spe)} species, "
