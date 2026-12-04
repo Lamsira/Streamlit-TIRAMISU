@@ -603,7 +603,7 @@ def page_extraction():
         **Extract species from one mechanism into another.**
 
         Pick a source mechanism, build the list of species to extract
-        (dropdown + ➕, manual entry, remove with ➖), optionally list species
+        (dropdown and ➕, manual entry, remove with ➖), optionally list species
         to exclude, choose the target mechanism (model2) and the maximum
         recursion depth, then press Extract.
         """
