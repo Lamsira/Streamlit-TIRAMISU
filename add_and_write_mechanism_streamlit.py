@@ -1,7 +1,7 @@
 import copy
 import re
 import os
-
+import streamlit as st
 def recursive_addition(to_add_mech, model1_translated, model2, warning, depth=1e10) :
     warn_to_check=set()
     new_species=[]
@@ -43,6 +43,7 @@ def recursive_addition(to_add_mech, model1_translated, model2, warning, depth=1e
                     if n_spe in reaction.species[0] or n_spe in reaction.species[1] :
 
                         if reaction in model2.reactions[2] :
+                            st.write(f'Reaction already in mech2')
                             print(reaction.species, "Error ?")
 
                         else :
