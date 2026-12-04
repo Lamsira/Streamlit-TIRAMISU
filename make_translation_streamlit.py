@@ -539,26 +539,26 @@ def translate(model1, translation):
     
     translated = copy.deepcopy(model1)
     model1_copy = copy.deepcopy(model1)
-    st.write(f'translate 1 {translated.spe}; {translated.reactions[1]}')
+    #st.write(f'translate 1 {translated.spe}; {translated.reactions[1]}')
     list_spe_remove=[]
     for species in translation :
         if species not in model1.spe :
             raise Exception(f'You probably erased a letter. {species} (trad : {translation[species]}) not in the model to translate.')
-    st.write(f'translate 1.5 {translation}')
+    #st.write(f'translate 1.5 {translation}')
 
     for spe,translat in translation.items() :
         if translat == '*to_remove*' :
             list_spe_remove.append(spe)
     translation = {x:y for x,y in translation.items() if x not in list_spe_remove}
-    st.write(f'translate 2 {translated.spe}; {translated.reactions[1]}')
+    #st.write(f'translate 2 {translated.spe}; {translated.reactions[1]}')
 
     for ind,species in enumerate(translated.reactions[1].copy()) :
         if species in translation :
-            st.write(f'translate 2.17 {[species]}; {[translation[species]]}')
+            #st.write(f'translate 2.17 {[species]}; {[translation[species]]}')
             tmp=translated.spe_model.pop(species)
             translated.reactions[1][ind]=translation[species]
             translated.spe_model[translation[species]]=tmp
-    st.write(f'translate 2.33 {translated.spe}; {translated.reactions[1]}')
+    #st.write(f'translate 2.33 {translated.spe}; {translated.reactions[1]}')
 
     for ind,species in enumerate(translated.therm.copy()) :
         if species in translation :
