@@ -684,6 +684,12 @@ def page_extraction():
         "Exclude", all_species, default=st.session_state["ext_exclude"], key="ext_exclude_ms",
         label_visibility="collapsed",
     )
+    st.session_state["ext_exclude"] = st.multiselect(
+        "Exclude",
+        all_species,
+        default=[s for s in st.session_state["ext_exclude"] if s in all_species],
+        key="ext_exclude_ms",label_visibility="collapsed",
+    )
     st.markdown("**Extraction name**")
     ext_name = st.text_input(
     "Extraction name", value=f"extraction_{mech1}", key="ext_name",label_visibility="collapsed",
