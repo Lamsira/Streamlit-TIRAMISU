@@ -681,7 +681,8 @@ def page_extraction():
     # --- species to exclude (UI only for now) ---
     st.markdown("**Species to exclude**")
     st.session_state["ext_exclude"] = st.multiselect(
-        "Exclude", all_species, default=st.session_state["ext_exclude"], key="ext_exclude_ms"
+        "Exclude", all_species, default=st.session_state["ext_exclude"], key="ext_exclude_ms",
+        label_visibility="collapsed",
     )
     st.markdown("**Extraction name**")
     ext_name = st.text_input(
