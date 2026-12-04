@@ -701,7 +701,7 @@ def page_extraction():
                     models[mech1],
                     models[mech2],
                     set(st.session_state["ext_exclude"]),
-                    depth,
+                    depth,st.session_state["ext_exclude"],
                 )
                 if "extractions" not in st.session_state:
                     st.session_state["extractions"] = {}
