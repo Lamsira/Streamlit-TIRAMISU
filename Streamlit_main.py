@@ -571,8 +571,6 @@ def page_translation():
                 new_mech, removed_reactions = mt.translate(st.session_state["models"][mech_from], translation_dict)
                 new_key = f"translated_{mech_from}"
                 st.write(f'1 {new_mech.spe}')
-
-                st.write(f'1 {new_mech.spe} ; {new_mech.reactions[1]}')
                 new_mech=st.session_state["models"][mech_from]
                 st.session_state["models"][new_key] = new_mech
                 st.session_state["removed_reactions"] = removed_reactions
