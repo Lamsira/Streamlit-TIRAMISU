@@ -539,6 +539,7 @@ def translate(model1, translation):
     
     translated = copy.deepcopy(model1)
     model1_copy = copy.deepcopy(model1)
+    st.write(f'translate 1 {translated.spe}; {translated.reactions[1]}')
     list_spe_remove=[]
     for species in translation :
         if species not in model1.spe :
@@ -548,7 +549,8 @@ def translate(model1, translation):
         if translat == '*to_remove*' :
             list_spe_remove.append(spe)
     translation = {x:y for x,y in translation.items() if x not in list_spe_remove}
-            
+    st.write(f'translate 2 {translated.spe}; {translated.reactions[1]}')
+
     for ind,species in enumerate(translated.reactions[1].copy()) :
         if species in translation :
             tmp=translated.spe_model.pop(species)
@@ -596,7 +598,8 @@ def translate(model1, translation):
                             tmp_i_line[n] = translation[spe]
                 tmp_i_line=' / '.join(tmp_i_line)+' /'
                 reaction.supinfo[num] = tmp_i_line
-                    
+    st.write(f'translate 3 {translated.spe}; {translated.reactions[1]}')
+
     rea_removed=[]
     if list_spe_remove != [] :
         rea_removed=[]
@@ -619,7 +622,7 @@ def translate(model1, translation):
                 rea_removed.append(copy.deepcopy(translated.reactions[2][index]))
                 del translated.reactions[2][index]
 
-    st.write(f'{translated.spe}; {translated.reactions[1]}')
+    st.write(f'translate 4 {translated.spe}; {translated.reactions[1]}')
     return translated, rea_removed
 
 def streamlit_translation(model1, model2, max_permut,n=350):
