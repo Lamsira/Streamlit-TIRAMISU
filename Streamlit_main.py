@@ -683,7 +683,9 @@ def page_extraction():
     st.session_state["ext_exclude"] = st.multiselect(
         "Exclude", all_species, default=st.session_state["ext_exclude"], key="ext_exclude_ms"
     )
-
+    ext_name = st.text_input(
+    "Extraction name", value=f"extraction_{mech1}", key="ext_name"
+    )
     # --- extract button ---
     if st.button("🧩 Extract", key="ext_run"):
         if not st.session_state["ext_species"]:
@@ -699,7 +701,14 @@ def page_extraction():
                     set(st.session_state["ext_exclude"]),
                     depth,
                 )
+                if "extractions" not in st.session_state:
+                    st.session_state["extractions"] = {}
+                st.session_state["extractions"][ext_name] = (new_reactions, new_species)
                 st.session_state["ext_result"] = (new_reactions, new_species)
+                st.success(
+                    f"Extraction **{ext_name}** done: {len(new_species)} species, "
+                    f"{len(new_reactions)} reactions (target: **{mech2}**)."
+                )
                 st.success(
                     f"Extraction done: {len(new_species)} species, {len(new_reactions)} reactions "
                     f"would be added to **{mech2}**."
@@ -714,6 +723,11 @@ def page_extraction():
             for r in new_reactions:
                 st.code(r.print_reaction(pr=False, return_str=True), language="text")
 
+    extractions = st.session_state.get("extractions", {})
+    if extractions:
+        st.markdown("**Stored extractions**")
+        for name, (reactions, species) in extractions.items():
+            st.write(f"- `{name}`: {len(species)} species, {len(reactions)} reactions")
     # ============================================================
     # MERGING (later)
     # ============================================================
