@@ -91,12 +91,11 @@ def recursive_addition(to_add_mech, model1_translated, model2, warning, depth=1e
     already_species=[]
     for ind_spe, species in enumerate([x for x,y in new_species].copy()) :
         if species in model2.reactions[1] :
-            st.write(f'{species}')
             print('Already there ....', species)
             already_species.append(species)
             #del new_species[ind_spe]
-    st.write(f'{len(already_species)}, {already_species}, {new_species}')
-    new_species=[x for x in new_species if x not in already_species]
+    st.write(f'{len(already_species)}, {new_species}')
+    new_species=[x for x in new_species if x[0] not in already_species]
     st.write(f'{len(already_species)}, {new_species}')
 
     for reaction in new_reactions :
