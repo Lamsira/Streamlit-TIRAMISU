@@ -98,6 +98,7 @@ def recursive_addition(to_add_mech, model1_translated, model2, warning, depth=1e
             st.write('am here 3')
             print('Already there ....', species)
             del new_species[ind_spe]
+    st.write('am here 4')
     for reaction in new_reactions :
         st.write('am here')
         len1=len([0 for x in reaction.supinfo if x.strip().startswith('dup')])
