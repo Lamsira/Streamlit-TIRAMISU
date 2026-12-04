@@ -726,8 +726,14 @@ def page_extraction():
     extractions = st.session_state.get("extractions", {})
     if extractions:
         st.markdown("**Stored extractions**")
-        for name, (reactions, species) in extractions.items():
-            st.write(f"- `{name}`: {len(species)} species, {len(reactions)} reactions")
+        for name, (reactions, species) in list(extractions.items()):
+            c1, c2 = st.columns([5, 1])
+            with c1:
+                st.write(f"- `{name}`: {len(species)} species, {len(reactions)} reactions")
+            with c2:
+                if st.button("➖", key=f"ext_del_saved_{name}"):
+                    del st.session_state["extractions"][name]
+                    st.rerun()
     # ============================================================
     # MERGING (later)
     # ============================================================
