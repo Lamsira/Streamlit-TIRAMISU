@@ -90,17 +90,15 @@ def recursive_addition(to_add_mech, model1_translated, model2, warning, depth=1e
             
             
             # print(count)
-    st.write('am here 1')
+    already_species=[]
     for ind_spe, species in enumerate([x for x,y in new_species].copy()) :
-        st.write(f'am here 2 {new_species}')
-
         if species in model2.reactions[1] :
-            st.write('am here 3')
             print('Already there ....', species)
-            del new_species[ind_spe]
-    st.write('am here 4')
+            already_species.append(species)
+            #del new_species[ind_spe]
+    new_species=[x for x in new_species if x not in already_species]
+    
     for reaction in new_reactions :
-        st.write('am here')
         len1=len([0 for x in reaction.supinfo if x.strip().startswith('dup')])
         if len1 != 0 :
             len2=len([0 for x in new_reactions if x==reaction])
