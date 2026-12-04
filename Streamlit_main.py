@@ -568,6 +568,7 @@ def page_translation():
 
             # build the translated mechanism from the source one + the dict
             try:
+                st.write(translation_dict)
                 new_mech, removed_reactions = mt.translate(st.session_state["models"][mech_from], translation_dict)
                 new_key = f"translated_{mech_from}"
                 st.write(f'1 {new_mech.spe}')
