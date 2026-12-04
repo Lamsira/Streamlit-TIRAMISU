@@ -711,10 +711,7 @@ def page_extraction():
                     f"Extraction **{ext_name}** done: {len(new_species)} species, "
                     f"{len(new_reactions)} reactions (target: **{mech2}**)."
                 )
-                st.success(
-                    f"Extraction done: {len(new_species)} species, {len(new_reactions)} reactions "
-                    f"would be added to **{mech2}**."
-                )
+                
             except Exception as e:
                 st.error(f"Extraction failed: {e}")
 
