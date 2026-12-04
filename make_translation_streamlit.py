@@ -553,6 +553,7 @@ def translate(model1, translation):
 
     for ind,species in enumerate(translated.reactions[1].copy()) :
         if species in translation :
+            st.write(f'translate 2.17 {[species]}; {[translation[species]]}')
             tmp=translated.spe_model.pop(species)
             translated.reactions[1][ind]=translation[species]
             translated.spe_model[translation[species]]=tmp
@@ -579,7 +580,6 @@ def translate(model1, translation):
                 else :
                     translated.trans[translation[species]]=translated.trans.pop(species)
                     translated.trans[translation[species]].species=translation[species]
-    st.write(f'translate 2.66 {translated.spe}; {translated.reactions[1]}')
 
     for ind,reaction in enumerate(translated.reactions[2].copy()) :
         for ind2,side in enumerate(reaction.species) :
@@ -602,7 +602,6 @@ def translate(model1, translation):
                             tmp_i_line[n] = translation[spe]
                 tmp_i_line=' / '.join(tmp_i_line)+' /'
                 reaction.supinfo[num] = tmp_i_line
-    st.write(f'translate 3 {translated.spe}; {translated.reactions[1]}')
 
     rea_removed=[]
     if list_spe_remove != [] :
