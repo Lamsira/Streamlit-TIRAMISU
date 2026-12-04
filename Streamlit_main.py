@@ -560,6 +560,7 @@ def page_translation():
                     elif choice in (" ", RESET_LABEL, None, ""):
                         txt_lines.append(f"{sg} -> None")  # empty translation, only in the file
                     else:
+                        st.write([choice])
                         translation_dict[sg] = choice
                         txt_lines.append(f"{sg} -> {choice}")
             st.session_state["final_translation"] = translation_dict
