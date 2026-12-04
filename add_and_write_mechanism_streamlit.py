@@ -12,17 +12,16 @@ def recursive_addition(to_add_mech, model1_translated, model2, warning, depth=1e
             print(species, to_add_mech)
             print(model1_translated.reactions[1])
             return('')
-        if species in model2.spe :
-            
-            while True and skip !=1 :
-                conti=input(f'I think the mech {species} is already in model2. Do you want to continue (y/y_all/n)?')
-                if conti == 'y' or conti == 'Y':
-                    break
-                if conti == 'y_all' :
-                    skip = 1
-                    break
-                elif conti == 'n' or conti == 'N' :
-                    return('ERROR : already in model2')
+        #if species in model2.spe :
+        #    while True and skip !=1 :
+        #        conti=input(f'I think the mech {species} is already in model2. Do you want to continue (y/y_all/n)?')
+        #        if conti == 'y' or conti == 'Y':
+        #            break
+        #        if conti == 'y_all' :
+        #            skip = 1
+        #            break
+        #        elif conti == 'n' or conti == 'N' :
+        #            return('ERROR : already in model2')
         new_species.append([species, model1_translated.spe_model[species]])
     new_reactions=[]
     
