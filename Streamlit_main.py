@@ -423,7 +423,6 @@ def page_translation():
                             )
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
-                            st.write(f'{[choice]}')
                             if choice != " ":
                                 spe1 = iso_groups.return_species(str(sub_group), 1)
                                 spe2 = iso_groups.return_species(str(choice), 2)
@@ -562,8 +561,7 @@ def page_translation():
                     elif choice in (" ", RESET_LABEL, None, ""):
                         txt_lines.append(f"{sg} -> None")  # empty translation, only in the file
                     else:
-                        st.write(f'choice = {[choice]}')
-                        translation_dict[sg] = choice
+                        translation_dict[sg] = choice.species
                         txt_lines.append(f"{sg} -> {choice}")
             st.session_state["final_translation"] = translation_dict
             st.session_state["final_translation_txt"] = "\n".join(txt_lines)
@@ -571,22 +569,17 @@ def page_translation():
 
             # build the translated mechanism from the source one + the dict
             try:
-                st.write(translation_dict)
                 new_mech, removed_reactions = mt.translate(st.session_state["models"][mech_from], translation_dict)
                 new_key = f"translated_{mech_from}"
                 st.write(f'1 {new_mech.spe}')
                 new_mech=st.session_state["models"][mech_from]
                 st.session_state["models"][new_key] = new_mech
                 st.session_state["removed_reactions"] = removed_reactions
-                st.write(f'2 {st.session_state["models"][new_key].spe} ; {st.session_state["models"][new_key].reactions[1]}')
-                st.write(f'3 {new_mech.spe} ; {new_mech.reactions[1]}')
-                st.write(f'1 {new_mech.spe}')
 
                 st.success(
                     f"Mechanism **{new_key}** created: {len(new_mech.spe)} species, "
                     f"{len(new_mech.rea)} reactions ({len(removed_reactions)} reactions removed)."
                 ) 
-                st.write(f'{st.session_state["models"][new_key].spe}')
             except Exception as e:
                 st.error(f"Mechanism translation failed: {e}")
 
