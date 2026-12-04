@@ -539,7 +539,6 @@ def translate(model1, translation):
     
     translated = copy.deepcopy(model1)
     model1_copy = copy.deepcopy(model1)
-    st.write(translation)
     list_spe_remove=[]
     for species in translation :
         if species not in model1.spe :
@@ -550,7 +549,7 @@ def translate(model1, translation):
             list_spe_remove.append(spe)
     translation = {x:y for x,y in translation.items() if x not in list_spe_remove}
             
-    for ind,species in enumerate(translated.spe.copy()) :
+    for ind,species in enumerate(translated.reaction[1].copy()) :
         if species in translation :
             tmp=translated.spe_model.pop(species)
             translated.reactions[1][ind]=translation[species]
@@ -619,7 +618,8 @@ def translate(model1, translation):
                 # print('b ',index)
                 rea_removed.append(copy.deepcopy(translated.reactions[2][index]))
                 del translated.reactions[2][index]
-            
+
+    st.write(f'{translated.spe}; {translated.reactions[1]}')
     return translated, rea_removed
 
 def streamlit_translation(model1, model2, max_permut,n=350):
