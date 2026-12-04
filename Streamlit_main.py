@@ -633,7 +633,7 @@ def page_extraction():
             depth = 1e10
 
     model1 = models[mech1]
-    all_species = species_names(model1)
+    all_species = model1.spe
 
     # --- species selection list ---
     if "ext_species" not in st.session_state:
