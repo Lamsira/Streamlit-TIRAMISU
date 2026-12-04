@@ -692,7 +692,6 @@ def page_extraction():
             st.info("model1 and model2 are the same mechanism.")
         else:
             try:
-                import awm
                 new_reactions, new_species = awm.recursive_addition(
                     list(st.session_state["ext_species"]),
                     models[mech1],
