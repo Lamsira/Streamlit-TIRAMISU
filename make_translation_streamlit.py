@@ -549,7 +549,7 @@ def translate(model1, translation):
             list_spe_remove.append(spe)
     translation = {x:y for x,y in translation.items() if x not in list_spe_remove}
             
-    for ind,species in enumerate(translated.reaction[1].copy()) :
+    for ind,species in enumerate(translated.reactions[1].copy()) :
         if species in translation :
             tmp=translated.spe_model.pop(species)
             translated.reactions[1][ind]=translation[species]
