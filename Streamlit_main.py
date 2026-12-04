@@ -710,9 +710,9 @@ def page_extraction():
     if st.session_state.get("ext_result"):
         new_reactions, new_species = st.session_state["ext_result"]
         with st.expander(f"🧪 Result: {len(new_species)} species, {len(new_reactions)} reactions"):
-            st.write("Species:", [x for x, y in new_species] if new_species and isinstance(new_species[0], list) else new_species)
+            st.write(f"Species: {[x for x, y in new_species] if new_species and isinstance(new_species[0], list) else new_species}")
             for r in new_reactions:
-                st.write(getattr(r, "species", r))
+                st.write(r.print_reaction(rt=True)
 
     # ============================================================
     # MERGING (later)
