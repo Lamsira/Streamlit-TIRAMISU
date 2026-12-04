@@ -801,7 +801,9 @@ pg = st.navigation(
     {
         "Principal": [
             st.Page(page_accueil, title="Accueil", icon="🏠", default=True),
-            st.Page(page_translation, title="Translation", icon="🔀")
+            st.Page(page_translation, title="Translation", icon="🔀"),
+            st.Page(page_extraction, title="Extraction & merging", icon="🧩"),
+        
         ],
         "Explorer": [
             st.Page(page_analyse, title="Analyse", icon="🔍"),
