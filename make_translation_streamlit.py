@@ -1,4 +1,5 @@
 import numpy as np
+import streamlit as st
 import matplotlib.pyplot as plt
 import math
 import itertools
@@ -538,7 +539,7 @@ def translate(model1, translation):
     
     translated = copy.deepcopy(model1)
     model1_copy = copy.deepcopy(model1)
-    print(translated.spe)
+    st.write(translation)
     list_spe_remove=[]
     for species in translation :
         if species not in model1.spe :
