@@ -556,6 +556,8 @@ def translate(model1, translation):
             tmp=translated.spe_model.pop(species)
             translated.reactions[1][ind]=translation[species]
             translated.spe_model[translation[species]]=tmp
+    st.write(f'translate 2.33 {translated.spe}; {translated.reactions[1]}')
+
     for ind,species in enumerate(translated.therm.copy()) :
         if species in translation :
             if translation[species] in translation :
@@ -577,6 +579,8 @@ def translate(model1, translation):
                 else :
                     translated.trans[translation[species]]=translated.trans.pop(species)
                     translated.trans[translation[species]].species=translation[species]
+    st.write(f'translate 2.66 {translated.spe}; {translated.reactions[1]}')
+
     for ind,reaction in enumerate(translated.reactions[2].copy()) :
         for ind2,side in enumerate(reaction.species) :
             for ind3,spe in enumerate(side) :
@@ -622,7 +626,6 @@ def translate(model1, translation):
                 rea_removed.append(copy.deepcopy(translated.reactions[2][index]))
                 del translated.reactions[2][index]
 
-    st.write(f'translate 4 {translated.spe}; {translated.reactions[1]}')
     return translated, rea_removed
 
 def streamlit_translation(model1, model2, max_permut,n=350):
