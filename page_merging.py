@@ -47,7 +47,7 @@ def page_merging():
             return
         col1, col2, col3= st.columns((2,2,1))
         with col1:
-            m1 = st.selectbox("Core mechanism", list(models.keys()), key="merge_m2b")
+            m1 = st.selectbox("Core mechanism", list(models.keys()), key="merge_m1")
         with col2:
             ext_name = st.selectbox("Extracted added sub-mechanism", list(extractions.keys()), key="merge_ext")
         with col3 :
@@ -82,7 +82,7 @@ def page_merging():
             else:
                 new_reactions, new_species = extractions[ext_name]
                 awm.merging(
-                    outp, m2, ext_name, max_len_name,
+                    outp, m1, ext_name, max_len_name,
                     models[m1], '', merge_opt,
                     flag_extraction=True, to_add=(new_reactions, new_species),
                 )
