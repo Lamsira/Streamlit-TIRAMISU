@@ -74,53 +74,39 @@ def page_merging():
             merge_dir = os.path.join(tempfile.gettempdir(), "tiramisu_merges")
             os.makedirs(merge_dir, exist_ok=True)
             outp = os.path.join(merge_dir, f"merged_{m1}")
+    
             if merge_mode == "Full merge between two mechanisms":
-                awm.merging(
-                    outp, m1, m2, max_len_name,
-                    models[m1], models[m2], merge_opt,
-                )
+                awm.streamlit_merging(outp, m1, m2, max_len_name, models[m1], models[m2], merge_opt)
+                label, core, added = "Full_merge", m1, m2
             else:
                 new_reactions, new_species, src_mech = extractions[ext_name]
-                awm.merging(
-                    outp, m1, ext_name, max_len_name,
-                    models[m1], models[src_mech], merge_opt,
-                    flag_extraction=True, to_add=(new_reactions, new_species),
-                )
-            enc = "utf-8"
+                awm.streamlit_merging(outp, m1, ext_name, max_len_name, models[m1], models[src_mech],
+                                      merge_opt, flag_extraction=True, to_add=(new_reactions, new_species))
+                label, core, added = "partial_merge", m1, ext_name
+    
+            path_trans = outp + ".trans" if os.path.exists(outp + ".trans") else ""
             with open(outp + ".mech", "rb") as f:
                 enc = chardet.detect(f.read())["encoding"] or "utf-8"
-            path_trans = outp + ".trans" if os.path.exists(outp + ".trans") else ""
             new_model = rmn.Model(outp + ".mech", outp + ".therm", path_trans, encoding=enc)
             st.session_state["models"][f"merged_{m1}"] = new_model
-            st.session_state["merge_outp"] = outp
-            st.success(f"Mechanism **merged_{m1}** created: {len(new_model.spe)} species, {len(new_model.rea)} reactions.")
-            #st.rerun()
+            st.session_state["merge_msg"] = (f"Mechanism **merged_{m1}** created: "
+                                              f"{len(new_model.spe)} species, {len(new_model.rea)} reactions.")
+    
+            base = f"{label}_{core}+{added}_{merge_opt}"
+            files = [(e, outp + e) for e in (".mech", ".therm", ".trans") if os.path.exists(outp + e)]
+            cols = st.columns(len(files) + 1)
+            for col, (ext, path) in zip(cols, files):
+                with col:
+                    with open(path, "rb") as f:
+                        st.download_button(f"📥 {base}{ext}", f.read(), file_name=f"{base}{ext}")
+            with cols[-1]:
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                    for ext, path in files:
+                        z.write(path, arcname=f"{base}{ext}")
+                st.download_button("📦 All (.zip)", buf.getvalue(), file_name=f"{base}.zip", mime="application/zip")
         except Exception as e:
             st.error(f"Merge failed: {e}")
-            
-    merge_label = "Full_merge" if merge_mode == "Full merge between two mechanisms" else "partial_merge"
-    core = m1 
-    added = m2 if merge_mode == "Full merge between two mechanisms" else ext_name
     
-    if "merge_outp" in st.session_state:
-        outp = st.session_state["merge_outp"]
-        merge_label = "Full_merge" if st.session_state.get("merge_mode") == "Full merge between two mechanisms" else "partial_merge"
-        core = st.session_state.get("merge_m1") 
-        added = st.session_state.get("merge_m2") or st.session_state.get("merge_ext")
-        opt = st.session_state.get("merge_opt", "kt")
-        base = f"{merge_label}_{core}+{added}_{opt}"
-    
-        files = [(ext, outp + ext) for ext in (".mech", ".therm", ".trans") if os.path.exists(outp + ext)]
-    
-        # one button per file + one "download all" button, on the same line
-        cols = st.columns(len(files) + 1)
-        for col, (ext, path) in zip(cols, files):
-            with col:
-                with open(path, "rb") as f:
-                    st.download_button(f"📥 {base}{ext}", f.read(), file_name=f"{base}{ext}")
-        with cols[-1]:
-            buf = io.BytesIO()
-            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-                for ext, path in files:
-                    z.write(path, arcname=f"{base}{ext}")
-            st.download_button("📦 All (.zip)", buf.getvalue(), file_name=f"{base}.zip", mime="application/zip")
+    if st.session_state.get("merge_msg"):
+        st.success(st.session_state["merge_msg"])
