@@ -105,7 +105,7 @@ def page_mechanism_upload():
                 if path_mech:
                     with open(path_mech, "rb") as f:
                         enc = chardet.detect(f.read())["encoding"] or "utf-8"
-                mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc)
+                mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc, base_mechanism=mech_key)
                 st.session_state["models"][mech_key] = mechi
                 st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
             except Exception as e:
