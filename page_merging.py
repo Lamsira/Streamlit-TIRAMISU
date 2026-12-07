@@ -98,9 +98,14 @@ def page_merging():
         except Exception as e:
             st.error(f"Merge failed: {e}")
             
-    if "merge_outp" in st.session_state:
-        outp = st.session_state["merge_outp"]
-        for ext in (".mech", ".therm", ".trans"):
-            if os.path.exists(outp + ext):
-                with open(outp + ext, "rb") as f:
-                    st.download_button(f"📥 merged{ext}", f.read(), file_name=f"os.path.basename(outp){ext}")
+merge_label = "Full_merge" if merge_mode == "Full merge between two mechanisms" else "partial_merge"
+core = m1 
+added = m2 if merge_mode == "Full merge between two mechanisms" else ext_name
+
+if "merge_outp" in st.session_state:
+    outp = st.session_state["merge_outp"]
+    for ext in (".mech", ".therm", ".trans"):
+        if os.path.exists(outp + ext):
+            file_name = f"{merge_label}_{core}+{added}_{st.session_state.get('merge_opt', merge_opt)}{ext}"
+            with open(outp + ext, "rb") as f:
+                st.download_button(f"📥 {file_name}", f.read(), file_name=file_name)
