@@ -18,11 +18,7 @@ import page_mechanism_upload as pmu
 import page_translation as pt
 import page_extraction as pe
 import tiramisu_common
-#test
-RESET_LABEL = "↺ reset to default"
-COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
-STATUS_OPTIONS = ["Maximum", "Very high", "High", "Low", "Very low", "Remove species", "User preset"]
-DONE_STATUSES = ("Maximum", "Very high", "High", "Remove species", "User preset")
+
 
 st.set_page_config(
     page_title="TIRAMISU",
