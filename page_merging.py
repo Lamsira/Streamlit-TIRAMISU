@@ -38,13 +38,16 @@ def page_merging():
         "- t: kinetics from the added mechanism, thermodynamics from the core mechanism\n"
         "- n: kinetics and thermodynamics from the added mechanism"
     ),)
+        max_len_name=max(list(set([len(x.from_model) if x.from_model != '' else len(x.model) for x in models[m1].rea]+
+                          [len(x.from_model) if x.from_model != '' else len(x.model) for x in models[m2].rea])))
+        st.write(max_len_name)
     else:
         if not extractions:
             st.warning("No extraction stored yet. Run an extraction first (Extraction page).")
             return
         col1, col2, col3= st.columns((2,2,1))
         with col1:
-            m2 = st.selectbox("Core mechanism", list(models.keys()), key="merge_m2b")
+            m1 = st.selectbox("Core mechanism", list(models.keys()), key="merge_m2b")
         with col2:
             ext_name = st.selectbox("Extracted added sub-mechanism", list(extractions.keys()), key="merge_ext")
         with col3 :
@@ -55,3 +58,7 @@ def page_merging():
         "- t: kinetics from the added mechanism, thermodynamics from the core mechanism\n"
         "- n: kinetics and thermodynamics from the added mechanism"
     ),)
+        max_len_name=max(list(set([len(x.from_model) if x.from_model != '' else len(x.model) for x in models[m1].rea]+
+                          [len(x.from_model) if x.from_model != '' else len(x.model) for x in extractions[ext_name][0]])))
+        st.write(max_len_name)
+
