@@ -19,6 +19,7 @@ import page_translation as pt
 import page_extraction as pe
 import page_merging as pm
 from tiramisu_common import *
+import page_reverse_reaction as prr
 
 st.set_page_config(
     page_title="TIRAMISU",
@@ -32,8 +33,7 @@ pg = st.navigation(
             st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
             st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
             st.Page(pe.page_extraction, title="Mechanism extraction", icon="🧩"),
-            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝")
-        ],
+            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),        ],
     }
 )
 
