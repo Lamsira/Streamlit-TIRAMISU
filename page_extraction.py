@@ -143,7 +143,7 @@ def page_extraction():
     extractions = st.session_state.get("extractions", {})
     if extractions:
         st.markdown("**Stored extractions**")
-        for name, (reactions, species) in list(extractions.items()):
+        for name, (reactions, species, frommech) in list(extractions.items()):
             c1, c2 = st.columns([5, 1])
             with c1:
                 st.write(f"- `{name}`: {len(species)} species, {len(reactions)} reactions")
