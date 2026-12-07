@@ -5,7 +5,7 @@ import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 
 def format_reaction(r):
-    lines = str(r.return_str).splitlines()
+    lines = str(r.print_reaction(return_str)).splitlines()
     if lines and "!" in lines[0]:
         lines[0] = lines[0].split("!", 1)[0]
     return "\n".join(lines)
