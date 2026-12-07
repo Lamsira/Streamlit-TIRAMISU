@@ -83,7 +83,7 @@ def page_merging():
                 new_reactions, new_species = extractions[ext_name]
                 awm.merging(
                     outp, m2, ext_name, max_len_name,
-                    models[m2], models[m2], merge_opt,
+                    models[m1], '', merge_opt,
                     flag_extraction=True, to_add=(new_reactions, new_species),
                 )
             enc = "utf-8"
@@ -91,9 +91,9 @@ def page_merging():
                 enc = chardet.detect(f.read())["encoding"] or "utf-8"
             path_trans = outp + ".trans" if os.path.exists(outp + ".trans") else ""
             new_model = rmn.Model(outp + ".mech", outp + ".therm", path_trans, encoding=enc)
-            st.session_state["models"][f"merged_{m2}"] = new_model
+            st.session_state["models"][f"merged_{m1}"] = new_model
             st.session_state["merge_outp"] = outp
-            st.success(f"Mechanism **merged_{m2}** created: {len(new_model.spe)} species, {len(new_model.rea)} reactions.")
+            st.success(f"Mechanism **merged_{m1}** created: {len(new_model.spe)} species, {len(new_model.rea)} reactions.")
             st.rerun()
         except Exception as e:
             st.error(f"Merge failed: {e}")
@@ -105,7 +105,7 @@ def page_merging():
     if "merge_outp" in st.session_state:
         outp = st.session_state["merge_outp"]
         merge_label = "Full_merge" if st.session_state.get("merge_mode") == "Full merge between two mechanisms" else "partial_merge"
-        core = st.session_state.get("merge_m1") or st.session_state.get("merge_m2b")
+        core = st.session_state.get("merge_m1") 
         added = st.session_state.get("merge_m2") or st.session_state.get("merge_ext")
         opt = st.session_state.get("merge_opt", "kt")
         base = f"{merge_label}_{core}+{added}_{opt}"
