@@ -17,6 +17,7 @@ import pandas as pd
 import page_mechanism_upload as pmu
 import page_translation as pt
 import page_extraction as pe
+import page_merging as pm
 from tiramisu_common import *
 
 st.set_page_config(
@@ -31,6 +32,7 @@ pg = st.navigation(
             st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
             st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
             st.Page(pe.page_extraction, title="Mechanism extraction", icon="🧩"),
+            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝")
         ],
     }
 )
