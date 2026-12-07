@@ -100,11 +100,16 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
     k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
     return shared_T, [{"P": None, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err}]
 
-def parse_reaction(r):
-    """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True)."""
-    lines = str(r.print_reaction(return_str=True)).splitlines()
-    parts = lines[0].split("!", 1)[0].split()
-    return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
+def format_reverse_reaction(reac, results):
+    parts = re.split(r"<=>|=>|->|=", reac)
+    left, right = parts[0].strip(), parts[1].strip()
+    rev = f"{right} => {left}"
+    base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
+    lines = [f"{rev:<45} {base['A']:.6e} {base['n']:.6f} {base['Ea']:.2f}"]
+    for res in results:
+        if res["P"] not in (None, float("inf")):
+            lines.append(f"PLOG / {res['P']:.6e} {res['A']:.6e} {res['n']:.6f} {res['Ea']:.2f} /")
+    return "\n".join(lines)
 
 def parse_plog_lines(supinfo):
     """Extract (P, A, n, Ea) tuples from PLOG lines in supinfo."""
