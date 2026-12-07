@@ -158,7 +158,34 @@ def parse_reaction(r):
     lines = str(r.print_reaction(return_str=True)).splitlines()
     parts = lines[0].split("!", 1)[0].split()
     return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
-    
+
+def _show_results(shared_T, results):
+    rows = []
+    for res in results:
+        name = f"P={res['P']}" if res["P"] else "k_rev"
+        for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
+            rows.append({"T": T, "k": kr, "série": name, "type": "data"})
+            rows.append({"T": T, "k": kf, "série": name, "type": "fit"})
+    df = pd.DataFrame(rows)
+    chart = alt.Chart(df).mark_line().encode(
+        x="T:Q",
+        y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
+        color="série:N",
+        strokeDash=alt.StrokeDash("type:N", legend=None))
+    col_g, col_s = st.columns(2)
+    with col_g:
+        st.altair_chart(chart, width="stretch")
+    with col_s:
+        for res in results:
+            if res["P"] and res["P"] != float("inf"):
+                label = f"P = {res['P']:.3g} bar — "
+            elif res["P"]:
+                label = "P = inf (base) — "
+            else:
+                label = ""
+            st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, "
+                       f"Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
+            
 def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
     reac, A, n, Ea, supinfo = parse_reaction(r)
     with st.container(border=True):
@@ -219,25 +246,7 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
             shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa)
             st.session_state.setdefault("rr_results", {})[reac_key] = [
                 {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
-            rows = []
-            for res in results:
-                for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
-                    rows.append({"T": T, "k": kr, "série": f"P={res['P']}" if res["P"] else "k_rev", "type": "data"})
-                    rows.append({"T": T, "k": kf, "série": f"P={res['P']}" if res["P"] else "k_rev", "type": "fit"})
-            df = pd.DataFrame(rows)
-            chart = alt.Chart(df).mark_line().encode(
-                x="T:Q",
-                y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
-                color="série:N",
-                strokeDash=alt.StrokeDash("type:N", legend=None))
-            col_g, col_s = st.columns([1, 1])
-            with col_g :
-                st.altair_chart(chart, width="stretch")
-            with col_s :
-                for res in results:
-                    label = f"P = {res['P']:.3g} bar — " if res["P"] and res["P"] != float("inf") else ("P = inf (base) — " if res["P"] else "")
-                    st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
-            reac, _, _, _, _ = parse_reaction(r)
+            _show_results(shared_T, results)
             st.code(format_reverse_reaction(reac, results), language="text")
                 
 def page_reverse_rate():
@@ -298,6 +307,11 @@ def page_reverse_rate():
                     matches.append(r)
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
+            if st.button("➕ Add ALL reactions of this mechanism", key="rr_add_all"):
+                sel = st.session_state.setdefault("rr_selected", [])
+                for r in model.rea:
+                    if r not in sel:
+                        sel.append(r)
 
     st.divider()
     selected = st.session_state.get("rr_selected", [])
@@ -306,9 +320,29 @@ def page_reverse_rate():
             st.markdown("**Selected reactions**")
             st.caption("No reaction selected yet.")
     else:
-        st.markdown("**Selected reactions**")
+        hc, hb = st.columns([3, 2])
+        with hc:
+            st.markdown("**Selected reactions**")
+        with hb:
+            compute_all = st.button(
+                "🧮 Compute ALL reverse rate constants", key="rr_compute_all",
+                help="Computes the reverse rate constant for every selected reaction. "
+                     "This can take several minutes.")
         for i, r in enumerate(list(selected)):
-            reac_key = parse_reaction(r)[0]  # string de la réaction comme clé stable
+            reac_key = parse_reaction(r)[0]
             _selected_container(i, r, reac_key, all_species, model, t_min, t_max)
-    if st.button("🗑️ Clear selection", key="rr_clear"):
-        st.session_state["rr_selected"] = []
+
+        if compute_all:
+            st.divider()
+            st.markdown("**Computed reverse reactions**")
+            for i, r in enumerate(list(selected)):
+                reac_key = parse_reaction(r)[0]
+                mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
+                nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
+                with st.spinner(f"Computing {reac_key} ..."):
+                    shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa)
+                st.session_state.setdefault("rr_results", {})[reac_key] = [
+                    {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
+                st.subheader(reac_key)
+                _show_results(shared_T, results)
+                st.code(format_reverse_reaction(reac_key, results), language="text")
