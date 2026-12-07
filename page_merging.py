@@ -31,7 +31,13 @@ def page_merging():
         with col2:
             m2 = st.selectbox("Mechanism 2", list(models.keys()), key="merge_m2")
         with col3 :
-            merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt")
+            merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt", help=(
+        "Data kept in the merged mechanism:\n"
+        "- kt: kinetics and thermodynamics from the core mechanism\n"
+        "- k: kinetics from the core mechanism, thermodynamics from the added mechanism\n"
+        "- t: kinetics from the added mechanism, thermodynamics from the core mechanism\n"
+        "- n: kinetics and thermodynamics from the added mechanism"
+    ),)
     else:
         if not extractions:
             st.warning("No extraction stored yet. Run an extraction first (Extraction page).")
@@ -42,4 +48,10 @@ def page_merging():
         with col2:
             ext_name = st.selectbox("Extracted sub-mechanism", list(extractions.keys()), key="merge_ext")
         with col3 :
-            merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt")
+            merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt", help=(
+        "Data kept in the merged mechanism:\n"
+        "- kt: kinetics and thermodynamics from the core mechanism\n"
+        "- k: kinetics from the core mechanism, thermodynamics from the added mechanism\n"
+        "- t: kinetics from the added mechanism, thermodynamics from the core mechanism\n"
+        "- n: kinetics and thermodynamics from the added mechanism"
+    ),)
