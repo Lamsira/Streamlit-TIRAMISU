@@ -13,16 +13,19 @@ def parse_reaction(r):
 
 
 def _reaction_table(reactions, key_prefix):
-    """Header row + one row per reaction with a ➕ button."""
     cols = st.columns([6, 2, 1, 2, 1])
     for c, title in zip(cols, ["**Reaction**", "**A**", "**n**", "**Ea**", ""]):
         with c:
             st.markdown(title)
     for i, r in enumerate(reactions):
-        reac, A, n, Ea = parse_reaction(r)
+        reac, A, n, Ea, supinfo = parse_reaction(r)
         cols = st.columns([6, 2, 1, 2, 1])
         with cols[0]:
             st.write(reac)
+            if supinfo:
+                with st.popover("ℹ️ supinfo"):
+                    for line in supinfo:
+                        st.text(line)
         with cols[1]:
             st.write(A)
         with cols[2]:
