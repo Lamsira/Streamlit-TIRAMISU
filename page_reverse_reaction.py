@@ -85,13 +85,36 @@ def page_reverse_rate():
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
 
-    st.divider()
-    with st.container(border=True):
-        st.markdown("**Selected reactions**")
-        selected = st.session_state.get("rr_selected", [])
-        if not selected:
+st.divider()
+    selected = st.session_state.get("rr_selected", [])
+    if not selected:
+        with st.container(border=True):
+            st.markdown("**Selected reactions**")
             st.caption("No reaction selected yet.")
-        else:
-            _reaction_table(selected, "rr_sel")
-            if st.button("🗑️ Clear selection", key="rr_clear"):
-                st.session_state["rr_selected"] = []
+    else:
+        st.markdown("**Selected reactions**")
+        for i, r in enumerate(list(selected)):
+            reac, A, n, Ea, supinfo = parse_reaction(r)
+            with st.container(border=True):
+                cols = st.columns([6, 2, 1, 2, 1])
+                with cols[0]:
+                    st.write(reac)
+                with cols[1]:
+                    st.write(A)
+                with cols[2]:
+                    st.write(n)
+                with cols[3]:
+                    st.write(Ea)
+                with cols[4]:
+                    if st.button("➖", key=f"rr_del_{i}"):
+                        st.session_state["rr_selected"].pop(i)
+                        st.rerun()
+                for line in supinfo:
+                    st.caption(line)
+                opt1, opt2 = st.columns(2)
+                with opt1:
+                    st.checkbox("Force rate constant values", key=f"rr_force_{i}")
+                with opt2:
+                    st.checkbox("Use other NASA polynomials", key=f"rr_nasa_{i}")
+        if st.button("🗑️ Clear selection", key="rr_clear"):
+            st.session_state["rr_selected"] = []
