@@ -11,7 +11,16 @@ def parse_reaction(r):
     parts = lines[0].split("!", 1)[0].split()
     return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
 
-
+def parse_plog_lines(supinfo):
+    """Extract (P, A, n, Ea) tuples from PLOG lines in supinfo."""
+    entries = []
+    for line in supinfo:
+        if "plog" in line.lower() and "/" in line:
+            nums = line.split("/")[1].split()
+            if len(nums) >= 4:
+                entries.append(tuple(float(x) for x in nums[:4]))
+    return entries
+    
 def _reaction_table(reactions, key_prefix):
     cols = st.columns([6, 2, 1, 2, 1])
     for c, title in zip(cols, ["**Reaction**", "**A**", "**n**", "**Ea**", ""]):
@@ -62,17 +71,21 @@ def _selected_container(i, r, reac_key):
             with cEa:
                 mods["Ea"] = st.text_input("Ea", value=str(Ea), key=f"rr_Ea_{i}")
             # PLOG: editable values, pressure kept as label only
-            plog = getattr(r, "PLOG", None) or []
-            if plog:
+            plog_entries = parse_plog_lines(supinfo) if "plog" in str(r.reaction_types).lower() else []
+            if plog_entries:
                 st.caption("PLOG entries (P fixed):")
-                for j, entry in enumerate(plog):
-                    p = entry[0]
+                for j, (P, A_p, n_p, Ea_p) in enumerate(plog_entries):
+                    mods.setdefault("plog", {})
                     c1, c2, c3, c4 = st.columns(4)
-                    with c1: st.caption(f"P = {p}")
-                    with c2: mods.setdefault("plog", {})[j] = {**(mods.get("plog", {}).get(j, {})),
-                        "A": st.text_input("A", value=str(entry[1]), key=f"rr_pA_{i}_{j}")}
-                    with c3: mods["plog"][j]["n"] = st.text_input("n", value=str(entry[2]), key=f"rr_pn_{i}_{j}")
-                    with c4: mods["plog"][j]["Ea"] = st.text_input("Ea", value=str(entry[3]), key=f"rr_pEa_{i}_{j}")
+                    with c1:
+                        st.caption(f"P = {P}")
+                    with c2:
+                        mods["plog"][j] = {"P": P,
+                                           "A": st.text_input("A", value=str(A_p), key=f"rr_pA_{i}_{j}")}
+                    with c3:
+                        mods["plog"][j]["n"] = st.text_input("n", value=str(n_p), key=f"rr_pn_{i}_{j}")
+                    with c4:
+                        mods["plog"][j]["Ea"] = st.text_input("Ea", value=str(Ea_p), key=f"rr_pEa_{i}_{j}")
 
         # --- Use other NASA polynomials ---
         if st.checkbox("Use other NASA polynomials", key=f"rr_nasa_chk_{i}"):
