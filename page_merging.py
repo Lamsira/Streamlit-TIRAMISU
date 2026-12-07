@@ -94,7 +94,7 @@ def page_merging():
             st.session_state["models"][f"merged_{m1}"] = new_model
             st.session_state["merge_outp"] = outp
             st.success(f"Mechanism **merged_{m1}** created: {len(new_model.spe)} species, {len(new_model.rea)} reactions.")
-            st.rerun()
+            #st.rerun()
         except Exception as e:
             st.error(f"Merge failed: {e}")
             
