@@ -11,6 +11,8 @@ import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 import chardet
 from tiramisu_common import *
+import os
+import tempfile
 
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
@@ -32,8 +34,6 @@ def page_mechanism_upload():
     )
     st.divider()
 
-    import os
-    import tempfile
 
     upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
     os.makedirs(upload_dir, exist_ok=True)
@@ -60,6 +60,12 @@ def page_mechanism_upload():
     chemins = {}  # {"mech1": [mech_1, therm_1, trans_1], ...}, '' if a file is missing
     for i in range(1, st.session_state["n_mechanisms"] + 1):
         with st.container(border=True):
+            c_title, c_name = st.columns([2, 3])
+            with c_title:
+                st.markdown(f"**Mechanism {i}**")
+            with c_name:
+                mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}")
+            
             st.markdown(f"**Mechanism {i}**")
             paths_i = []
             cols = st.columns(3)
@@ -80,7 +86,7 @@ def page_mechanism_upload():
                         chemin = ""
                         st.caption("No file provided yet.")
                     paths_i.append(chemin)
-            chemins[f"mech{i}"] = paths_i
+            chemins[mech_name] = paths_i
 
     # Paths stored in session state so the other pages can use them
     st.session_state["mechanism_paths"] = chemins
