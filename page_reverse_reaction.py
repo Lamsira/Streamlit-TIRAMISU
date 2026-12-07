@@ -62,7 +62,7 @@ def _selected_container(i, r, reac_key):
             with cEa:
                 mods["Ea"] = st.text_input("Ea", value=str(Ea), key=f"rr_Ea_{i}")
             # PLOG: editable values, pressure kept as label only
-            plog = getattr(r, "plog", None) or []
+            plog = getattr(r, "PLOG", None) or []
             if plog:
                 st.caption("PLOG entries (P fixed):")
                 for j, entry in enumerate(plog):
