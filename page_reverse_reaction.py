@@ -30,7 +30,6 @@ def format_reverse_reaction(reac, results):
     return "\n".join(lines)
 
 def _fit_krev(shared_T, krev):
-    from scipy.optimize import curve_fit
     R = 1.987
     lnkrev = np.log(krev)
     best = None
@@ -210,7 +209,7 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
                 y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
                 color="série:N",
                 strokeDash=alt.StrokeDash("type:N", legend=None))
-            st.altair_chart(chart, use_container_width=True)
+            st.altair_chart(chart, width="stretch")
             for res in results:
                 label = f"P = {res['P']:.3g} bar — " if res["P"] and res["P"] != float("inf") else ("P = inf (base) — " if res["P"] else "")
                 st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
