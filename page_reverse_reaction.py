@@ -12,7 +12,7 @@ def parse_reaction(r):
     return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
 
 
-ddef _reaction_table(reactions, key_prefix):
+def _reaction_table(reactions, key_prefix):
     cols = st.columns([6, 2, 1, 2, 1])
     for c, title in zip(cols, ["**Reaction**", "**A**", "**n**", "**Ea**", ""]):
         with c:
