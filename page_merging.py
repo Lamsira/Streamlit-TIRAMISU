@@ -30,14 +30,16 @@ def page_merging():
             m1 = st.selectbox("Mechanism 1", list(models.keys()), key="merge_m1")
         with col2:
             m2 = st.selectbox("Mechanism 2", list(models.keys()), key="merge_m2")
+        with col3 :
+            merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt")
     else:
         if not extractions:
             st.warning("No extraction stored yet. Run an extraction first (Extraction page).")
             return
-        col1, col2, col3= st.columns(3)
+        col1, col2, col3= st.columns((2,2,1))
         with col1:
             m2 = st.selectbox("Target mechanism", list(models.keys()), key="merge_m2b")
         with col2:
             ext_name = st.selectbox("Extracted sub-mechanism", list(extractions.keys()), key="merge_ext")
-
-    merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt")
+        with col3 :
+            merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt")
