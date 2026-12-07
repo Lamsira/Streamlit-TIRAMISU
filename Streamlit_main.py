@@ -17,6 +17,7 @@ import pandas as pd
 import page_mechanism_upload as pmu
 import page_translation as pt
 import page_extraction as pe
+import tiramisu_common
 #test
 RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
