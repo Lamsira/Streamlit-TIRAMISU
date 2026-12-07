@@ -60,7 +60,7 @@ def page_reverse_rate():
         st.markdown("<h3 style='text-align:center'>⇔</h3>", unsafe_allow_html=True)
     with cc:
         list2 = st.multiselect("Species list 2 (other side)", all_species, key="rr_side2")
-                         selection_mode="multi", key="rr_side2")
+                        
 
     # matching reactions, refreshed on every widget change (no search button)
     with st.container(border=True):
