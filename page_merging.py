@@ -10,6 +10,7 @@ import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 import os, tempfile, chardet
+import io, zipfile
 
 def page_merging():
     st.title("🤝 Mechanism merging")
@@ -103,8 +104,23 @@ def page_merging():
     
     if "merge_outp" in st.session_state:
         outp = st.session_state["merge_outp"]
-        for ext in (".mech", ".therm", ".trans"):
-            if os.path.exists(outp + ext):
-                file_name = f"{merge_label}_{core}+{added}_{st.session_state.get('merge_opt', merge_opt)}{ext}"
-                with open(outp + ext, "rb") as f:
-                    st.download_button(f"📥 {file_name}", f.read(), file_name=file_name)
+        merge_label = "Full_merge" if st.session_state.get("merge_mode") == "Full merge between two mechanisms" else "partial_merge"
+        core = st.session_state.get("merge_m1") or st.session_state.get("merge_m2b")
+        added = st.session_state.get("merge_m2") or st.session_state.get("merge_ext")
+        opt = st.session_state.get("merge_opt", "kt")
+        base = f"{merge_label}_{core}+{added}_{opt}"
+    
+        files = [(ext, outp + ext) for ext in (".mech", ".therm", ".trans") if os.path.exists(outp + ext)]
+    
+        # one button per file + one "download all" button, on the same line
+        cols = st.columns(len(files) + 1)
+        for col, (ext, path) in zip(cols, files):
+            with col:
+                with open(path, "rb") as f:
+                    st.download_button(f"📥 {base}{ext}", f.read(), file_name=f"{base}{ext}")
+        with cols[-1]:
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                for ext, path in files:
+                    z.write(path, arcname=f"{base}{ext}")
+            st.download_button("📦 All (.zip)", buf.getvalue(), file_name=f"{base}.zip", mime="application/zip")
