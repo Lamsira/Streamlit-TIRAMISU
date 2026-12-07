@@ -14,6 +14,7 @@ from tiramisu_common import *
 import os
 import tempfile
 
+
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
