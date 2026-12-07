@@ -4,6 +4,11 @@ import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 
+def format_reaction(r):
+    lines = str(r.return_str).splitlines()
+    if lines and "!" in lines[0]:
+        lines[0] = lines[0].split("!", 1)[0]
+    return "\n".join(lines)
 
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
@@ -53,7 +58,7 @@ def page_reverse_rate():
             for i, r in enumerate(matches):
                 col_txt, col_add = st.columns([6, 1])
                 with col_txt:
-                    st.write(r.print_reaction(path='return', pr=False, max_len_name=20))
+                    st.code(format_reaction(r), language="text")
                 with col_add:
                     if st.button("➕", key=f"rr_add_{i}"):
                         st.session_state.setdefault("rr_selected", []).append(r)
