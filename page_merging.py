@@ -68,14 +68,37 @@ def page_merging():
             len(x.from_model) if x.from_model != '' else len(x.model)
             for x in rea_sources
         )
-
-    merge_dir = os.path.join(tempfile.gettempdir(), "tiramisu_merges")
-    os.makedirs(merge_dir, exist_ok=True)
-    outp = os.path.join(merge_dir, f"merged_{m1}")
-    
-    awm.merging(outp, m1, m2, max_len_name, models[m1], models[m2], merge_opt, to_add=extractions[ext_name] if ext_name else [])
-    enc = "utf-8"
-    with open(outp + ".mech", "rb") as f:
-        enc = chardet.detect(f.read())["encoding"] or "utf-8"
-    new_model = rmn.Model(outp + ".mech", outp + ".therm", outp + ".trans", encoding=enc)
-    st.session_state["models"][f"merged_{m2}"] = new_model
+    if st.button("🤝 Merge", key="merge_run"):
+        try:
+            merge_dir = os.path.join(tempfile.gettempdir(), "tiramisu_merges")
+            os.makedirs(merge_dir, exist_ok=True)
+            outp = os.path.join(merge_dir, f"merged_{m1}")
+            if merge_mode == "Full merge between two mechanisms":
+                awm.streamlit_merging(
+                    outp, m1, m2, max_len_name,
+                    models[m1], models[m2], merge_opt,
+                )
+            else:
+                new_reactions, new_species = extractions[ext_name]
+                awm.streamlit_merging(
+                    outp, m2, ext_name, max_len_name,
+                    models[m2], models[m2], merge_opt,
+                    flag_extraction=True, to_add=(new_reactions, new_species),
+                )
+            enc = "utf-8"
+            with open(outp + ".mech", "rb") as f:
+                enc = chardet.detect(f.read())["encoding"] or "utf-8"
+            new_model = rmn.Model(outp + ".mech", outp + ".therm", outp + ".trans", encoding=enc)
+            st.session_state["models"][f"merged_{m2}"] = new_model
+            st.session_state["merge_outp"] = outp
+            st.success(f"Mechanism **merged_{m2}** created: {len(new_model.spe)} species, {len(new_model.rea)} reactions.")
+            st.rerun()
+        except Exception as e:
+            st.error(f"Merge failed: {e}")
+            
+    if "merge_outp" in st.session_state:
+        outp = st.session_state["merge_outp"]
+        for ext in (".mech", ".therm", ".trans"):
+            if os.path.exists(outp + ext):
+                with open(outp + ext, "rb") as f:
+                    st.download_button(f"📥 merged{ext}", f.read(), file_name=f"os.path.basename(outp){ext}")
