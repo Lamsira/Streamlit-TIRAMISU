@@ -34,7 +34,55 @@ def _reaction_table(reactions, key_prefix):
         for line in supinfo:  # supinfo lines, unformatted, below the row
             st.caption(line)
 
+def _selected_container(i, r, reac_key):
+    reac, A, n, Ea, supinfo = parse_reaction(r)
+    with st.container(border=True):
+        cols = st.columns([6, 2, 1, 2, 1])
+        with cols[0]: st.write(reac)
+        with cols[1]: st.write(A)
+        with cols[2]: st.write(n)
+        with cols[3]: st.write(Ea)
+        with cols[4]:
+            if st.button("➖", key=f"rr_del_{i}"):
+                st.session_state["rr_selected"].pop(i)
+                st.session_state.get("rr_mods", {}).pop(reac_key, None)
+                st.session_state.get("rr_nasa", {}).pop(reac_key, None)
+                st.rerun()
+        for line in supinfo:
+            st.caption(line)
 
+        # --- Modify rate constant ---
+        if st.checkbox("Modify rate constant", key=f"rr_mod_chk_{i}"):
+            mods = st.session_state.setdefault("rr_mods", {}).setdefault(reac_key, {})
+            cA, cn, cEa = st.columns(3)
+            with cA:
+                mods["A"] = st.text_input("A", value=str(A), key=f"rr_A_{i}")
+            with cn:
+                mods["n"] = st.text_input("n", value=str(n), key=f"rr_n_{i}")
+            with cEa:
+                mods["Ea"] = st.text_input("Ea", value=str(Ea), key=f"rr_Ea_{i}")
+            # PLOG: editable values, pressure kept as label only
+            plog = getattr(r, "plog", None) or []
+            if plog:
+                st.caption("PLOG entries (P fixed):")
+                for j, entry in enumerate(plog):
+                    p = entry[0]
+                    c1, c2, c3, c4 = st.columns(4)
+                    with c1: st.caption(f"P = {p}")
+                    with c2: mods.setdefault("plog", {})[j] = {**(mods.get("plog", {}).get(j, {})),
+                        "A": st.text_input("A", value=str(entry[1]), key=f"rr_pA_{i}_{j}")}
+                    with c3: mods["plog"][j]["n"] = st.text_input("n", value=str(entry[2]), key=f"rr_pn_{i}_{j}")
+                    with c4: mods["plog"][j]["Ea"] = st.text_input("Ea", value=str(entry[3]), key=f"rr_pEa_{i}_{j}")
+
+        # --- Use other NASA polynomials ---
+        if st.checkbox("Use other NASA polynomials", key=f"rr_nasa_chk_{i}"):
+            nasa = st.session_state.setdefault("rr_nasa", {}).setdefault(reac_key, {})
+            cs, cp = st.columns([1, 2])
+            with cs:
+                nasa["species"] = st.selectbox("Species", all_species, key=f"rr_nasa_sp_{i}")
+            with cp:
+                nasa["poly"] = st.text_area("NASA polynomial (paste)", key=f"rr_nasa_poly_{i}")
+                
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
     models = st.session_state.get("models", {})
@@ -93,28 +141,8 @@ def page_reverse_rate():
             st.caption("No reaction selected yet.")
     else:
         st.markdown("**Selected reactions**")
-        for i, r in enumerate(list(selected)):
-            reac, A, n, Ea, supinfo = parse_reaction(r)
-            with st.container(border=True):
-                cols = st.columns([6, 2, 1, 2, 1])
-                with cols[0]:
-                    st.write(reac)
-                with cols[1]:
-                    st.write(A)
-                with cols[2]:
-                    st.write(n)
-                with cols[3]:
-                    st.write(Ea)
-                with cols[4]:
-                    if st.button("➖", key=f"rr_del_{i}"):
-                        st.session_state["rr_selected"].pop(i)
-                        st.rerun()
-                for line in supinfo:
-                    st.caption(line)
-                opt1, opt2 = st.columns(2)
-                with opt1:
-                    st.checkbox("Force rate constant values", key=f"rr_force_{i}")
-                with opt2:
-                    st.checkbox("Use other NASA polynomials", key=f"rr_nasa_{i}")
+                for i, r in enumerate(list(selected)):
+            reac_key = parse_reaction(r)[0]  # string de la réaction comme clé stable
+            _selected_container(i, r, reac_key)
         if st.button("🗑️ Clear selection", key="rr_clear"):
             st.session_state["rr_selected"] = []
