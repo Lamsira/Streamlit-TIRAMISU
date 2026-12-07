@@ -6,10 +6,10 @@ from tiramisu_common import *
 
 
 def parse_reaction(r):
-    """Return (reaction, A, n, Ea) from return_str, comment stripped."""
-    line = str(r.print_reaction(return_str=True)).splitlines()[0].split("!", 1)[0]
-    parts = line.split()
-    return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1]
+    """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True)."""
+    lines = str(r.print_reaction(return_str=True)).splitlines()
+    parts = lines[0].split("!", 1)[0].split()
+    return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
 
 
 def _reaction_table(reactions, key_prefix):
