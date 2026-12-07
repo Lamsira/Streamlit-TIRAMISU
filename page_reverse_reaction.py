@@ -24,7 +24,7 @@ def page_reverse_rate():
 
     ca, cb, cc = st.columns([4, 1, 4])
     with ca:
-        list1 = st.pills("Species list 1 (same side)", all_species, selection_mode="multi", key="rr_side1")
+        list1 = st.multiselect("Species list 1 (same side)", all_species, key="rr_side1")
     with cb:
         st.markdown("<h3 style='text-align:center'>⇔</h3>", unsafe_allow_html=True)
     with cc:
