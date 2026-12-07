@@ -19,15 +19,6 @@ def calc_krev(size, shared_T, k1, Kp):
         return k1 / Kp
     raise Exception(f"size {size} not supported")
 
-def format_reverse_reaction(reac, results):
-    left, right = [s.strip() for s in reac.split("->")]
-    rev = f"{right} -> {left}"
-    base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
-    lines = [f"{rev:<45} {base['A']:.6e} {base['n']:.6f} {base['Ea']:.2f}"]
-    for res in results:
-        if res["P"] not in (None, float("inf")):
-            lines.append(f"PLOG / {res['P']:.6e} {res['A']:.6e} {res['n']:.6f} {res['Ea']:.2f} /")
-    return "\n".join(lines)
 
 def _fit_krev(shared_T, krev):
     R = 1.987
@@ -142,7 +133,18 @@ def _reaction_table(reactions, key_prefix):
                 st.session_state.setdefault("rr_selected", []).append(r)
         for line in supinfo:  # supinfo lines, unformatted, below the row
             st.caption(line)
+            
+def parse_reaction(r):
+    """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True).
 
+    The reaction string keeps its original arrow (=>, =, <=> or ->);
+    A, n, Ea are the last three tokens of the first line, after stripping
+    any trailing comment (! ...).
+    """
+    lines = str(r.print_reaction(return_str=True)).splitlines()
+    parts = lines[0].split("!", 1)[0].split()
+    return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
+    
 def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
     reac, A, n, Ea, supinfo = parse_reaction(r)
     with st.container(border=True):
