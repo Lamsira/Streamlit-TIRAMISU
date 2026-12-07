@@ -80,7 +80,7 @@ def _selected_container(i, r, reac_key):
                         st.caption(f"P = {P}")
                     with c2:
                         mods["plog"][j] = {"P": P,
-                                           "A": st.text_input("A", value=str(A_p), key=f"rr_pA_{i}_{j}")}
+                                           "A": st.text_input("A", value=f'{A_p:.3e}', key=f"rr_pA_{i}_{j}")}
                     with c3:
                         mods["plog"][j]["n"] = st.text_input("n", value=str(n_p), key=f"rr_pn_{i}_{j}")
                     with c4:
