@@ -94,6 +94,7 @@ def _selected_container(i, r, reac_key,all_species):
                 nasa["species"] = st.selectbox("Species", all_species, key=f"rr_nasa_sp_{i}")
             with cp:
                 nasa["poly"] = st.text_area("NASA polynomial (paste)", key=f"rr_nasa_poly_{i}")
+            st.caption(f"{nasa['species']} : {nasa['poly']}")
                 
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
