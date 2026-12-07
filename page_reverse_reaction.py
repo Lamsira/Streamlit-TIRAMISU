@@ -19,40 +19,10 @@ def calc_krev(size, shared_T, k1, Kp):
         return k1 / Kp
     raise Exception(f"size {size} not supported")
 
-def lnk_calc(T, A, b, E):
-    R = 1.987
-    return np.log(A * (T ** b) * np.exp(-E / (R * T)))
-
-def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
-    from scipy.interpolate import interp1d
+def _fit_krev(shared_T, krev):
     from scipy.optimize import curve_fit
     R = 1.987
-    _, A, n, Ea, _ = parse_reaction(r)
-    if mods and "A" in mods:  # "Modify rate constant" prioritaire
-        A, n, Ea = float(mods["A"]), float(mods["n"]), float(mods["Ea"])
-    else:
-        A, n, Ea = float(A), float(n), float(Ea)
-
-    reactants = [str(s).lower() for s in r.species[0]]
-    products = [str(s).lower() for s in r.species[1]]
-    base_temp = [300, 3000, 1000]
-
-    def therm_of(sp):
-        if nasa and nasa.get("species", "").lower() == sp and nasa.get("poly"):
-            return model.NASA_to_therm(nasa["poly"], base_temp)
-        return model.therm[sp]
-
-    rG = [interp1d(*[d for d in [t.plot_data()["T"], t.plot_data()["g"]]])(np.linspace(t_min, t_max, 500))
-          for t in (therm_of(x) for x in reactants)]
-    pG = [interp1d(t_.plot_data()["T"], t_.plot_data()["g"])(np.linspace(t_min, t_max, 500))
-          for t_ in (therm_of(x) for x in products)]
-    shared_T = np.linspace(t_min, t_max, 500)
-    k1 = A * shared_T ** n * np.exp(-Ea / (R * shared_T))
-    ΔrG = sum(pG) - sum(rG)
-    Kp = np.exp(-ΔrG / (R * shared_T))
-    krev = calc_krev([len(reactants), len(products)], shared_T, k1, Kp)
     lnkrev = np.log(krev)
-
     best = None
     for p0 in ([1e13, 0, 10000], [1e10, 1, 50000], [1e15, -1, 5000], [1e8, 2, 80000], [1, 1, 1000]):
         try:
@@ -63,8 +33,58 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
                 best = (err, popt)
         except Exception:
             continue
+    if best is None:
+        raise Exception("Fit failed for all starting points.")
     err, (A_f, n_f, Ea_f) = best
-    return shared_T, krev, A_f, n_f, Ea_f, err
+    return np.exp(lnk_calc(shared_T, A_f, n_f, Ea_f)), A_f, n_f, Ea_f, err
+
+def lnk_calc(T, A, b, E):
+    R = 1.987
+    return np.log(A * (T ** b) * np.exp(-E / (R * T)))
+
+def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
+
+    R = 1.987
+    _, A, n, Ea, supinfo = parse_reaction(r)
+
+    reactants = [getattr(s, "species", str(s)).lower() for s in r.species[0]]
+    products = [getattr(s, "species", str(s)).lower() for s in r.species[1]]
+    base_temp = [300, 3000, 1000]
+
+    def therm_of(sp):
+        if nasa and nasa.get("species", "").lower() == sp and nasa.get("poly"):
+            return model.NASA_to_therm(nasa["poly"], base_temp)
+        return model.therm[sp]
+
+    shared_T = np.linspace(t_min, t_max, 500)
+    rG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear")(shared_T) for x in reactants]
+    pG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear")(shared_T) for x in products]
+    ΔrG = sum(pG) - sum(rG)
+    Kp = np.exp(-ΔrG / (R * shared_T))
+    size = [len(reactants), len(products)]
+
+    # PLOG : une constante inversée par entrée, valeurs modifiées si "Modify rate constant"
+    plog_entries = parse_plog_lines(supinfo) if "plog" in str(r.reaction_types).lower() else []
+    if plog_entries:
+        results = []
+        for j, (P, A_p, n_p, Ea_p) in enumerate(plog_entries):
+            if mods and "plog" in mods and j in mods["plog"]:
+                A_p = float(mods["plog"][j]["A"]); n_p = float(mods["plog"][j]["n"]); Ea_p = float(mods["plog"][j]["Ea"])
+            k1 = A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T))
+            krev = calc_krev(size, shared_T, k1, Kp)
+            k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
+            results.append({"P": P, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err})
+        return shared_T, results
+
+    # Arrhenius simple
+    if mods and "A" in mods:
+        A, n, Ea = float(mods["A"]), float(mods["n"]), float(mods["Ea"])
+    else:
+        A, n, Ea = float(A), float(n), float(Ea)
+    k1 = A * shared_T ** n * np.exp(-Ea / (R * shared_T))
+    krev = calc_krev(size, shared_T, k1, Kp)
+    k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
+    return shared_T, [{"P": None, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err}]
 
 def parse_reaction(r):
     """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True)."""
@@ -161,10 +181,24 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
         if st.button("🧮 Compute reverse rate constant", key=f"rr_compute_{i}"):
             mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
             nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
-            shared_T, krev, A_f, n_f, Ea_f, err = compute_reverse(model, r, t_min, t_max, mods, nasa)
-            st.session_state.setdefault("rr_results", {})[reac_key] = (A_f, n_f, Ea_f, err)
-            st.line_chart(pd.DataFrame({"k_rev": krev, "fit": np.exp(lnk_calc(shared_T, A_f, n_f, Ea_f))}, index=shared_T))
-            st.success(f"A = {A_f:.4e}, n = {n_f:.4f}, Ea = {Ea_f/1000:.2f} kcal/mol — erreur relative : {err:.2%}")
+            shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa)
+            st.session_state.setdefault("rr_results", {})[reac_key] = [
+                {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
+            rows = []
+            for res in results:
+                for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
+                    rows.append({"T": T, "k": kr, "série": f"P={res['P']}" if res["P"] else "k_rev", "type": "data"})
+                    rows.append({"T": T, "k": kf, "série": f"P={res['P']}" if res["P"] else "k_rev", "type": "fit"})
+            df = pd.DataFrame(rows)
+            chart = alt.Chart(df).mark_line().encode(
+                x="T:Q",
+                y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
+                color="série:N",
+                strokeDash=alt.StrokeDash("type:N", legend=None))
+            st.altair_chart(chart, use_container_width=True)
+            for res in results:
+                label = f"P = {res['P']:.3g} bar — " if res["P"] else ""
+                st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
                 
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
