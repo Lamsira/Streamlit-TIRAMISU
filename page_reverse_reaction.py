@@ -4,6 +4,7 @@ import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 
+
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
     models = st.session_state.get("models", {})
