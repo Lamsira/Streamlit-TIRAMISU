@@ -217,10 +217,13 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
                 y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
                 color="série:N",
                 strokeDash=alt.StrokeDash("type:N", legend=None))
-            st.altair_chart(chart, width="stretch")
-            for res in results:
-                label = f"P = {res['P']:.3g} bar — " if res["P"] and res["P"] != float("inf") else ("P = inf (base) — " if res["P"] else "")
-                st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
+            col_g, col_s = st.columns([1, 1])
+            with col_g :
+                st.altair_chart(chart, width="stretch")
+            with col_s :
+                for res in results:
+                    label = f"P = {res['P']:.3g} bar — " if res["P"] and res["P"] != float("inf") else ("P = inf (base) — " if res["P"] else "")
+                    st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
             reac, _, _, _, _ = parse_reaction(r)
             st.code(format_reverse_reaction(reac, results), language="text")
                 
