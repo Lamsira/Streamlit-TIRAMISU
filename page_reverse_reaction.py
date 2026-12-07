@@ -6,7 +6,8 @@ from tiramisu_common import *
 import altair as alt
 import numpy as np
 import pandas as pd
-
+from scipy.interpolate import interp1d
+from scipy.optimize import curve_fit
 
 def calc_krev(size, shared_T, k1, Kp):
     R = 8.31446261815324
