@@ -5,9 +5,6 @@ Created on Mon Dec 7 2026
 @author: fages1
 """
 
-import read_model_new_streamlit as rmn
-import streamlit as st
-
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
