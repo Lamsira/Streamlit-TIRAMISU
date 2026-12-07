@@ -33,7 +33,8 @@ pg = st.navigation(
             st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
             st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
             st.Page(pe.page_extraction, title="Mechanism extraction", icon="🧩"),
-            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),        ],
+            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
+            st.Page(prr.page_reverse_rate, title="Reverse rate constant", icon="⇆"],
     }
 )
 
