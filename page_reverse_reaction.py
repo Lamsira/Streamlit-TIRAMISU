@@ -56,7 +56,7 @@ def page_reverse_rate():
                     matches.append(r)
             st.caption(f"{len(matches)} matching reactions")
             for i, r in enumerate(matches):
-                col_txt, col_add = st.columns([6, 1])
+                col_txt, col_add = st.columns([9, 1])
                 with col_txt:
                     st.code(format_reaction(r), language="text")
                 with col_add:
