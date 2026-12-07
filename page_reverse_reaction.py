@@ -12,7 +12,7 @@ def parse_reaction(r):
     return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
 
 
-def _reaction_table(reactions, key_prefix):
+ddef _reaction_table(reactions, key_prefix):
     cols = st.columns([6, 2, 1, 2, 1])
     for c, title in zip(cols, ["**Reaction**", "**A**", "**n**", "**Ea**", ""]):
         with c:
@@ -22,10 +22,6 @@ def _reaction_table(reactions, key_prefix):
         cols = st.columns([6, 2, 1, 2, 1])
         with cols[0]:
             st.write(reac)
-            if supinfo:
-                with st.popover("ℹ️ supinfo"):
-                    for line in supinfo:
-                        st.text(line)
         with cols[1]:
             st.write(A)
         with cols[2]:
@@ -35,6 +31,8 @@ def _reaction_table(reactions, key_prefix):
         with cols[4]:
             if st.button("➕", key=f"{key_prefix}_{i}"):
                 st.session_state.setdefault("rr_selected", []).append(r)
+        for line in supinfo:  # supinfo lines, unformatted, below the row
+            st.caption(line)
 
 
 def page_reverse_rate():
