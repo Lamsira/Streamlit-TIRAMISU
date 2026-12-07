@@ -66,10 +66,15 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
     # PLOG : une constante inversée par entrée, valeurs modifiées si "Modify rate constant"
     plog_entries = parse_plog_lines(supinfo) if "plog" in str(r.reaction_types).lower() else []
     if plog_entries:
+        base_A, base_n, base_Ea = float(A), float(n), float(Ea)
+        if mods and "A" in mods:
+            base_A, base_n, base_Ea = float(mods["A"]), float(mods["n"]), float(mods["Ea"])
+        entries = [(float("inf"), base_A, base_n, base_Ea)] + list(plog_entries)
         results = []
-        for j, (P, A_p, n_p, Ea_p) in enumerate(plog_entries):
-            if mods and "plog" in mods and j in mods["plog"]:
-                A_p = float(mods["plog"][j]["A"]); n_p = float(mods["plog"][j]["n"]); Ea_p = float(mods["plog"][j]["Ea"])
+        for j, (P, A_p, n_p, Ea_p) in enumerate(entries):
+            if P != float("inf") and mods and "plog" in mods and (j - 1) in mods["plog"]:
+                m = mods["plog"][j - 1]
+                A_p, n_p, Ea_p = float(m["A"]), float(m["n"]), float(m["Ea"])
             k1 = A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T))
             krev = calc_krev(size, shared_T, k1, Kp)
             k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
@@ -197,7 +202,7 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
                 strokeDash=alt.StrokeDash("type:N", legend=None))
             st.altair_chart(chart, use_container_width=True)
             for res in results:
-                label = f"P = {res['P']:.3g} bar — " if res["P"] else ""
+                label = f"P = {res['P']:.3g} bar — " if res["P"] and res["P"] != float("inf") else ("P = inf (base) — " if res["P"] else "")
                 st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
                 
 def page_reverse_rate():
