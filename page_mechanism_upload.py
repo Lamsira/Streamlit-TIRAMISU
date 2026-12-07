@@ -1,6 +1,7 @@
 import read_model_new_streamlit as rmn
+import streamlit as st
 
-def page_accueil():
+def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
         """
