@@ -229,6 +229,14 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
             st.code(format_reverse_reaction(reac, results), language="text")
                 
 def page_reverse_rate():
+    st.markdown("""
+    <style>
+    div[data-testid="stAlert"] p {
+        font-size: 0.8rem;
+        margin: 0;
+    }
+    </style>
+    """, unsafe_allow_html=True)
     st.title("🔁 Reverse rate constants")
     models = st.session_state.get("models", {})
     if not models:
