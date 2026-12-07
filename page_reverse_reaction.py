@@ -53,7 +53,7 @@ def page_reverse_rate():
         t_max = st.number_input("T_fit_range max (K)", value=2500.0, key="rr_tmax")
 
     # two species lists with <=> between (st.pills: no "Select all")
-     ca, cb, cc = st.columns([4, 1, 4])
+    ca, cb, cc = st.columns([4, 1, 4])
     with ca:
         list1 = st.multiselect("Species list 1 (same side)", all_species, key="rr_side1")
     with cb:
