@@ -105,3 +105,21 @@ def page_mechanism_upload():
                 st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
             except Exception as e:
                 st.error(f"**{mech_key}** — Model failed: {e}")
+    st.divider()
+    with st.container(border=True):
+        st.markdown("**Overview**")
+        models = st.session_state.get("models", {})
+        extractions = st.session_state.get("extractions", {})
+        options = [f"mechanism: {k}" for k in models] + [f"extraction: {k}" for k in extractions]
+        if not options:
+            st.caption("No mechanism or extraction yet.")
+        else:
+            sel = st.selectbox("Select a mechanism or an extraction", options, key="overview_sel")
+            if sel.startswith("mechanism: "):
+                name = sel[len("mechanism: "):]
+                m = models[name]
+                st.write(f"**{name}**: {len(m.spe)} species, {len(m.rea)} reactions")
+            else:
+                name = sel[len("extraction: "):]
+                reactions, species = extractions[name]  # (new_reactions, new_species)
+                st.write(f"**{name}**: {len(species)} species, {len(reactions)} reactions")
