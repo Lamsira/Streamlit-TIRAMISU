@@ -10,6 +10,7 @@ import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 import chardet
+import tiramisu_common
 
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
