@@ -4,7 +4,6 @@ import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 
-
 def parse_reaction(r):
     """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True)."""
     lines = str(r.print_reaction(return_str=True)).splitlines()
