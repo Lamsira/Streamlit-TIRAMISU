@@ -148,10 +148,11 @@ def page_translation():
                 "</svg>",
                 unsafe_allow_html=True,
             )
+            if "trans_max_perm" not in st.session_state:
+                st.session_state["trans_max_perm"] = "10000"
             # free text input: no +/- steppers, accepts scientific notation (1e15)
             raw = st.text_input(
                 "Maximum number of permutations",
-                value="10000",
                 key="trans_max_perm",
             )
             try:
