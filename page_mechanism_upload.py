@@ -12,7 +12,6 @@ import add_and_write_mechanism_streamlit as awm
 import chardet
 from tiramisu_common import *
 
-
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
