@@ -123,7 +123,7 @@ def page_extraction():
                 )
                 if "extractions" not in st.session_state:
                     st.session_state["extractions"] = {}
-                st.session_state["extractions"][ext_name] = (new_reactions, new_species)
+                st.session_state["extractions"][ext_name] = (new_reactions, new_species, mech1)
                 st.session_state["ext_result"] = (new_reactions, new_species)
                 st.success(
                     f"Extraction **{ext_name}** done: {len(new_species)} species, "
