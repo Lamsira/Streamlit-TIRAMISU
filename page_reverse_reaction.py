@@ -144,5 +144,5 @@ def page_reverse_rate():
                 for i, r in enumerate(list(selected)):
             reac_key = parse_reaction(r)[0]  # string de la réaction comme clé stable
             _selected_container(i, r, reac_key)
-        if st.button("🗑️ Clear selection", key="rr_clear"):
-            st.session_state["rr_selected"] = []
+    if st.button("🗑️ Clear selection", key="rr_clear"):
+        st.session_state["rr_selected"] = []
