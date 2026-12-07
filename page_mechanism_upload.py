@@ -128,3 +128,32 @@ def page_mechanism_upload():
                 name = sel[len("extraction: "):]
                 reactions, species = extractions[name]  # (new_reactions, new_species)
                 st.write(f"**{name}**: {len(species)} species, {len(reactions)} reactions")
+
+    st.divider()
+    with st.container(border=True):
+        st.markdown("**Manage mechanisms and extractions**")
+        models = st.session_state.get("models", {})
+        extractions = st.session_state.get("extractions", {})
+        options = [f"mechanism: {k}" for k in models] + [f"extraction: {k}" for k in extractions]
+        if not options:
+            st.caption("Nothing to manage yet.")
+        else:
+            col_sel, col_del = st.columns([4, 1])
+            with col_sel:
+                sel = st.selectbox("Select a mechanism or an extraction", options, key="manage_sel")
+            with col_del:
+                st.markdown(" ")
+                if st.button("🗑️ Delete", key="manage_del"):
+                    if sel.startswith("mechanism: "):
+                        del st.session_state["models"][sel[len("mechanism: "):]]
+                    else:
+                        del st.session_state["extractions"][sel[len("extraction: "):]]
+                    st.success(f"Deleted {sel}.")
+                    st.rerun()
+            # show counts of the selected item
+            if sel.startswith("mechanism: "):
+                m = models[sel[len("mechanism: "):]]
+                st.write(f"**{sel[len('mechanism: '):]}**: {len(m.spe)} species, {len(m.rea)} reactions")
+            else:
+                reactions, species = extractions[sel[len("extraction: "):]][:2]
+                st.write(f"**{sel[len('extraction: '):]}**: {len(species)} species, {len(reactions)} reactions")
