@@ -80,10 +80,10 @@ def page_merging():
                     models[m1], models[m2], merge_opt,
                 )
             else:
-                new_reactions, new_species = extractions[ext_name]
+                new_reactions, new_species, src_mech = extractions[ext_name]
                 awm.merging(
                     outp, m1, ext_name, max_len_name,
-                    models[m1], '', merge_opt,
+                    models[m1], models[src_mech], merge_opt,
                     flag_extraction=True, to_add=(new_reactions, new_species),
                 )
             enc = "utf-8"
