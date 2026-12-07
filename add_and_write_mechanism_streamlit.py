@@ -362,6 +362,7 @@ def merging(outp, md_core, md_to_translate, max_len_name, model_core, model_to_t
                 if species[0] not in spe_list :
                     spe_list.append(species)
                     if species[0] not in model1.spe :
+                        st.write(species)
                         a_o=f'*:_:* {model2.spe_model[species[1][0]]} *:_:*' if add_origin==True else ''
                         out.write((f'{species[0]:<80}'+f'\t! {a_o} \n').upper())
         elif model2 != '' :
