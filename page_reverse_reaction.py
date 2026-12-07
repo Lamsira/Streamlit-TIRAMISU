@@ -3,6 +3,66 @@ import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
+import altair as alt
+import numpy as np
+import pandas as pd
+
+def calc_krev(size, shared_T, k1, Kp):
+    R = 8.31446261815324
+    if size in ([1, 2], [2, 3]):
+        return (k1 / Kp) * ((R * 1e1) * shared_T)
+    elif size in ([2, 1], [3, 2]):
+        return (k1 / Kp) * (1 / ((R * 1e1) * shared_T))
+    elif size in ([1, 1], [2, 2], [3, 3]):
+        return k1 / Kp
+    raise Exception(f"size {size} not supported")
+
+def lnk_calc(T, A, b, E):
+    R = 1.987
+    return np.log(A * (T ** b) * np.exp(-E / (R * T)))
+
+def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
+    from scipy.interpolate import interp1d
+    from scipy.optimize import curve_fit
+    R = 1.987
+    _, A, n, Ea, _ = parse_reaction(r)
+    if mods and "A" in mods:  # "Modify rate constant" prioritaire
+        A, n, Ea = float(mods["A"]), float(mods["n"]), float(mods["Ea"])
+    else:
+        A, n, Ea = float(A), float(n), float(Ea)
+
+    reactants = [str(s).lower() for s in r.species[0]]
+    products = [str(s).lower() for s in r.species[1]]
+    base_temp = [300, 3000, 1000]
+
+    def therm_of(sp):
+        if nasa and nasa.get("species", "").lower() == sp and nasa.get("poly"):
+            return model.NASA_to_therm(nasa["poly"], base_temp)
+        return model.therm[sp]
+
+    rG = [interp1d(*[d for d in [t.plot_data()["T"], t.plot_data()["g"]]])(np.linspace(t_min, t_max, 500))
+          for t in (therm_of(x) for x in reactants)]
+    pG = [interp1d(t_.plot_data()["T"], t_.plot_data()["g"])(np.linspace(t_min, t_max, 500))
+          for t_ in (therm_of(x) for x in products)]
+    shared_T = np.linspace(t_min, t_max, 500)
+    k1 = A * shared_T ** n * np.exp(-Ea / (R * shared_T))
+    ΔrG = sum(pG) - sum(rG)
+    Kp = np.exp(-ΔrG / (R * shared_T))
+    krev = calc_krev([len(reactants), len(products)], shared_T, k1, Kp)
+    lnkrev = np.log(krev)
+
+    best = None
+    for p0 in ([1e13, 0, 10000], [1e10, 1, 50000], [1e15, -1, 5000], [1e8, 2, 80000], [1, 1, 1000]):
+        try:
+            popt, _ = curve_fit(lnk_calc, shared_T, lnkrev, p0=p0, maxfev=100000)
+            k_fit = np.exp(lnk_calc(shared_T, *popt))
+            err = np.sqrt(np.sum((krev - k_fit) ** 2) / len(k_fit)) / np.mean(krev)
+            if best is None or err < best[0]:
+                best = (err, popt)
+        except Exception:
+            continue
+    err, (A_f, n_f, Ea_f) = best
+    return shared_T, krev, A_f, n_f, Ea_f, err
 
 def parse_reaction(r):
     """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True)."""
@@ -42,7 +102,7 @@ def _reaction_table(reactions, key_prefix):
         for line in supinfo:  # supinfo lines, unformatted, below the row
             st.caption(line)
 
-def _selected_container(i, r, reac_key,all_species):
+def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
     reac, A, n, Ea, supinfo = parse_reaction(r)
     with st.container(border=True):
         cols = st.columns([6, 2, 1, 2, 1])
@@ -95,6 +155,14 @@ def _selected_container(i, r, reac_key,all_species):
             with cp:
                 nasa["poly"] = st.text_area("NASA polynomial (paste)", key=f"rr_nasa_poly_{i}")
             st.caption(f"{nasa['species']} : {nasa['poly']}")
+
+        if st.button("🧮 Compute reverse rate constant", key=f"rr_compute_{i}"):
+            mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
+            nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
+            shared_T, krev, A_f, n_f, Ea_f, err = compute_reverse(model, r, t_min, t_max, mods, nasa)
+            st.session_state.setdefault("rr_results", {})[reac_key] = (A_f, n_f, Ea_f, err)
+            st.line_chart(pd.DataFrame({"k_rev": krev, "fit": np.exp(lnk_calc(shared_T, A_f, n_f, Ea_f))}, index=shared_T))
+            st.success(f"A = {A_f:.4e}, n = {n_f:.4f}, Ea = {Ea_f/1000:.2f} kcal/mol — erreur relative : {err:.2%}")
                 
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
@@ -156,6 +224,6 @@ def page_reverse_rate():
         st.markdown("**Selected reactions**")
         for i, r in enumerate(list(selected)):
             reac_key = parse_reaction(r)[0]  # string de la réaction comme clé stable
-            _selected_container(i, r, reac_key,all_species)
+            _selected_container(i, r, reac_key, all_species, model, t_min, t_max)
     if st.button("🗑️ Clear selection", key="rr_clear"):
         st.session_state["rr_selected"] = []
