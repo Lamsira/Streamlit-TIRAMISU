@@ -14,8 +14,8 @@ import altair as alt
 import chardet
 import numpy as np
 import pandas as pd
-import page_mechanism_upload
-import page_translation
+import page_mechanism_upload as pmu
+import page_translation as pt
 #test
 RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
@@ -182,8 +182,8 @@ def page_extraction():
 pg = st.navigation(
     {
         "Principal": [
-            st.Page(page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
-            st.Page(page_translation, title="Translation", icon="🔀"),
+            st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
+            st.Page(pt.page_translation, title="Translation", icon="🔀"),
             st.Page(page_extraction, title="Extraction & merging", icon="🧩"),
         ],
     }
