@@ -85,7 +85,7 @@ def page_reverse_rate():
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
 
-st.divider()
+    st.divider()
     selected = st.session_state.get("rr_selected", [])
     if not selected:
         with st.container(border=True):
