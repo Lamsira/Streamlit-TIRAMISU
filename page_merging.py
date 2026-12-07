@@ -76,11 +76,11 @@ def page_merging():
             outp = os.path.join(merge_dir, f"merged_{m1}")
     
             if merge_mode == "Full merge between two mechanisms":
-                awm.streamlit_merging(outp, m1, m2, max_len_name, models[m1], models[m2], merge_opt)
+                awm.merging(outp, m1, m2, max_len_name, models[m1], models[m2], merge_opt)
                 label, core, added = "Full_merge", m1, m2
             else:
                 new_reactions, new_species, src_mech = extractions[ext_name]
-                awm.streamlit_merging(outp, m1, ext_name, max_len_name, models[m1], models[src_mech],
+                awm.merging(outp, m1, ext_name, max_len_name, models[m1], models[src_mech],
                                       merge_opt, flag_extraction=True, to_add=(new_reactions, new_species))
                 label, core, added = "partial_merge", m1, ext_name
     
