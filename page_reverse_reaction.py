@@ -68,16 +68,28 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
     # PLOG : une constante inversée par entrée, valeurs modifiées si "Modify rate constant"
     plog_entries = parse_plog_lines(supinfo) if "plog" in str(r.reaction_types).lower() else []
     if plog_entries:
+        from collections import defaultdict
         base_A, base_n, base_Ea = float(A), float(n), float(Ea)
         if mods and "A" in mods:
             base_A, base_n, base_Ea = float(mods["A"]), float(mods["n"]), float(mods["Ea"])
-        entries = [(float("inf"), base_A, base_n, base_Ea)] + list(plog_entries)
-        results = []
-        for j, (P, A_p, n_p, Ea_p) in enumerate(entries):
-            if P != float("inf") and mods and "plog" in mods and (j - 1) in mods["plog"]:
-                m = mods["plog"][j - 1]
+
+        # applique les modifs, puis groupe par pression
+        plog_vals = []
+        for j, (P, A_p, n_p, Ea_p) in enumerate(plog_entries):
+            if mods and "plog" in mods and j in mods["plog"]:
+                m = mods["plog"][j]
                 A_p, n_p, Ea_p = float(m["A"]), float(m["n"]), float(m["Ea"])
-            k1 = A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T))
+            plog_vals.append((P, A_p, n_p, Ea_p))
+        groups = defaultdict(list)
+        for P, A_p, n_p, Ea_p in plog_vals:
+            groups[P].append((A_p, n_p, Ea_p))
+
+        entries = [(float("inf"), [(base_A, base_n, base_Ea)])] + list(groups.items())
+        results = []
+        for P, vals in entries:
+            # double Arrhenius : somme des k(T) à cette pression
+            k1 = sum(A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T))
+                     for A_p, n_p, Ea_p in vals)
             krev = calc_krev(size, shared_T, k1, Kp)
             k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
             results.append({"P": P, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err})
@@ -238,11 +250,12 @@ def page_reverse_rate():
     </style>
     """, unsafe_allow_html=True)
     st.title("🔁 Reverse rate constants")
+    st.caption("⚠️ Only plain Arrhenius reactions and PLOG are reversed for now. "
+           "LOW / TROE / HIGH / Chebyshev or other type of reactions are not supported yet.")
     models = st.session_state.get("models", {})
     if not models:
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
         return
-
     mech = st.selectbox("Mechanism", list(models.keys()), key="rr_mech")
     model = models[mech]
     all_species = sorted(model.spe)
