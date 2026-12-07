@@ -95,7 +95,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
 def format_reverse_reaction(reac, results):
     parts = re.split(r"<=>|=>|->|=", reac)
     left, right = parts[0].strip(), parts[1].strip()
-    rev = f"{right} => {left}"
+    rev = f"{right}={left}"
     base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
     lines = [f"{rev:<45} {base['A']:.6e} {base['n']:.6f} {base['Ea']:.2f}"]
     for res in results:
