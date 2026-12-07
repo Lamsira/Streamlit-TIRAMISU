@@ -4,6 +4,7 @@ import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 
+
 def parse_reaction(r):
     """Return (reaction, A, n, Ea) from return_str, comment stripped."""
     line = str(r.return_str).splitlines()[0].split("!", 1)[0]
