@@ -455,7 +455,9 @@ def page_translation():
                 new_key = f"translated_{mech_from}"
                 st.session_state["models"][new_key] = new_mech
                 st.session_state["removed_reactions"] = removed_reactions
-
+                for reaction in st.session_state["models"][new_key].rea :
+                    if reaction.species[0] == reaction.species[1] : 
+                        st.error(f'UN-LUMPING NEEDED : {reaction.species[0]} = {reaction.species[1]}')
                 st.success(
                     f"Mechanism **{new_key}** created: {len(new_mech.spe)} species, "
                     f"{len(new_mech.rea)} reactions ({len(removed_reactions)} reactions removed)."
