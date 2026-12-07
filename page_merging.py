@@ -89,7 +89,8 @@ def page_merging():
             enc = "utf-8"
             with open(outp + ".mech", "rb") as f:
                 enc = chardet.detect(f.read())["encoding"] or "utf-8"
-            new_model = rmn.Model(outp + ".mech", outp + ".therm", outp + ".trans", encoding=enc)
+            path_trans = outp + ".trans" if os.path.exists(outp + ".trans") else ""
+            new_model = rmn.Model(outp + ".mech", outp + ".therm", path_trans, encoding=enc)
             st.session_state["models"][f"merged_{m2}"] = new_model
             st.session_state["merge_outp"] = outp
             st.success(f"Mechanism **merged_{m2}** created: {len(new_model.spe)} species, {len(new_model.rea)} reactions.")
