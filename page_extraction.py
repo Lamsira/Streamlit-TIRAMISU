@@ -5,6 +5,11 @@ Created on Mon Dec 7 2026
 @author: fages1
 """
 
+import streamlit as st
+import read_model_new_streamlit as rmn
+import make_translation_streamlit as mt
+import add_and_write_mechanism_streamlit as awm
+
 def page_extraction():
     st.title("🧩 Mechanism extraction and merging")
     st.markdown(
