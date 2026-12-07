@@ -11,6 +11,7 @@ import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 import os, tempfile, chardet
 
+
 def page_merging():
     st.title("🤝 Mechanism merging")
     models = st.session_state.get("models", {})
