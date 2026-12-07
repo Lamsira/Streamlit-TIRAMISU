@@ -19,6 +19,16 @@ def calc_krev(size, shared_T, k1, Kp):
         return k1 / Kp
     raise Exception(f"size {size} not supported")
 
+def format_reverse_reaction(reac, results):
+    left, right = [s.strip() for s in reac.split("->")]
+    rev = f"{right} -> {left}"
+    base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
+    lines = [f"{rev:<45} {base['A']:.6e} {base['n']:.6f} {base['Ea']:.2f}"]
+    for res in results:
+        if res["P"] not in (None, float("inf")):
+            lines.append(f"PLOG / {res['P']:.6e} {res['A']:.6e} {res['n']:.6f} {res['Ea']:.2f} /")
+    return "\n".join(lines)
+
 def _fit_krev(shared_T, krev):
     from scipy.optimize import curve_fit
     R = 1.987
@@ -204,6 +214,8 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
             for res in results:
                 label = f"P = {res['P']:.3g} bar — " if res["P"] and res["P"] != float("inf") else ("P = inf (base) — " if res["P"] else "")
                 st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
+            reac, _, _, _, _ = parse_reaction(r)
+            st.code(format_reverse_reaction(reac, results), language="text")
                 
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
