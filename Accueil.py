@@ -1,0 +1,95 @@
+import read_model_new_streamlit as rmn
+
+def page_accueil():
+    st.title("🍮 TIRAMISU")
+    st.markdown(
+        """
+        Welcome to **TIRAMISU**, an application for handling
+        combustion kinetic mechanisms (only support CHEMKIN format).
+
+        It allows you to:
+        - translate and merge mechanisms, or extract sub-mechanisms;
+        - reverse reactions;
+        - read NASA polynomials;
+        - generate trasport properties.
+
+        *Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
+        « An automatic merging method for large kinetic mechanisms »,
+        DOI : 10.1016/j.ces.2024.120870*
+        """
+    )
+    st.divider()
+
+    import os
+    import tempfile
+
+    upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+
+    # Number of mechanism containers (starts at 0: nothing shown until "+" is pressed)
+    if "n_mechanisms" not in st.session_state:
+        st.session_state["n_mechanisms"] = 0
+
+    col_plus, col_reset = st.columns(2)
+    with col_plus:
+        if st.button("➕ Add a mechanism"):
+            st.session_state["n_mechanisms"] += 1
+    with col_reset:
+        if st.button("🔄 Reset"):
+            st.session_state["n_mechanisms"] = 0
+            st.session_state["mechanism_paths"] = {}
+            for key in list(st.session_state.keys()):
+                if key.startswith("upload_"):
+                    del st.session_state[key]
+
+    if st.session_state["n_mechanisms"] == 0:
+        st.caption("No mechanism yet. Press ➕ to add one.")
+
+    chemins = {}  # {"mech1": [mech_1, therm_1, trans_1], ...}, '' if a file is missing
+    for i in range(1, st.session_state["n_mechanisms"] + 1):
+        with st.container(border=True):
+            st.markdown(f"**Mechanism {i}**")
+            paths_i = []
+            cols = st.columns(3)
+            for col, (kind, label) in zip(cols, [
+                ("mech", "Gas-phase kinetics file"),
+                ("therm", "Thermodynamics data file"),
+                ("trans", "Gas transport data file"),
+            ]):
+                with col:
+                    name = f"{kind}_{i}"
+                    uploaded = st.file_uploader(label, key=f"upload_{name}")
+                    if uploaded is not None:
+                        chemin = os.path.join(upload_dir, uploaded.name)
+                        with open(chemin, "wb") as f:
+                            f.write(uploaded.getbuffer())
+                        st.caption(f"File received, path: `{chemin}`")
+                    else:
+                        chemin = ""
+                        st.caption("No file provided yet.")
+                    paths_i.append(chemin)
+            chemins[f"mech{i}"] = paths_i
+
+    # Paths stored in session state so the other pages can use them
+    st.session_state["mechanism_paths"] = chemins
+
+    # --- Button to process: build a rmn.Model for each mechanism ---
+    if st.button("⚙️ Process files"):
+        # {"mech1": model1, "mech2": model2, ...}, shared with the other pages via session_state
+        if "models" not in st.session_state:
+            st.session_state["models"] = {}
+        for mech_key, paths in chemins.items():
+            path_mech, path_therm, path_trans = paths
+            if not path_mech and not path_therm and not path_trans:
+                continue
+            try:
+                # detect the encoding of the mechanism file (fallback: utf-8)
+                enc = "utf-8"
+                if path_mech:
+                    with open(path_mech, "rb") as f:
+                        enc = chardet.detect(f.read())["encoding"] or "utf-8"
+                mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc)
+                st.session_state["models"][mech_key] = mechi
+                st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
+            except Exception as e:
+                st.error(f"**{mech_key}** — Model failed: {e}")
