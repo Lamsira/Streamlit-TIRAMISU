@@ -185,15 +185,6 @@ pg = st.navigation(
             st.Page(page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
             st.Page(page_translation, title="Translation", icon="🔀"),
             st.Page(page_extraction, title="Extraction & merging", icon="🧩"),
-        
-        ],
-        "Explorer": [
-            st.Page(page_analyse, title="Analyse", icon="🔍"),
-            st.Page(page_visualisation, title="Visualisation", icon="📈"),
-        ],
-        "Configuration": [
-            st.Page(page_parametres, title="Paramètres", icon="⚙️"),
-            st.Page(page_apropos, title="À propos", icon="ℹ️"),
         ],
     }
 )
