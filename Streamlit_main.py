@@ -17,8 +17,7 @@ import pandas as pd
 import page_mechanism_upload as pmu
 import page_translation as pt
 import page_extraction as pe
-import tiramisu_common
-
+from tiramisu_common import *
 
 st.set_page_config(
     page_title="TIRAMISU",
