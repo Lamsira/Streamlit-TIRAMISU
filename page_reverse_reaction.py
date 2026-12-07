@@ -42,7 +42,7 @@ def _reaction_table(reactions, key_prefix):
         for line in supinfo:  # supinfo lines, unformatted, below the row
             st.caption(line)
 
-def _selected_container(i, r, reac_key):
+def _selected_container(i, r, reac_key,all_species):
     reac, A, n, Ea, supinfo = parse_reaction(r)
     with st.container(border=True):
         cols = st.columns([6, 2, 1, 2, 1])
@@ -155,6 +155,6 @@ def page_reverse_rate():
         st.markdown("**Selected reactions**")
         for i, r in enumerate(list(selected)):
             reac_key = parse_reaction(r)[0]  # string de la réaction comme clé stable
-            _selected_container(i, r, reac_key)
+            _selected_container(i, r, reac_key,all_species)
     if st.button("🗑️ Clear selection", key="rr_clear"):
         st.session_state["rr_selected"] = []
