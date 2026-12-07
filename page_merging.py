@@ -27,9 +27,9 @@ def page_merging():
     if merge_mode == "Full merge between two mechanisms":
         col1, col2, col3 = st.columns((2,2,1))
         with col1:
-            m1 = st.selectbox("Mechanism 1", list(models.keys()), key="merge_m1")
+            m1 = st.selectbox("Core mechanism", list(models.keys()), key="merge_m1")
         with col2:
-            m2 = st.selectbox("Mechanism 2", list(models.keys()), key="merge_m2")
+            m2 = st.selectbox("Added mechanism", list(models.keys()), key="merge_m2")
         with col3 :
             merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt", help=(
         "Data kept in the merged mechanism:\n"
@@ -44,9 +44,9 @@ def page_merging():
             return
         col1, col2, col3= st.columns((2,2,1))
         with col1:
-            m2 = st.selectbox("Target mechanism", list(models.keys()), key="merge_m2b")
+            m2 = st.selectbox("Core mechanism", list(models.keys()), key="merge_m2b")
         with col2:
-            ext_name = st.selectbox("Extracted sub-mechanism", list(extractions.keys()), key="merge_ext")
+            ext_name = st.selectbox("Extracted added sub-mechanism", list(extractions.keys()), key="merge_ext")
         with col3 :
             merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt", help=(
         "Data kept in the merged mechanism:\n"
