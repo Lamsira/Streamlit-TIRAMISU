@@ -7,7 +7,7 @@ from tiramisu_common import *
 
 def parse_reaction(r):
     """Return (reaction, A, n, Ea) from return_str, comment stripped."""
-    line = str(r.return_str).splitlines()[0].split("!", 1)[0]
+    line = str(r.print_reaction(return_str=True)).splitlines()[0].split("!", 1)[0]
     parts = line.split()
     return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1]
 
