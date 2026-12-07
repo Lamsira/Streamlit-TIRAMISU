@@ -126,7 +126,7 @@ def page_mechanism_upload():
                 st.write(f"**{name}**: {len(m.spe)} species, {len(m.rea)} reactions")
             else:
                 name = sel[len("extraction: "):]
-                reactions, species = extractions[name]  # (new_reactions, new_species)
+                reactions, species, frommech = extractions[name]  # (new_reactions, new_species)
                 st.write(f"**{name}**: {len(species)} species, {len(reactions)} reactions")
 
     st.divider()
