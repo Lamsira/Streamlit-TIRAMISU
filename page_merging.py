@@ -9,6 +9,7 @@ import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
+import os, tempfile, chardet
 
 def page_merging():
     st.title("🤝 Mechanism merging")
@@ -67,5 +68,14 @@ def page_merging():
             len(x.from_model) if x.from_model != '' else len(x.model)
             for x in rea_sources
         )
-        st.write(max_len_name)
 
+    merge_dir = os.path.join(tempfile.gettempdir(), "tiramisu_merges")
+    os.makedirs(merge_dir, exist_ok=True)
+    outp = os.path.join(merge_dir, f"merged_{m1}")
+    
+    awm.merging(outp, m1, m2, max_len_name, models[m1], models[m2], merge_opt, to_add=extractions[ext_name] if ext_name else [])
+    enc = "utf-8"
+    with open(outp + ".mech", "rb") as f:
+        enc = chardet.detect(f.read())["encoding"] or "utf-8"
+    new_model = rmn.Model(outp + ".mech", outp + ".therm", outp + ".trans", encoding=enc)
+    st.session_state["models"][f"merged_{m2}"] = new_model
