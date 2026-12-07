@@ -34,7 +34,7 @@ def page_merging():
         if not extractions:
             st.warning("No extraction stored yet. Run an extraction first (Extraction page).")
             return
-        col1, col2 col3= st.columns(3)
+        col1, col2, col3= st.columns(3)
         with col1:
             m2 = st.selectbox("Target mechanism", list(models.keys()), key="merge_m2b")
         with col2:
