@@ -64,9 +64,8 @@ def page_mechanism_upload():
             with c_title:
                 st.markdown(f"**Mechanism {i}**")
             with c_name:
-                mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}")
+                mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}",label_visibility="collapsed",)
             
-            st.markdown(f"**Mechanism {i}**")
             paths_i = []
             cols = st.columns(3)
             for col, (kind, label) in zip(cols, [
