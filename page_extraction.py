@@ -9,7 +9,8 @@ import streamlit as st
 import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
-import tiramisu_common
+from tiramisu_common import *
+
 def page_extraction():
     st.title("🧩 Mechanism extraction and merging")
     st.markdown(
