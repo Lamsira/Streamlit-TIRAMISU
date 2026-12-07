@@ -1,0 +1,43 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Dec 7 2026
+
+@author: fages1
+"""
+import streamlit as st
+import read_model_new_streamlit as rmn
+import make_translation_streamlit as mt
+import add_and_write_mechanism_streamlit as awm
+from tiramisu_common import *
+
+def page_merging():
+    st.title("🤝 Mechanism merging")
+    models = st.session_state.get("models", {})
+    extractions = st.session_state.get("extractions", {})
+    if not models:
+        st.info("No mechanism compiled yet. Go to Mechanism upload and press ⚙️ Process files.")
+        return
+
+    merge_mode = st.selectbox(
+        "Merge mode",
+        ["Full merge between two mechanisms", "Merge with an extracted sub-mechanism"],
+        key="merge_mode",
+    )
+
+    if merge_mode == "Full merge between two mechanisms":
+        col1, col2 = st.columns(2)
+        with col1:
+            m1 = st.selectbox("Mechanism 1", list(models.keys()), key="merge_m1")
+        with col2:
+            m2 = st.selectbox("Mechanism 2", list(models.keys()), key="merge_m2")
+    else:
+        if not extractions:
+            st.warning("No extraction stored yet. Run an extraction first (Extraction page).")
+            return
+        col1, col2 = st.columns(2)
+        with col1:
+            m2 = st.selectbox("Target mechanism (model2)", list(models.keys()), key="merge_m2b")
+        with col2:
+            ext_name = st.selectbox("Extracted sub-mechanism", list(extractions.keys()), key="merge_ext")
+
+    merge_opt = st.selectbox("Merge option", ["kt", "k", "t", "n"], key="merge_opt")
