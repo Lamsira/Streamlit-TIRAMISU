@@ -13,7 +13,7 @@ import altair as alt
 import chardet
 import numpy as np
 import pandas as pd
-
+import tiramisu_common
 def compute_confidence(tmp_translation):
     """Return (confidence_index, default_translation) from a raw translations entry."""
     confidence = ""
