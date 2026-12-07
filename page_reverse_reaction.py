@@ -141,7 +141,7 @@ def page_reverse_rate():
             st.caption("No reaction selected yet.")
     else:
         st.markdown("**Selected reactions**")
-                for i, r in enumerate(list(selected)):
+        for i, r in enumerate(list(selected)):
             reac_key = parse_reaction(r)[0]  # string de la réaction comme clé stable
             _selected_container(i, r, reac_key)
     if st.button("🗑️ Clear selection", key="rr_clear"):
