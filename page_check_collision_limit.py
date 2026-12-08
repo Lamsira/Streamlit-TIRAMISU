@@ -78,7 +78,7 @@ def page_collision_limit():
         for r in model.rea:
             reac, A, n, Ea, supinfo = parse_reaction(r)
             n_react, n_prod = len(r.species[0]), len(r.species[1])
-           fwd_bimol = _is_bimol(r, 0)
+            fwd_bimol = _is_bimol(r, 0)
             rev_bimol = _is_bimol(r, 1)
             if not (fwd_bimol or rev_bimol):
                 continue
