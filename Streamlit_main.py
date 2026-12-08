@@ -35,8 +35,8 @@ pg = st.navigation(
             st.Page(pe.page_extraction, title="Mechanism extraction", icon="🧩"),
             st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
             st.Page(prr.page_reverse_rate, title="Reverse rate constant", icon="🔁"),
-            st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostic", icon="🧪"),page_generate_transport
-            st.Page(pccl.page_generate_transport, title="Generate transport", icon="🧪")],
+            st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostic", icon="🧪"),
+            st.Page(pccl.page_generate_transport, title="Generate transport", icon="🧊")],
     }
 )
 
