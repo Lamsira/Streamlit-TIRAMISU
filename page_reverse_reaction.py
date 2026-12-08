@@ -174,7 +174,7 @@ def _show_results(shared_T, results):
     strokeDash=alt.StrokeDash(
         "type:N",
         scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
-        legend=None))
+        legend=alt.Legend(title="type")))
     col_g, col_s = st.columns(2)
     with col_g:
         st.altair_chart(chart, width="stretch")
