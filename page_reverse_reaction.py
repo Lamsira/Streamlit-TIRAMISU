@@ -250,14 +250,7 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
             st.code(format_reverse_reaction(reac, results), language="text")
                 
 def page_reverse_rate():
-    st.markdown("""
-    <style>
-    div[data-testid="stAlert"] p {
-        font-size: 0.8rem;
-        margin: 0;
-    }
-    </style>
-    """, unsafe_allow_html=True)
+    
     st.title("🔁 Reverse rate constants")
     st.caption("⚠️ Only plain Arrhenius reactions and PLOG are reversed for now. "
            "LOW / TROE / HIGH / Chebyshev or other type of reactions are not supported yet.")
@@ -321,6 +314,14 @@ def page_reverse_rate():
             st.caption("No reaction selected yet.")
     else:
         hc, hb = st.columns([3, 2])
+        st.markdown("""
+            <style>
+            div[data-testid="stAlert"] p {
+                font-size: 0.8rem;
+                margin: 0;
+            }
+            </style>
+            """, unsafe_allow_html=True)
         with hc:
             st.markdown("**Selected reactions**")
         with hb:
