@@ -56,7 +56,28 @@ def _k_forward_curves(r, supinfo, shared_T):
     else:
         yield "Arrhenius", float(A) * shared_T ** float(n) * np.exp(-float(Ea) / (R * shared_T))
 
+def _collision_limit_curve(spA, spB, T, model):
+    """k_coll(T) en cm3/mol/s, théorie des sphères dures, sigma = lj_cd (Angstrom)."""
+    kB, NA = 1.380649e-23, 6.02214076e23
+    sig = (model.trans[spA].lj_cd + model.trans[spB].lj_cd) / 2 * 1e-10   # Å -> m
+    mA = model.therm[spA].molecular_mass() * 1e-3 / NA                      # kg
+    mB = model.therm[spB].molecular_mass() * 1e-3 / NA
+    mu = mA * mB / (mA + mB)
+    return NA * sig**2 * np.sqrt(8 * np.pi * kB * T / mu) * 1e6  
 
+def _side_pair(r, side):
+    """Les deux espèces (avec multiplicité) du côté bimoléculaire."""
+    flat = [s for s, c in zip(r.species[side], r.coef[side]) for _ in range(int(c))]
+    return getattr(flat[0], "species", str(flat[0])), getattr(flat[1], "species", str(flat[1]))
+
+def _transport_status(model):
+    """Return (complete, missing_species_list)."""
+    trans = getattr(model, "trans", None)
+    if not trans:
+        return False, list(model.spe)
+    missing = [s for s in model.spe if s not in trans]
+    return len(missing) == 0, missing
+    
 def page_collision_limit():
     st.title("💥 Collision limit diagnostic")
     st.caption("Checks bimolecular rate constants (forward and/or reverse) against a collision limit.")
@@ -66,6 +87,16 @@ def page_collision_limit():
         return
 
     model = models[st.selectbox("Mechanism", list(models.keys()), key="cl_mech")]
+
+    trans_ok, trans_missing = _transport_status(model)
+    if not trans_ok:
+        st.warning(
+            f"Transport data incomplete for {len(trans_missing)} species: {', '.join(trans_missing[:10])}"
+            + (" ..." if len(trans_missing) > 10 else "")
+            + ". Add them manually, or generate them in the **generate transport** page. "
+              "Note: generated transport data for light molecules is very approximate; "
+              "prefer known transport data at least for the core reactions.")
+
     c1, c2, c3 = st.columns(3)
     with c1:
         t_min = st.number_input("T_fit_range min (K)", value=300.0, key="cl_tmin")
@@ -74,45 +105,65 @@ def page_collision_limit():
     with c3:
         limit = st.number_input("Collision limit (cm³ mol⁻¹ s⁻¹)", value=1.0e15, format="%.3e", key="cl_limit")
 
-    if st.button("🔍 Bimolecular rate constant diagnostic", key="cl_run"):
+    modes = ["Fixed value"] + (["Computed (hard-sphere)"] if trans_ok else [])
+    mode = st.selectbox("Collision limit mode", modes, key="cl_mode")
+    if mode == "Computed (hard-sphere)" and not trans_ok:
+        st.error("Computed (hard-sphere) is disabled: transport data missing (see warning above).")
+        st.stop()
+
+    if st.button("🧪 Bimolecular rate constant diagnostic", key="cl_run"):
+        if t_min >= t_max:
+            st.error("T_fit_range min must be < max.")
+            st.stop()
         shared_T = np.linspace(t_min, t_max, 500)
         flagged = []
         for r in model.rea:
-            reac, A, n, Ea, supinfo = parse_reaction(r)
+            reac, _, _, _, supinfo = parse_reaction(r)
             mol = [_molecularity(r, 0), _molecularity(r, 1)]
             fwd_bimol = _is_bimol(r, 0)
             rev_bimol = _is_bimol(r, 1)
             if not (fwd_bimol or rev_bimol):
                 continue
-            curves = {}  # direction -> list of (label, k)
+
+            # limite de collision pour cette réaction
+            if mode == "Computed (hard-sphere)":
+                if fwd_bimol:
+                    spA, spB = _side_pair(r, 0)
+                    lim_fwd = _collision_limit_curve(spA, spB, shared_T, model)
+                if rev_bimol:
+                    spA, spB = _side_pair(r, 1)
+                    lim_rev = _collision_limit_curve(spA, spB, shared_T, model)
+            else:
+                lim_fwd = lim_rev = np.full_like(shared_T, limit, dtype=float)
+
+            curves = {}
             if fwd_bimol:
-                curves["forward"] = list(_k_forward_curves(r, supinfo, shared_T))
+                curves["forward"] = [(label, k, lim_fwd) for label, k in _k_forward_curves(r, supinfo, shared_T)]
             if rev_bimol:
                 Kp = _kp_curve(model, r, shared_T)
-                rev = []
-                for label, k_fwd in _k_forward_curves(r, supinfo, shared_T):
-                    krev = calc_krev(mol, shared_T, k_fwd, Kp)
-                    rev.append((label, krev))
-                curves["reverse"] = rev
-            hits = [(d, label, k) for d, lst in curves.items() for label, k in lst if np.any(k > limit)]
+                curves["reverse"] = [(label, calc_krev(mol, shared_T, k, Kp), lim_rev)
+                                     for label, k in _k_forward_curves(r, supinfo, shared_T)]
+            hits = [(d, label, k, lim) for d, lst in curves.items() for label, k, lim in lst if np.any(k > lim)]
             if hits:
                 flagged.append((reac, shared_T, hits))
 
         if not flagged:
-            st.success(f"No bimolecular rate constant exceeds {limit:.3e} cm³ mol⁻¹ s⁻¹.")
+            st.success("No bimolecular rate constant exceeds the collision limit.")
             return
-        st.warning(f"{len(flagged)} reaction(s) exceed the collision limit {limit:.3e} cm³ mol⁻¹ s⁻¹.")
+        st.warning(f"{len(flagged)} reaction(s) exceed the collision limit.")
         for reac, T, hits in flagged:
             st.subheader(reac)
-            rows = []
-            for direction, label, k in hits:
-                for Ti, ki in zip(T, k):
-                    rows.append({"T": Ti, "k": ki, "direction": f"{direction} ({label})"})
+            rows, lim_rows = [], []
+            for direction, label, k, lim in hits:
+                for Ti, ki, li in zip(T, k, lim):
+                    rows.append({"T": Ti, "k": ki, "courbe": f"{direction} ({label})"})
+                    lim_rows.append({"T": Ti, "k_coll": li, "courbe": f"{direction} ({label})"})
             df = pd.DataFrame(rows)
+            df_lim = pd.DataFrame(lim_rows)
             chart = alt.Chart(df).mark_line().encode(
                 x="T:Q",
                 y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k (cm³ mol⁻¹ s⁻¹)"),
-                color="direction:N")
-            lim = alt.Chart(pd.DataFrame({"limit": [limit]})).mark_rule(color="red", strokeDash=[5, 3]).encode(
-                y=alt.Y("limit:Q", scale=alt.Scale(type="log")))
-            st.altair_chart(chart + lim, width="stretch")
+                color="courbe:N")
+            lim_chart = alt.Chart(df_lim).mark_line(strokeDash=[5, 3], color="red", opacity=0.7).encode(
+                x="T:Q", y=alt.Y("k_coll:Q", scale=alt.Scale(type="log")))
+            st.altair_chart(chart + lim_chart, width="stretch")
