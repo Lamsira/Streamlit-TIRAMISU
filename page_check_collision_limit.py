@@ -5,7 +5,6 @@ import pandas as pd
 from scipy.interpolate import interp1d
 from page_reverse_reaction import parse_reaction, parse_plog_lines, calc_krev
 
-
 def _molecularity(r, side):
     """Nombre effectif de molécules du côté 0 (réactifs) ou 1 (produits)."""
     return int(sum(r.coef[side]))
