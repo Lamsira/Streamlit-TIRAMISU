@@ -109,7 +109,7 @@ def page_mechanism_upload():
                 st.session_state["models"][mech_key] = mechi
                 st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
             except Exception as e:
-                st.error(f"**{mech_key}** — Model failed: {e}")
+                st.error(f"**{mech_key}** enc={enc} — Model failed: {e}")
     st.divider()
     with st.container(border=True):
         st.markdown("**Overview**")
