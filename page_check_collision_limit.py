@@ -3,7 +3,6 @@ import altair as alt
 import numpy as np
 import pandas as pd
 from scipy.interpolate import interp1d
-
 from page_reverse_reaction import parse_reaction, parse_plog_lines, calc_krev, lnk_calc
 
 def _molecularity(r, side):
