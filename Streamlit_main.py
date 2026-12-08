@@ -20,6 +20,7 @@ import page_extraction as pe
 import page_merging as pm
 from tiramisu_common import *
 import page_reverse_reaction as prr
+import page_check_collision_limit as pccl
 
 st.set_page_config(
     page_title="TIRAMISU",
@@ -35,6 +36,7 @@ pg = st.navigation(
             st.Page(pe.page_extraction, title="Mechanism extraction", icon="🧩"),
             st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
             st.Page(prr.page_reverse_rate, title="Reverse rate constant", icon="🔁")],
+            st.Page(pccl.page_collision_limit, title="Check bimolecular reaction collision limit", icon="🧪")],
     }
 )
 
