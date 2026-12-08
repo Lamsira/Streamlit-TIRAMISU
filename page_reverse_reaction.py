@@ -167,7 +167,7 @@ def _show_results(shared_T, results):
             rows.append({"T": T, "k": kr, "série": name, "type": "data"})
             rows.append({"T": T, "k": kf, "série": name, "type": "fit"})
     df = pd.DataFrame(rows)
-    chart = alt.Chart(df).mark_line().encode
+    chart = alt.Chart(df).mark_line().encode(
         "type:N",
         scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
         legend=None))
