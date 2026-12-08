@@ -9,6 +9,7 @@ def _molecularity(r, side):
     """Nombre effectif de molécules du côté 0 (réactifs) ou 1 (produits)."""
     return int(sum(r.coef[side]))
 
+
 def _is_bimol(r, side):
     if _molecularity(r, side) != 2:
         return False
