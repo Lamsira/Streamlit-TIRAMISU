@@ -34,7 +34,7 @@ pg = st.navigation(
             st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
             st.Page(pe.page_extraction, title="Mechanism extraction", icon="🧩"),
             st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
-            st.Page(prr.page_reverse_rate, title="Reverse rate constant", icon="🔁")],
+            st.Page(prr.page_reverse_rate, title="Reverse rate constant", icon="🔁"),
             st.Page(pccl.page_collision_limit, title="Check bimolecular reaction collision limit", icon="🧪")],
     }
 )
