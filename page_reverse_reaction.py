@@ -167,11 +167,10 @@ def _show_results(shared_T, results):
             rows.append({"T": T, "k": kr, "série": name, "type": "data"})
             rows.append({"T": T, "k": kf, "série": name, "type": "fit"})
     df = pd.DataFrame(rows)
-    chart = alt.Chart(df).mark_line().encode(
-        x="T:Q",
-        y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
-        color="série:N",
-        strokeDash=alt.StrokeDash("type:N", legend=None))
+    chart = alt.Chart(df).mark_line().encode
+        "type:N",
+        scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
+        legend=None))
     col_g, col_s = st.columns(2)
     with col_g:
         st.altair_chart(chart, width="stretch")
