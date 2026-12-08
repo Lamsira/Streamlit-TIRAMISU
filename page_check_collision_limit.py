@@ -3,7 +3,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 from scipy.interpolate import interp1d
-from page_reverse_reaction import parse_reaction, parse_plog_lines, calc_krev, lnk_calc
+from page_reverse_reaction import parse_reaction, parse_plog_lines, calc_krev
 
 def _molecularity(r, side):
     """Nombre effectif de molécules du côté 0 (réactifs) ou 1 (produits)."""
@@ -20,7 +20,7 @@ def _is_bimol(r, side):
             return False  # third body actif : trimoléculaire
     return True
     
-def _kp_curve(model, r, shared_T, size, nasa=None):
+def _kp_curve(model, r, shared_T, nasa=None):
     R = 1.987
     base_temp = [300, 3000, 1000]
     reactants = [getattr(s, "species", str(s)).lower() for s in r.species[0]]
@@ -78,7 +78,6 @@ def page_collision_limit():
         flagged = []
         for r in model.rea:
             reac, A, n, Ea, supinfo = parse_reaction(r)
-            n_react, n_prod = len(r.species[0]), len(r.species[1])
             mol = [_molecularity(r, 0), _molecularity(r, 1)]
             fwd_bimol = _is_bimol(r, 0)
             rev_bimol = _is_bimol(r, 1)
@@ -88,7 +87,7 @@ def page_collision_limit():
             if fwd_bimol:
                 curves["forward"] = list(_k_forward_curves(r, supinfo, shared_T))
             if rev_bimol:
-                Kp = _kp_curve(model, r, shared_T, mol)
+                Kp = _kp_curve(model, r, shared_T)
                 rev = []
                 for label, k_fwd in _k_forward_curves(r, supinfo, shared_T):
                     krev = calc_krev(mol, shared_T, k_fwd, Kp)
@@ -109,7 +108,6 @@ def page_collision_limit():
                 for Ti, ki in zip(T, k):
                     rows.append({"T": Ti, "k": ki, "direction": f"{direction} ({label})"})
             df = pd.DataFrame(rows)
-            df["limit"] = limit
             chart = alt.Chart(df).mark_line().encode(
                 x="T:Q",
                 y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k (cm³ mol⁻¹ s⁻¹)"),
