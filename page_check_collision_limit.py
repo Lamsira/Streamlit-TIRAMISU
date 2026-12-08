@@ -6,17 +6,18 @@ from scipy.interpolate import interp1d
 from page_reverse_reaction import parse_reaction, parse_plog_lines, calc_krev, lnk_calc
 
 def _molecularity(r, side):
-    """Effective molecule count on side 0 (reactants) or 1 (products), using stoich coefs."""
-    coefs = getattr(getattr(r, "save", r), "coef", None)
-    return int(sum(coefs[side]))
+    """Nombre effectif de molécules du côté 0 (réactifs) ou 1 (produits)."""
+    return int(sum(r.coef[side]))
 
 def _is_bimol(r, side):
     if _molecularity(r, side) != 2:
         return False
-    if getattr(r, "third_body", None) is not None:
+    if getattr(r, "third_body", 0) not in (0, None, "", False):
+        sup = " ".join(str(s) for s in r.supinfo).lower()
         types = {str(t).lower() for t in r.reaction_types}
-        if not (types & {"low", "tcheb", "chebychev", "chebyshev"}):
-            return False  # third body compte : réaction trimoléculaire
+        is_falloff = ("low/" in sup) or ("tcheb/" in sup) or bool(types & {"low", "tcheb", "chebychev", "chebyshev"})
+        if not is_falloff:
+            return False  # third body actif : trimoléculaire
     return True
     
 def _kp_curve(model, r, shared_T, size, nasa=None):
@@ -78,11 +79,11 @@ def page_collision_limit():
         for r in model.rea:
             reac, A, n, Ea, supinfo = parse_reaction(r)
             n_react, n_prod = len(r.species[0]), len(r.species[1])
+            mol = [_molecularity(r, 0), _molecularity(r, 1)]
             fwd_bimol = _is_bimol(r, 0)
             rev_bimol = _is_bimol(r, 1)
             if not (fwd_bimol or rev_bimol):
                 continue
-            mol = [_molecularity(r, 0), _molecularity(r, 1)]
             curves = {}  # direction -> list of (label, k)
             if fwd_bimol:
                 curves["forward"] = list(_k_forward_curves(r, supinfo, shared_T))
