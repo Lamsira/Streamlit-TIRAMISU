@@ -6,9 +6,21 @@ from scipy.interpolate import interp1d
 
 from page_reverse_reaction import parse_reaction, parse_plog_lines, calc_krev, lnk_calc
 
+def _molecularity(r, side):
+    """Effective molecule count on side 0 (reactants) or 1 (products), using stoich coefs."""
+    coefs = getattr(getattr(r, "save", r), "coef", None)
+    return int(sum(coefs[side]))
 
-def _kp_curve(model, r, shared_T, nasa=None):
-    """Kp(T) from NASA thermo, with optional overridden NASA polynomial."""
+def _is_bimol(r, side):
+    if _molecularity(r, side) != 2:
+        return False
+    if getattr(r, "third_body", None) is not None:
+        types = {str(t).lower() for t in r.reaction_types}
+        if not (types & {"low", "tcheb", "chebychev", "chebyshev"}):
+            return False  # third body compte : réaction trimoléculaire
+    return True
+    
+def _kp_curve(model, r, shared_T, size, nasa=None):
     R = 1.987
     base_temp = [300, 3000, 1000]
     reactants = [getattr(s, "species", str(s)).lower() for s in r.species[0]]
@@ -23,7 +35,7 @@ def _kp_curve(model, r, shared_T, nasa=None):
     pG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear")(shared_T) for x in products]
     ΔrG = sum(pG) - sum(rG)
     Kp = np.exp(-ΔrG / (R * shared_T))
-    return Kp, [len(reactants), len(products)]
+    return Kp
 
 
 def _k_forward_curves(r, supinfo, shared_T):
@@ -67,18 +79,19 @@ def page_collision_limit():
         for r in model.rea:
             reac, A, n, Ea, supinfo = parse_reaction(r)
             n_react, n_prod = len(r.species[0]), len(r.species[1])
-            fwd_bimol = (n_react == 2)
-            rev_bimol = (n_prod == 2)
+           fwd_bimol = _is_bimol(r, 0)
+            rev_bimol = _is_bimol(r, 1)
             if not (fwd_bimol or rev_bimol):
                 continue
+            mol = [_molecularity(r, 0), _molecularity(r, 1)]
             curves = {}  # direction -> list of (label, k)
             if fwd_bimol:
                 curves["forward"] = list(_k_forward_curves(r, supinfo, shared_T))
             if rev_bimol:
-                Kp, size = _kp_curve(model, r, shared_T)
+                Kp = _kp_curve(model, r, shared_T, mol)
                 rev = []
                 for label, k_fwd in _k_forward_curves(r, supinfo, shared_T):
-                    krev = calc_krev(size, shared_T, k_fwd, Kp)
+                    krev = calc_krev(mol, shared_T, k_fwd, Kp)
                     rev.append((label, krev))
                 curves["reverse"] = rev
             hits = [(d, label, k) for d, lst in curves.items() for label, k in lst if np.any(k > limit)]
