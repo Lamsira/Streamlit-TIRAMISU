@@ -187,7 +187,8 @@ def page_utility():
     st.divider()
     st.markdown("**4. Thermodynamic data of species**")
     st.caption("Pick species from the mechanism, or paste a NASA polynomial (14 coefficients) to add one. "
-               "One plot shows H/RT, G/RT and S/R vs T (S/R on a second axis); the table gives Hf(298), S(298) and Cp at 298/500/1000/1500/2000 K.")
+               "Plots show H/RT and G/RT on the left axis, S/R on the right axis, vs T. "
+               "The table gives Hf(298.15), S(298.15) and Cp at 298.15/500/1000/1500/2000 K.")
     mech4 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_th_mech")]
 
     if "ut_thermo_extra" not in st.session_state:
@@ -229,54 +230,48 @@ def page_utility():
                 rows.append({"T": T, "value": g, "property": "G/RT", "species": name})
         df = pd.DataFrame(rows)
 
-        def _sub(prop, rename=True):
-            d = df[df["property"] == prop]
-            return d.rename(columns={"value": prop}) if rename else d
-
         overlay = st.checkbox("Overlay all species on one chart", value=True, key="ut_th_overlay")
 
+        # H/RT et G/RT partagent le même champ "value" (même axe gauche), S/R a son propre champ (axe droit)
+        def _layer(prop, dash, data):
+            d = data[data["property"] == prop]
+            y_field = "value" if prop != "S/R" else "SR"
+            d = d.rename(columns={"value": y_field})
+            axis = (alt.Axis(title="H/RT, G/RT") if prop == "H/RT"
+                    else alt.Axis(title=None) if prop == "G/RT"
+                    else alt.Axis(title="S/R", titleColor="#D62728", labelColor="#D62728"))
+            return alt.Chart(d).mark_line(strokeDash=dash, opacity=0.9).encode(
+                x="T:Q",
+                y=alt.Y(f"{y_field}:Q", axis=axis),
+                color="species:N",
+                strokeDash=alt.StrokeDash("property:N", legend=alt.Legend(title="property")))
+
         if overlay:
-            c_h = alt.Chart(_sub("H/RT", rename=False)).mark_line().encode(
-                x="T:Q",
-                y=alt.Y("value:Q", axis=alt.Axis(title="H/RT, G/RT")),
-                color="species:N")
-            c_g = alt.Chart(_sub("G/RT", rename=False)).mark_line(strokeDash=[2, 2]).encode(
-                x="T:Q",
-                y=alt.Y("value:Q", axis=alt.Axis(title=None)),
-                color="species:N")
-            c_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3], opacity=0.8).encode(
-                x="T:Q",
-                y=alt.Y("S/R:Q", axis=alt.Axis(title="S/R", titleColor="#D62728", labelColor="#D62728")),
-                color=alt.Color("species:N", legend=None))
-            chart = alt.layer(c_h, c_g, c_s).resolve_scale(y="independent").properties(
+            chart = alt.layer(
+                _layer("H/RT", [], df),
+                _layer("G/RT", [2, 2], df),
+                _layer("S/R", [6, 3], df),
+            ).resolve_scale(y="independent").properties(
                 title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
             st.altair_chart(chart, width="stretch")
         else:
             # un graphique par espèce
             for name in thermo_sel:
                 df_sp = df[df["species"] == name]
-                h = alt.Chart(df_sp[df_sp["property"] == "H/RT"]).mark_line().encode(
-                    x="T:Q",
-                    y=alt.Y("value:Q", axis=alt.Axis(title="H/RT, G/RT")),
-                    color=alt.Color("species:N", legend=None))
-                g = alt.Chart(df_sp[df_sp["property"] == "G/RT"]).mark_line(strokeDash=[2, 2]).encode(
-                    x="T:Q",
-                    y=alt.Y("value:Q", axis=alt.Axis(title=None)),
-                    color=alt.Color("species:N", legend=None))
-                s = alt.Chart(df_sp[df_sp["property"] == "S/R"]).mark_line(strokeDash=[6, 3]).encode(
-                    x="T:Q",
-                    y=alt.Y("value:Q", axis=alt.Axis(title="S/R", titleColor="#D62728", labelColor="#D62728")),
-                    color=alt.Color("species:N", legend=None))
-                chart_sp = alt.layer(h, g, s).resolve_scale(y="independent").properties(title=name)
+                chart_sp = alt.layer(
+                    _layer("H/RT", [], df_sp),
+                    _layer("G/RT", [2, 2], df_sp),
+                    _layer("S/R", [6, 3], df_sp),
+                ).resolve_scale(y="independent").properties(title=name)
                 st.altair_chart(chart_sp, width="stretch")
 
-        # --- tableau Hf298, S298, Cp ---
+        # --- tableau Hf298.15, S298.15, Cp ---
         tab = []
         for name, th in thermo_sel.items():
             d = th.plot_data()
             tab.append({"species": name,
-                        "Hf(298) [cal/mol]": round(d["hf298"], 1),
-                        "S(298) [cal/mol/K]": round(d["s298"], 3)}
+                        "Hf(298.15) [cal/mol]": round(d["hf298"], 1),
+                        "S(298.15) [cal/mol/K]": round(d["s298"], 3)}
                        | {f"Cp({t}K) [cal/mol/K]": round(v, 3)
-                          for t, v in zip([298, 500, 1000, 1500, 2000], d["cp_values"])})
+                          for t, v in zip([298.15, 500, 1000, 1500, 2000], d["cp_values"])})
         st.dataframe(pd.DataFrame(tab), width="stretch")
