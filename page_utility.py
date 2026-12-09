@@ -238,12 +238,12 @@ def page_utility():
         color=alt.Color("species:N", legend=None))
     chart = alt.layer(c_h, c_g, c_s).resolve_scale(y="independent").properties(
         title="H/RT, G/RT (traits pleins/pointillés fins) et S/R (tirets, axe droit) vs T")
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width="stretch")
 
     # --- tableau Hf298, S298, Cp ---
     tab = []
     for name, th in thermo_sel.items():
         d = th.plot_data()
-        tab.append({"species": name, "Hf(298) [cal/mol]": round(d["hf298"], 1), "S(298) [cal/mol/K]": round(d["s298"], 3)}
+        tab.append({"species": name, "Hf(298) [kcal/mol]": round(d["hf298"]/1000, 1), "S(298) [cal/mol/K]": round(d["s298"], 3)}
                    | {f"Cp({t}K) [cal/mol/K]": round(v, 3) for t, v in zip([298, 500, 1000, 1500, 2000], d["cp_values"])})
-    st.dataframe(pd.DataFrame(tab), use_container_width=True)
+    st.dataframe(pd.DataFrame(tab), width="stretch")
