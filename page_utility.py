@@ -83,7 +83,7 @@ def page_utility():
     # ---------- Partie 3 : conditions sur réactions (à venir) ----------
     st.divider()
     st.markdown("**3. Search reactions with conditions**")
-    st.caption("Species conditions act on reactants / products sides. Atom conditions act on `rea.iso` (same format as atomic_composition: {'c': 4, ...}).")
+    st.caption("Species conditions act on reactants / products sides. Atom conditions act on the whole reaction's atomic composition).")
     mech3 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_rea_mech")]
 
     if "ut_rconds" not in st.session_state:
