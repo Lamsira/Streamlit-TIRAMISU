@@ -1,5 +1,9 @@
 import streamlit as st
 import re
+import pandas as pd
+import altair as alt
+import re as _re
+
 def _iso_comp(iso):
     # "c1h2o1" -> {"c": 1, "h": 2, "o": 1}
     return {a: int(n) if n else 1 for a, n in re.findall(r"([a-z]+)(\d*)", str(iso))}
@@ -176,3 +180,66 @@ def page_utility():
                 st.code(rea.prs(), language=None)
             if len(matched) > 100:
                 st.caption(f"... and {len(matched) - 100} more")
+
+    st.divider()
+    st.markdown("**4. Thermodynamic data of species**")
+    st.caption("Pick species from the mechanism, or paste a NASA polynomial (14 coefficients) to add one. "
+               "Plots show H/RT, S/R and G/RT vs temperature; the table gives Hf(298), S(298) and Cp at 298/500/1000/1500/2000 K.")
+    mech4 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_th_mech")]
+
+    if "ut_thermo_extra" not in st.session_state:
+        st.session_state["ut_thermo_extra"] = {}
+
+    sel = st.multiselect("Species", mech4.spe, key="ut_th_sel")
+    with st.expander("➕ Add a species from a NASA polynomial"):
+        nasa_txt = st.text_area("NASA coefficients (14 numbers, low-T then high-T)", height=120, key="ut_nasa_txt")
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            formula = st.text_input("Brute formula (for the table/mass)", key="ut_nasa_formula")
+        with c2:
+            t_mid = st.number_input("Middle temperature (K)", value=1000.0, key="ut_nasa_tmid")
+        with c3:
+            t_min, t_max = 200.0, 6000.0
+        if st.button("➕ Add NASA species", key="ut_nasa_add"):
+            try:
+                coeffs = [float(x) for x in nasa_txt.replace(",", " ").split()]
+                assert len(coeffs) == 14, f"expected 14 coefficients, got {len(coeffs)}"
+                name = (formula or "nasa_species").strip().lower()
+                # parse brute formula into atomic composition
+                comp = {a: int(n) if n else 1 for a, n in _re.findall(r"([a-z]+)(\d*)", formula.lower())} if formula else {}
+                th = Thermo(name, comp, [t_min, t_mid, t_max], coeffs, comment="added via NASA polynomial")
+                st.session_state["ut_thermo_extra"][name] = th
+                st.success(f"Added {name}.")
+            except Exception as e:
+                st.error(f"Could not parse NASA polynomial: {e}")
+
+    thermo_sel = {s: mech4.therm[s] for s in sel if s in mech4.therm}
+    thermo_sel.update(st.session_state["ut_thermo_extra"])
+    if not thermo_sel:
+        st.caption("No species selected.")
+        return  # ou st.stop() si tu préfères bloquer le reste
+
+    # --- plots Altair : H/RT, S/R, G/RT ---
+
+    rows = []
+    for name, th in thermo_sel.items():
+        d = th.plot_data()
+        g_rt = [h - s for h, s in zip(d["h/RT"], d["s/R"])]  # G/RT = H/RT - S/R
+        for T, h, s, g in zip(d["T"], d["h/RT"], d["s/R"], g_rt):
+            rows.append({"T": T, "value": h, "property": "H/RT", "species": name})
+            rows.append({"T": T, "value": s, "property": "S/R", "species": name})
+            rows.append({"T": T, "value": g, "property": "G/RT", "species": name})
+    df = pd.DataFrame(rows)
+    chart = alt.Chart(df).mark_line().encode(
+        x="T:Q", y="value:Q", color="species:N",
+        column=alt.Column("property:N", title=None)
+    ).properties(title="H/RT, S/R, G/RT vs T")
+    st.altair_chart(chart, use_container_width=True)
+
+    # --- tableau Hf298, S298, Cp ---
+    tab = []
+    for name, th in thermo_sel.items():
+        d = th.plot_data()
+        tab.append({"species": name, "Hf(298) [cal/mol]": round(d["hf298"], 1), "S(298) [cal/mol/K]": round(d["s298"], 3)}
+                   | {f"Cp({t}K) [cal/mol/K]": round(v, 3) for t, v in zip([298, 500, 1000, 1500, 2000], d["cp_values"])})
+    st.dataframe(pd.DataFrame(tab), use_container_width=True)
