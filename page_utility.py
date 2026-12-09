@@ -253,18 +253,18 @@ def page_utility():
                 title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
             st.altair_chart(chart, width="stretch")
         else:
-            # un graphique par espèce
-            base_h = alt.Chart(_sub("H/RT")).mark_line().encode(
+            # un graphique par espèce : même df pour chaque couche, filtré par propriété
+            base_h = alt.Chart(df).transform_filter("datum.property == 'H/RT'").mark_line().encode(
                 x="T:Q",
-                y=alt.Y("H/RT:Q", axis=alt.Axis(title="H/RT, G/RT")),
+                y=alt.Y("value:Q", axis=alt.Axis(title="H/RT, G/RT")),
                 color=alt.Color("property:N", legend=None))
-            base_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
+            base_g = alt.Chart(df).transform_filter("datum.property == 'G/RT'").mark_line(strokeDash=[2, 2]).encode(
                 x="T:Q",
-                y=alt.Y("G/RT:Q", axis=alt.Axis(title=None)),
+                y=alt.Y("value:Q", axis=alt.Axis(title=None)),
                 color=alt.Color("property:N", legend=None))
-            base_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3]).encode(
+            base_s = alt.Chart(df).transform_filter("datum.property == 'S/R'").mark_line(strokeDash=[6, 3]).encode(
                 x="T:Q",
-                y=alt.Y("S/R:Q", axis=alt.Axis(title="S/R")),
+                y=alt.Y("value:Q", axis=alt.Axis(title="S/R")),
                 color=alt.Color("property:N", legend=None))
             chart = alt.layer(base_h, base_g, base_s).resolve_scale(y="independent").facet(column="species:N")
             st.altair_chart(chart, width="stretch")
