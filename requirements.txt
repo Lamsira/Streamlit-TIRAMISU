@@ -10,3 +10,4 @@ matplotlib==3.10.6
 #itertools
 #cycler==0.10.0
 scipy
+cantera==3.1.0
