@@ -196,7 +196,6 @@ def page_mechanism_upload():
         prepare = st.button("💾 Prepare mechanism file", key="dl_run")
 
     if prepare:
-        import tempfile, os
         true_model = models[dl_name]
         outp = tempfile.mkdtemp() + os.sep
         awm.writing_modified_mechanism(outp, dl_name, true_model, verbose=False)
@@ -208,11 +207,6 @@ def page_mechanism_upload():
 
         if do_cantera:
             try:
-                import cantera as ct
-                try:
-                    import cantera.convert as ck2yaml
-                except ImportError:
-                    from cantera import ck2yaml
                 yaml_file = outp + dl_name + ".yaml"
                 ck2yaml.convert_mech(outp + dl_name + ".mech",
                                      thermo_file=outp + dl_name + ".therm",
