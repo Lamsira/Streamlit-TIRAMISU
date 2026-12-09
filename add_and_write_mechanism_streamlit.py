@@ -818,9 +818,6 @@ def writing_modified_mechanism(outp, new_md_name, true_model, list_species=[], l
             if hasattr(model,'trans') :
                 model.trans.pop(spe)
     
-    with open(outp+new_md_name+'_norea_spe_removed.txt', 'w') as nr_s :
-        for spe in spe_removed :
-            nr_s.write(f'{spe}\n')
     # print(len(model.spe))
     merging(outp+new_md_name, 'model', '', max(list(set([len(x.from_model) if x.from_model != '' else len(x.model) for x in model.rea]))),
             model, '', 'kt', custom=custom ,flag_extraction=False, to_add=[], keep_all=keep_all, add_origin=add_origin)
