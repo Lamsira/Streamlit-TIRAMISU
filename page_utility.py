@@ -38,38 +38,24 @@ def page_utility():
         row.setdefault("val", 0)
         row.setdefault("op", "AND")
 
-    for i, row in enumerate(st.session_state["ut_rconds"]):
-        cols = st.columns([1, 1, 2, 1, 1, 1, 1])
-        with cols[0]:
+    for i, row in enumerate(st.session_state["ut_conds"]):   
+        c_op, c_atom, c_cmp, c_val, c_del = st.columns([1, 1, 1, 1, 1])
+        with c_op:
             if i > 0:
-                row["op"] = st.selectbox("Op", ["AND", "OR"], key=f"ur_op_{i}")
-        with cols[1]:
-            row["kind"] = st.selectbox("Type", ["species", "atom", "type"], key=f"ur_kind_{i}", label_visibility="collapsed")
-        if row["kind"] == "species":
-            with cols[2]:
-                row["spe"] = st.text_input("Species", value=row["spe"], key=f"ur_spe_{i}", label_visibility="collapsed")
-            with cols[3]:
-                row["side"] = st.selectbox("Side", ["reactants", "products", "both"], key=f"ur_side_{i}", label_visibility="collapsed")
-            with cols[4]:
-                row["mode"] = st.selectbox("Mode", ["in", "not in"], key=f"ur_mode_{i}", label_visibility="collapsed")
-        elif row["kind"] == "atom":
-            with cols[2]:
-                row["atom"] = st.text_input("Atom", value=row["atom"], key=f"ur_atom_{i}", label_visibility="collapsed").lower()
-            with cols[3]:
-                row["cmp"] = st.selectbox("Cmp", [">", ">=", "<", "<=", "==", "!=", "in", "not in"], key=f"ur_cmp_{i}", label_visibility="collapsed")
-            with cols[4]:
-                if row["cmp"] in ("in", "not in"):
-                    st.write("—")
-                else:
-                    row["val"] = st.number_input("Val", value=row["val"], key=f"ur_val_{i}", label_visibility="collapsed")
-        else:  # type
-            with cols[2]:
-                row["rtype"] = st.text_input("Reaction type", value=row.get("rtype", ""), key=f"ur_rtype_{i}", label_visibility="collapsed")
-            with cols[4]:
-                row["mode"] = st.selectbox("Mode", ["in", "not in"], key=f"ur_mode_{i}", label_visibility="collapsed")
-        with cols[6]:
-            if st.button("🗑️", key=f"ur_del_{i}"):
-                st.session_state["ut_rconds"].pop(i)
+                row["op"] = st.selectbox("Op", ["AND", "OR"], key=f"ut_op_{i}")
+        with c_atom:
+            row["atom"] = st.text_input("Atom", value=row["atom"], key=f"ut_atom_{i}", label_visibility="collapsed").lower()
+        with c_cmp:
+            row["cmp"] = st.selectbox("Comparator", [">", ">=", "<", "<=", "==", "!=", "in", "not in"],
+                                      key=f"ut_cmp_{i}", label_visibility="collapsed")
+        with c_val:
+            if row["cmp"] in ("in", "not in"):
+                st.write("—")
+            else:
+                row["val"] = st.number_input("Value", value=row.get("val", 0), key=f"ut_val_{i}", label_visibility="collapsed")
+        with c_del:
+            if st.button("🗑️", key=f"ut_del_{i}"):
+                st.session_state["ut_conds"].pop(i)
                 st.rerun()
                 
     if st.button("➕ Add condition", key="ut_add"):
