@@ -178,3 +178,21 @@ def page_mechanism_upload():
             else:
                 reactions, species = extractions[sel[len("extraction: "):]][:2]
                 st.write(f"**{sel[len('extraction: '):]}**: {len(species)} species, {len(reactions)} reactions")
+
+    st.divider()
+    st.markdown("**Download mechanism**")
+    dl_name = st.selectbox("Mechanism to download", list(models.keys()), key="dl_mech")
+    if st.button("💾 Prepare mechanism file", key="dl_run"):
+        import tempfile, os, glob
+        true_model = models[dl_name]
+        outp = tempfile.mkdtemp() + os.sep
+        new_md = dl_name
+        awm.writing_modified_mechanism(outp, new_md, true_model, verbose=False)
+        files = glob.glob(outp + new_md + "*")
+        for f in files:
+            with open(f, "r", encoding="utf-8", errors="ignore") as fh:
+                st.download_button(
+                    f"⬇️ {os.path.basename(f)}",
+                    fh.read(),
+                    file_name=os.path.basename(f),
+                    key=f"dl_{os.path.basename(f)}")
