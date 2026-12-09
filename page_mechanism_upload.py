@@ -194,37 +194,39 @@ def page_mechanism_upload():
         do_cantera = st.checkbox("🧪 Also compile with Cantera", key="dl_cantera")
     with bb:
         prepare = st.button("💾 Prepare mechanism file", key="dl_run")
+
     if prepare:
+        import tempfile, os
         true_model = models[dl_name]
         outp = tempfile.mkdtemp() + os.sep
         awm.writing_modified_mechanism(outp, dl_name, true_model, verbose=False)
-        files = glob.glob(outp + dl_name + "*")
-        for f in files:
+        files = {}
+        for f in glob.glob(outp + dl_name + ".*"):
             with open(f, "r", encoding="utf-8", errors="ignore") as fh:
-                st.download_button(f"⬇️ {os.path.basename(f)}", fh.read(),
-                                   file_name=os.path.basename(f), key=f"dl_{os.path.basename(f)}")
+                files[os.path.basename(f)] = fh.read()
+        st.session_state["dl_files"] = files
+
         if do_cantera:
             try:
-                mech_file = outp + dl_name + ".mech"
-                therm_file = outp + dl_name + ".therm"
-                trans_file = outp + dl_name + ".trans"
+                import cantera as ct
+                try:
+                    import cantera.convert as ck2yaml
+                except ImportError:
+                    from cantera import ck2yaml
                 yaml_file = outp + dl_name + ".yaml"
-                ck2yaml.convert_mech(
-                    mech_file,
-                    thermo_file=therm_file,
-                    transport_file=trans_file if os.path.exists(trans_file) else None,
-                    out_name=yaml_file,
-                    permissive=True)
+                ck2yaml.convert_mech(outp + dl_name + ".mech",
+                                     thermo_file=outp + dl_name + ".therm",
+                                     transport_file=outp + dl_name + ".trans" if os.path.exists(outp + dl_name + ".trans") else None,
+                                     out_name=yaml_file, permissive=True)
+                with open(yaml_file, "r", encoding="utf-8") as fh:
+                    st.session_state["dl_files"][os.path.basename(yaml_file)] = fh.read()
                 try:
                     gas = ct.Solution(yaml_file)
                     st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
-                    with open(yaml_file, "r", encoding="utf-8") as fh:
-                        st.download_button("⬇️ Cantera YAML", fh.read(),
-                                           file_name=dl_name + ".yaml", key="ct_dl")
                 except Exception as e:
-                    st.error(f"Cantera validation failed (often a PLOG rate going negative at some T/P). "
-                             f"Check the PLOG entries of the flagged reaction.\n{e}")
-                    st.stop()
-                
+                    st.error(f"Cantera validation failed:\n{e}")
             except Exception as e:
-                st.error(f"Cantera compilation failed: {e}")
+                st.error(f"Conversion failed: {e}")
+
+    for name, content in st.session_state.get("dl_files", {}).items():
+        st.download_button(f"⬇️ {name}", content, file_name=name, key=f"dl_{name}")
