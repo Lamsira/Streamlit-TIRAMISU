@@ -41,36 +41,6 @@ def page_mechanism_upload():
     upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
     os.makedirs(upload_dir, exist_ok=True)
 
-    # ---- Cantera upload (converted to CHEMKIN, then processed as a normal mechanism) ----
-    with st.container(border=True):
-        st.markdown("**🧪 Cantera file**")
-        use_cantera = st.checkbox("Upload a mechanism in Cantera format (YAML / CTI / XML)", key="up_ct")
-        ct_path = ""
-        if use_cantera:
-            ct_file = st.file_uploader("Cantera file", type=["yaml", "cti", "xml"], key="up_ct_file")
-            if ct_file is not None:
-                try:
-                    src = os.path.join(upload_dir, ct_file.name)
-                    with open(src, "wb") as fh:
-                        fh.write(ct_file.getbuffer())
-                    base = os.path.splitext(src)[0]
-                    try:
-                        from cantera import yaml2ck
-                        yaml2ck.convert(src, out_name=base + ".mech")
-                    except ImportError:
-                        import subprocess
-                        r = subprocess.run(["yaml2ck", "--input", src, "--output", base + ".mech"],
-                                           capture_output=True, text=True)
-                        if r.returncode != 0:
-                            st.error(r.stderr)
-                            ct_path = ""
-                    if ct_path == "" and os.path.exists(base + ".mech"):
-                        ct_path = base + ".mech"
-                        st.success(f"Converted to CHEMKIN: `{base}.mech`")
-                except Exception as e:
-                    st.error(f"Cantera → CHEMKIN conversion failed: {e}")
-                    ct_path = ""
-
     # Number of mechanism containers (starts at 0: nothing shown until "+" is pressed)
     if "n_mechanisms" not in st.session_state:
         st.session_state["n_mechanisms"] = 0
@@ -84,46 +54,68 @@ def page_mechanism_upload():
             st.session_state["n_mechanisms"] = 0
             st.session_state["mechanism_paths"] = {}
             for key in list(st.session_state.keys()):
-                if key.startswith("upload_"):
+                if key.startswith("upload_") or key.startswith("ct_"):
                     del st.session_state[key]
 
     if st.session_state["n_mechanisms"] == 0:
         st.caption("No mechanism yet. Press ➕ to add one.")
 
     chemins = {}  # {"mech1": [mech_1, therm_1, trans_1], ...}, '' if a file is missing
-    if ct_path:
-        therm = ct_path.replace(".mech", ".therm")
-        trans = ct_path.replace(".mech", ".trans")
-        chemins["cantera_conv"] = [ct_path,
-                                   therm if os.path.exists(therm) else "",
-                                   trans if os.path.exists(trans) else ""]
-
     for i in range(1, st.session_state["n_mechanisms"] + 1):
         with st.container(border=True):
-            c_title, c_name = st.columns([2, 3])
+            c_title, c_name, c_ct = st.columns([2, 3, 1])
             with c_title:
                 st.markdown(f"**Mechanism {i}**")
             with c_name:
                 mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}", label_visibility="collapsed")
+            with c_ct:
+                is_ct = st.checkbox("🧪 Cantera", key=f"ct_{i}")
+
             paths_i = []
-            cols = st.columns(3)
-            for col, (kind, label) in zip(cols, [
-                ("mech", "Gas-phase kinetics file"),
-                ("therm", "Thermodynamics data file"),
-                ("trans", "Gas transport data file"),
-            ]):
-                with col:
-                    name = f"{kind}_{i}"
-                    uploaded = st.file_uploader(label, key=f"upload_{name}")
-                    if uploaded is not None:
-                        chemin = os.path.join(upload_dir, uploaded.name)
-                        with open(chemin, "wb") as f:
-                            f.write(uploaded.getbuffer())
-                        st.caption(f"File received, path: `{chemin}`")
+            if is_ct:
+                uploaded = st.file_uploader("Cantera file (YAML / CTI / XML)", type=["yaml", "cti", "xml"], key=f"upload_ct_{i}")
+                if uploaded is not None:
+                    src = os.path.join(upload_dir, uploaded.name)
+                    with open(src, "wb") as f:
+                        f.write(uploaded.getbuffer())
+                    mech_path = os.path.join(upload_dir, f"mech{i}_ct.mech")
+                    try:
+                        from cantera import yaml2ck
+                        yaml2ck.convert(src, out_name=mech_path)
+                    except ImportError:
+                        import subprocess
+                        r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path],
+                                           capture_output=True, text=True)
+                        if r.returncode != 0:
+                            st.error(r.stderr)
+                            mech_path = ""
+                    if mech_path and os.path.exists(mech_path):
+                        st.caption(f"Converted to `{mech_path}`")
+                        paths_i = [mech_path, "", ""]
                     else:
-                        chemin = ""
-                        st.caption("No file provided yet.")
-                    paths_i.append(chemin)
+                        paths_i = ["", "", ""]
+                else:
+                    paths_i = ["", "", ""]
+                    st.caption("No file provided yet.")
+            else:
+                cols = st.columns(3)
+                for col, (kind, label) in zip(cols, [
+                    ("mech", "Gas-phase kinetics file"),
+                    ("therm", "Thermodynamics data file"),
+                    ("trans", "Gas transport data file"),
+                ]):
+                    with col:
+                        name = f"{kind}_{i}"
+                        uploaded = st.file_uploader(label, key=f"upload_{name}")
+                        if uploaded is not None:
+                            chemin = os.path.join(upload_dir, uploaded.name)
+                            with open(chemin, "wb") as f:
+                                f.write(uploaded.getbuffer())
+                            st.caption(f"File received, path: `{chemin}`")
+                        else:
+                            chemin = ""
+                            st.caption("No file provided yet.")
+                        paths_i.append(chemin)
             chemins[mech_name] = paths_i
 
     # Paths stored in session state so the other pages can use them
