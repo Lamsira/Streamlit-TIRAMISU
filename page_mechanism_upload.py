@@ -217,7 +217,7 @@ def page_mechanism_upload():
                     permissive=True)
                 try:
                     gas = ct.Solution(yaml_file)
-                        st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
+                    st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
                     with open(yaml_file, "r", encoding="utf-8") as fh:
                         st.download_button("⬇️ Cantera YAML", fh.read(),
                                            file_name=dl_name + ".yaml", key="ct_dl")
