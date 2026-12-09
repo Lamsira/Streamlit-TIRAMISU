@@ -136,7 +136,8 @@ def page_mechanism_upload():
                     st.error(f"yaml2ck failed for {name}:\n{r.stderr}")
                     continue
             if os.path.exists(mech_path):
-                st.session_state["mechanism_paths"][name][0] = mech_path
+                entry = st.session_state["mechanism_paths"].setdefault(name, ["", "", ""])
+                entry[0] = mech_path
                 st.success(f"{name}: Cantera → CHEMKIN converted (`{mech_path}`)")
             else:
                 st.error(f"Conversion produced no file for {name}")
