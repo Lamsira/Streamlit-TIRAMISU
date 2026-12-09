@@ -221,19 +221,22 @@ def page_utility():
 
     # --- plots Altair : H/RT, S/R, G/RT ---
 
-    rows = []
-    for name, th in thermo_sel.items():
-        d = th.plot_data()
-        g_rt = [h - s for h, s in zip(d["h/RT"], d["s/R"])]  # G/RT = H/RT - S/R
-        for T, h, s, g in zip(d["T"], d["h/RT"], d["s/R"], g_rt):
-            rows.append({"T": T, "value": h, "property": "H/RT", "species": name})
-            rows.append({"T": T, "value": s, "property": "S/R", "species": name})
-            rows.append({"T": T, "value": g, "property": "G/RT", "species": name})
-    df = pd.DataFrame(rows)
-    chart = alt.Chart(df).mark_line().encode(
-        x="T:Q", y="value:Q", color="species:N",
-        column=alt.Column("property:N", title=None)
-    ).properties(title="H/RT, S/R, G/RT vs T")
+    def _sub(prop):
+        d = df[df["property"] == prop].rename(columns={"value": "y"})
+        return d
+
+    c_h = alt.Chart(_sub("H/RT")).mark_line().encode(
+        x="T:Q",
+        y=alt.Y("y:Q", title="H/RT, G/RT"),
+        color="species:N")
+    c_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
+        x="T:Q", y="y:Q", color="species:N")
+    c_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3], opacity=0.8).encode(
+        x="T:Q",
+        y=alt.Y("y:Q", title="S/R", axis=alt.Axis(titleColor="#D62728")),
+        color=alt.Color("species:N", legend=None))
+    chart = alt.layer(c_h, c_g, c_s).resolve_scale(y="independent").properties(
+        title="H/RT, G/RT (traits pleins/pointillés fins) et S/R (tirets, axe droit) vs T")
     st.altair_chart(chart, use_container_width=True)
 
     # --- tableau Hf298, S298, Cp ---
