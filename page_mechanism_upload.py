@@ -4,7 +4,6 @@ Created on Mon Dec 7 2026
 
 @author: fages1
 """
-
 import streamlit as st
 import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
