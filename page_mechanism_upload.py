@@ -213,7 +213,7 @@ def page_mechanism_upload():
                     mech_file,
                     thermo_file=therm_file,
                     transport_file=trans_file if os.path.exists(trans_file) else None,
-                    output_name=yaml_file,
+                    out_name=yaml_file,
                     permissive=True)
                 gas = ct.Solution(yaml_file)
                 st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
