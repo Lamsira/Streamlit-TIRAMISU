@@ -1,5 +1,6 @@
 import streamlit as st
 
+
 def page_utility():
     st.title("🛠️ Utility")
     models = st.session_state.get("models", {})
