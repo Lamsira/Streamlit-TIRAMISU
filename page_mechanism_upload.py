@@ -144,6 +144,7 @@ def page_mechanism_upload():
             path_mech, path_therm, path_trans = paths
             if not path_mech and not path_therm and not path_trans:
                 continue
+            enc = detect_enc(path_mech)
             try:
                 mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc, base_mechanism=mech_key)
                 st.session_state["models"][mech_key] = mechi
