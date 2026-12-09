@@ -18,6 +18,12 @@ import cantera as ct
 from cantera import ck2yaml
 from cantera import yaml2ck
 
+def detect_enc(path, default="utf-8"):
+    if not path:
+        return default
+    with open(path, "rb") as f:
+        return chardet.detect(f.read())["encoding"] or default
+        
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
@@ -139,37 +145,20 @@ def page_mechanism_upload():
             if not path_mech and not path_therm and not path_trans:
                 continue
             try:
-                enc = "utf-8"
-                if path_mech:
-                    with open(path_mech, "rb") as f:
-                        test1 = chardet.detect(f.read())["encoding"]
-                        enc = chardet.detect(f.read())["encoding"] or "utf-8"
                 mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc, base_mechanism=mech_key)
                 st.session_state["models"][mech_key] = mechi
-                st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
-            except Exception as e:
+                st.success(f"{mech_key} — Model created: {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
+            except UnicodeDecodeError:
+                # encodage probablement mauvais -> on retente en latin1
                 try:
-                    enc = "utf-8"
-                    if path_therm:
-                        with open(path_therm, "rb") as f:
-                            test2 = chardet.detect(f.read())["encoding"]
-                            enc = chardet.detect(f.read())["encoding"] or "utf-8"
-                    mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc, base_mechanism=mech_key)
+                    mechi = rmn.Model(path_mech, path_therm, path_trans, encoding="latin1", base_mechanism=mech_key)
                     st.session_state["models"][mech_key] = mechi
-                    st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
+                    st.success(f"{mech_key} — Model created: {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: latin1)")
                 except Exception as e:
-                    try:
-                        enc = "latin1"
-                        if path_trans:
-                            with open(path_trans, "rb") as f:
-                                test3 = chardet.detect(f.read())["encoding"]
-                                enc = chardet.detect(f.read())["encoding"] or "latin1"
-                        mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc, base_mechanism=mech_key)
-                        st.session_state["models"][mech_key] = mechi
-                        st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
-                    except Exception as e:
-                        st.error(f"**{mech_key}** enc={test1}-{test2}-{test3} — Model failed: {e}")
-                        mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc, base_mechanism=mech_key)
+                    st.error(f"**{mech_key}** — Model failed even in latin1: {e}")
+            except Exception as e:
+                # vraie erreur de compilation (pas un problème d'encodage)
+                st.error(f"**{mech_key}** — Model failed (encoding {enc} was fine): {e}")
 
     st.divider()
     with st.container(border=True):
