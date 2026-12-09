@@ -130,8 +130,8 @@ def page_mechanism_upload():
             try:
                 yaml2ck.convert(src, mechanism_path=mech_path,overwrite=True)
             except ImportError:
-                r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path],
-                                   capture_output=True, text=True, overwrite=True)
+                r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path, "--overwrite"],
+                                   capture_output=True, text=True)
                 if r.returncode != 0:
                     st.error(f"yaml2ck failed for {name}:\n{r.stderr}")
                     continue
