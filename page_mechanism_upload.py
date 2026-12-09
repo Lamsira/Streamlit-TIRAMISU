@@ -14,6 +14,7 @@ from tiramisu_common import *
 import os
 import tempfile
 import glob
+import subprocess
 import cantera as ct
 
 def page_mechanism_upload():
@@ -202,14 +203,12 @@ def page_mechanism_upload():
                 st.download_button(f"⬇️ {os.path.basename(f)}", fh.read(),
                                    file_name=os.path.basename(f), key=f"dl_{os.path.basename(f)}")
         if do_cantera:
-            import subprocess
             try:
                 yaml_file = outp + dl_name + ".yaml"
                 subprocess.run(["ck2yaml", "--input", outp + dl_name + ".mech",
                                 "--thermo", outp + dl_name + ".therm",
                                 "--transport", outp + dl_name + ".trans",
                                 "--output", yaml_file], check=True, capture_output=True, text=True)
-                import cantera as ct
                 gas = ct.Solution(yaml_file)
                 st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
                 with open(yaml_file, "r", encoding="utf-8") as fh:
