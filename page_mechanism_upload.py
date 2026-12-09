@@ -203,19 +203,21 @@ def page_mechanism_upload():
                 st.download_button(f"⬇️ {os.path.basename(f)}", fh.read(),
                                    file_name=os.path.basename(f), key=f"dl_{os.path.basename(f)}")
         if do_cantera:
-            try:
+            if do_cantera:
+                mech_file = outp + dl_name + ".mech"
+                therm_file = outp + dl_name + ".therm"
+                trans_file = outp + dl_name + ".trans"
                 yaml_file = outp + dl_name + ".yaml"
-                subprocess.run(["ck2yaml", "--input", outp + dl_name + ".mech",
-                                "--thermo", outp + dl_name + ".therm",
-                                "--transport", outp + dl_name + ".trans",
-                                "--output", yaml_file], check=True, capture_output=True, text=True)
-                gas = ct.Solution(yaml_file)
-                st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
-                with open(yaml_file, "r", encoding="utf-8") as fh:
-                    st.download_button("⬇️ Cantera YAML", fh.read(), file_name=dl_name + ".yaml", key="ct_dl")
-            except FileNotFoundError:
-                st.error("ck2yaml not found (pip install cantera).")
-            except subprocess.CalledProcessError as e:
-                st.error(f"ck2yaml failed:\n{e.stderr}")
-            except Exception as e:
-                st.error(f"Cantera compilation failed: {e}")
+                cmd = ["ck2yaml", "--input", mech_file, "--thermo", therm_file,
+                       "--output", yaml_file, "--permissive"]
+                if os.path.exists(trans_file):
+                    cmd += ["--transport", trans_file]
+                r = subprocess.run(cmd, capture_output=True, text=True)
+                if r.returncode != 0:
+                    st.error(f"ck2yaml failed (rc={r.returncode}):\n{r.stdout}\n{r.stderr}")
+                else:
+                    import cantera as ct
+                    gas = ct.Solution(yaml_file)
+                    st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
+                    with open(yaml_file) as fh:
+                        st.download_button("⬇️ Cantera YAML", fh.read(), file_name=dl_name + ".yaml", key="ct_dl")
