@@ -15,6 +15,7 @@ import os
 import tempfile
 import glob
 import cantera as ct
+from cantera import ck2yaml
 
 
 def page_mechanism_upload():
