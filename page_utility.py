@@ -125,8 +125,10 @@ def page_utility():
                 else:
                     row["val"] = st.number_input("Val", value=row["val"], key=f"ur_val_{i}", label_visibility="collapsed")
         else:  # type
+            all_types = sorted({t for rea in mech3.rea for t in rea.reaction_types})
+            idx = all_types.index(row["rtype"]) if row["rtype"] in all_types else 0
             with cols[2]:
-                row["rtype"] = st.text_input("Reaction type", value=row["rtype"], key=f"ur_rtype_{i}", label_visibility="collapsed")
+                row["rtype"] = st.selectbox("Reaction type", all_types, index=idx, key=f"ur_rtype_{i}", label_visibility="collapsed")
             with cols[3]:
                 st.write("—")
             with cols[4]:
