@@ -8,6 +8,7 @@ def _iso_comp(iso):
     # "c1h2o1" -> {"c": 1, "h": 2, "o": 1}
     return {a: int(n) if n else 1 for a, n in re.findall(r"([a-z]+)(\d*)", str(iso))}
 
+
 def page_utility():
     st.title("🛠️ Utility")
     models = st.session_state.get("models", {})
