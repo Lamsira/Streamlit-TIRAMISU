@@ -44,6 +44,8 @@ def page_mechanism_upload():
     # Number of mechanism containers (starts at 0: nothing shown until "+" is pressed)
     if "n_mechanisms" not in st.session_state:
         st.session_state["n_mechanisms"] = 0
+    if "cantera_inputs" not in st.session_state:
+        st.session_state["cantera_inputs"] = {}
 
     col_plus, col_reset = st.columns(2)
     with col_plus:
@@ -53,6 +55,7 @@ def page_mechanism_upload():
         if st.button("🔄 Reset"):
             st.session_state["n_mechanisms"] = 0
             st.session_state["mechanism_paths"] = {}
+            st.session_state["cantera_inputs"] = {}
             for key in list(st.session_state.keys()):
                 if key.startswith("upload_") or key.startswith("ct_"):
                     del st.session_state[key]
@@ -73,25 +76,15 @@ def page_mechanism_upload():
 
             paths_i = []
             if is_ct:
+                # Cantera file stored as-is; conversion to CHEMKIN happens only at Process time
                 uploaded = st.file_uploader("Cantera file (YAML / CTI / XML)", type=["yaml", "cti", "xml"], key=f"upload_ct_{i}")
                 if uploaded is not None:
-                    src = os.path.join(upload_dir, uploaded.name)
-                    with open(src, "wb") as f:
+                    chemin = os.path.join(upload_dir, uploaded.name)
+                    with open(chemin, "wb") as f:
                         f.write(uploaded.getbuffer())
-                    mech_path = os.path.join(upload_dir, f"mech{i}_ct.mech")
-                    try:
-                        yaml2ck.convert(src, mechanism_path=mech_path)
-                    except ImportError:
-                        r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path],
-                                           capture_output=True, text=True)
-                        if r.returncode != 0:
-                            st.error(r.stderr)
-                    if os.path.exists(mech_path):
-                        st.caption(f"Converted to `{mech_path}`")
-                        paths_i = [mech_path, "", ""]
-                    else:
-                        paths_i = ["", "", ""]
-                        st.caption("No file provided yet.")
+                    st.caption(f"File received, path: `{chemin}` (converted at Process)")
+                    paths_i = [chemin, "", ""]
+                    st.session_state["cantera_inputs"][mech_name] = chemin
                 else:
                     paths_i = ["", "", ""]
                     st.caption("No file provided yet.")
@@ -124,6 +117,23 @@ def page_mechanism_upload():
         # {"mech1": model1, "mech2": model2, ...}, shared with the other pages via session_state
         if "models" not in st.session_state:
             st.session_state["models"] = {}
+        for name, src in st.session_state.get("cantera_inputs", {}).items():
+            if not os.path.exists(src):
+                continue
+            mech_path = os.path.join(upload_dir, f"{name}_ct.mech")
+            try:
+                yaml2ck.convert(src, mechanism_path=mech_path)
+            except ImportError:
+                r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path],
+                                   capture_output=True, text=True)
+                if r.returncode != 0:
+                    st.error(f"yaml2ck failed for {name}:\n{r.stderr}")
+                    continue
+            if os.path.exists(mech_path):
+                st.session_state["mechanism_paths"][name][0] = mech_path
+                st.success(f"{name}: Cantera → CHEMKIN converted (`{mech_path}`)")
+            else:
+                st.error(f"Conversion produced no file for {name}")
         for mech_key, paths in chemins.items():
             path_mech, path_therm, path_trans = paths
             if not path_mech and not path_therm and not path_trans:
