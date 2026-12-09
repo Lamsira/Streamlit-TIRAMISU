@@ -16,6 +16,7 @@ import glob
 import cantera as ct
 from cantera import ck2yaml
 from cantera import yaml2ck
+import subprocess
 
 def detect_enc(path, default="utf-8"):
     if not path:
@@ -131,15 +132,13 @@ def page_mechanism_upload():
             therm_path = os.path.join(upload_dir, f"{name}_ct.therm")
             trans_path = os.path.join(upload_dir, f"{name}_ct.trans")
             try:
-                import cantera as ct
-                from cantera import yaml2ck
+
                 gas = ct.Solution(src)
                 kwargs = dict(mechanism_path=mech_path, thermo_path=therm_path, overwrite=True)
                 if gas.transport_model not in (None, "None", "none"):
                     kwargs["transport_path"] = trans_path
                 mech_p, therm_p, trans_p = yaml2ck.convert(src, **kwargs)
             except ImportError:
-                import subprocess
                 cmd = ["yaml2ck", "--input", src, "--output", mech_path, "--thermo", therm_path, "--overwrite"]
                 r = subprocess.run(cmd, capture_output=True, text=True)
                 if r.returncode != 0:
