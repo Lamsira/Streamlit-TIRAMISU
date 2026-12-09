@@ -211,8 +211,8 @@ def page_mechanism_upload():
                 yaml_file = outp + dl_name + ".yaml"
                 ck2yaml.convert_mech(
                     mech_file,
-                    thermo=therm_file,
-                    transport=trans_file if os.path.exists(trans_file) else None,
+                    thermo_file=therm_file,
+                    transport_file=trans_file if os.path.exists(trans_file) else None,
                     output_name=yaml_file,
                     permissive=True)
                 gas = ct.Solution(yaml_file)
