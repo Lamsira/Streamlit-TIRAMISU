@@ -1,6 +1,5 @@
 import streamlit as st
 
-
 def _eval_condition(cond, mech, spe):
     """Évalue une condition sur une espèce. Ex: 'c > 3' ou '\"P\" in mech.therm[spe].atomic_composition'."""
     ns = {"mech": mech, "spe": spe, "len": len}
