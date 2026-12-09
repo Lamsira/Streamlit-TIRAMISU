@@ -13,7 +13,7 @@ import chardet
 from tiramisu_common import *
 import os
 import tempfile
-
+import glob
 
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
@@ -183,7 +183,6 @@ def page_mechanism_upload():
     st.markdown("**Download mechanism**")
     dl_name = st.selectbox("Mechanism to download", list(models.keys()), key="dl_mech")
     if st.button("💾 Prepare mechanism file", key="dl_run"):
-        import tempfile, os, glob
         true_model = models[dl_name]
         outp = tempfile.mkdtemp() + os.sep
         new_md = dl_name
