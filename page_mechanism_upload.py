@@ -188,6 +188,7 @@ def page_mechanism_upload():
         new_md = dl_name
         awm.writing_modified_mechanism(outp, new_md, true_model, verbose=False)
         files = glob.glob(outp + new_md + "*")
+        st.caption(f"trans entries: {len(getattr(true_model, 'trans', {}) or {})}")
         for f in files:
             with open(f, "r", encoding="utf-8", errors="ignore") as fh:
                 st.download_button(
