@@ -16,6 +16,7 @@ import tempfile
 import glob
 import cantera as ct
 
+
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
