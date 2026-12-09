@@ -1,11 +1,5 @@
 import streamlit as st
 
-def _eval_condition(cond, mech, spe):
-    """Évalue une condition sur une espèce. Ex: 'c > 3' ou '\"P\" in mech.therm[spe].atomic_composition'."""
-    ns = {"mech": mech, "spe": spe, "len": len}
-    return bool(eval(cond, {"__builtins__": {}}, ns))
-
-
 def page_utility():
     st.title("🛠️ Utility")
     models = st.session_state.get("models", {})
@@ -86,5 +80,79 @@ def page_utility():
         st.write(f"**{len(matched)} / {len(mech2.spe)} species match:**")
         st.write(", ".join(matched) if matched else "none")
     # ---------- Partie 3 : conditions sur réactions (à venir) ----------
+    st.divider()
     st.markdown("**3. Search reactions with conditions**")
-    st.caption("Coming soon.")
+    st.caption("Species conditions act on reactants / products sides. Atom conditions act on `rea.iso` (same format as atomic_composition: {'c': 4, ...}).")
+    mech3 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_rea_mech")]
+
+    if "ut_rconds" not in st.session_state:
+        st.session_state["ut_rconds"] = [{"op": "AND", "kind": "species", "spe": "", "side": "both", "mode": "in",
+                                           "atom": "c", "cmp": ">", "val": 0}]
+    for row in st.session_state["ut_rconds"]:
+        row.setdefault("op", "AND"); row.setdefault("kind", "species")
+        row.setdefault("spe", ""); row.setdefault("side", "both"); row.setdefault("mode", "in")
+        row.setdefault("atom", "c"); row.setdefault("cmp", ">"); row.setdefault("val", 0)
+
+    for i, row in enumerate(st.session_state["ut_rconds"]):
+        cols = st.columns([1, 1, 2, 1, 1, 1, 1])
+        with cols[0]:
+            if i > 0:
+                row["op"] = st.selectbox("Op", ["AND", "OR"], key=f"ur_op_{i}")
+        with cols[1]:
+            row["kind"] = st.selectbox("Type", ["species", "atom"], key=f"ur_kind_{i}", label_visibility="collapsed")
+        if row["kind"] == "species":
+            with cols[2]:
+                row["spe"] = st.text_input("Species", value=row["spe"], key=f"ur_spe_{i}", label_visibility="collapsed")
+            with cols[3]:
+                row["side"] = st.selectbox("Side", ["reactants", "products", "both"], key=f"ur_side_{i}", label_visibility="collapsed")
+            with cols[4]:
+                row["mode"] = st.selectbox("Mode", ["in", "not in"], key=f"ur_mode_{i}", label_visibility="collapsed")
+        else:
+            with cols[2]:
+                row["atom"] = st.text_input("Atom", value=row["atom"], key=f"ur_atom_{i}", label_visibility="collapsed").lower()
+            with cols[3]:
+                row["cmp"] = st.selectbox("Cmp", [">", ">=", "<", "<=", "==", "!=", "in", "not in"], key=f"ur_cmp_{i}", label_visibility="collapsed")
+            with cols[4]:
+                if row["cmp"] in ("in", "not in"):
+                    st.write("—")
+                else:
+                    row["val"] = st.number_input("Val", value=row["val"], key=f"ur_val_{i}", label_visibility="collapsed")
+        with cols[6]:
+            if st.button("🗑️", key=f"ur_del_{i}"):
+                st.session_state["ut_rconds"].pop(i)
+                st.rerun()
+    if st.button("➕ Add condition", key="ur_add"):
+        st.session_state["ut_rconds"].append({"op": "AND", "kind": "species", "spe": "", "side": "both", "mode": "in",
+                                               "atom": "c", "cmp": ">", "val": 0})
+        st.rerun()
+
+    def _check_rea(row, rea):
+        if row["kind"] == "species":
+            left = set(rea.species[0]); right = set(rea.species[1])
+            sides = {"reactants": [left], "products": [right], "both": [left, right]}[row["side"]]
+            present = any(row["spe"] in s for s in sides)
+            return present if row["mode"] == "in" else not present
+        comp = rea.iso if isinstance(rea.iso, dict) else {}
+        if row["cmp"] == "in":
+            return row["atom"] in comp
+        if row["cmp"] == "not in":
+            return row["atom"] not in comp
+        n = comp.get(row["atom"], 0)
+        return {">": n > row["val"], ">=": n >= row["val"], "<": n < row["val"],
+                "<=": n <= row["val"], "==": n == row["val"], "!=": n != row["val"]}[row["cmp"]]
+
+    if st.button("🔍 Filter reactions", key="ur_run"):
+        conds = st.session_state["ut_rconds"]
+        matched = []
+        for rea in mech3.rea:
+            result = _check_rea(conds[0], rea)
+            for row in conds[1:]:
+                r = _check_rea(row, rea)
+                result = (result and r) if row["op"] == "AND" else (result or r)
+            if result:
+                matched.append(rea)
+        st.write(f"**{len(matched)} / {len(mech3.rea)} reactions match:**")
+        for rea in matched[:100]:
+            st.write(f"- `{rea.prs().strip()}`")
+        if len(matched) > 100:
+            st.caption(f"... and {len(matched) - 100} more")
