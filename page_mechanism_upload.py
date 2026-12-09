@@ -15,6 +15,7 @@ import os
 import tempfile
 import glob
 
+
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
