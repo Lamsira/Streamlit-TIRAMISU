@@ -1,5 +1,8 @@
 import streamlit as st
-
+import re
+def _iso_comp(iso):
+    # "c1h2o1" -> {"c": 1, "h": 2, "o": 1}
+    return {a: int(n) if n else 1 for a, n in re.findall(r"([a-z]+)(\d*)", str(iso))}
 
 def page_utility():
     st.title("🛠️ Utility")
@@ -133,7 +136,7 @@ def page_utility():
             sides = {"reactants": [left], "products": [right], "both": [left, right]}[row["side"]]
             present = any(row["spe"] in s for s in sides)
             return present if row["mode"] == "in" else not present
-        comp = rea.iso if isinstance(rea.iso, dict) else {}
+        comp = _iso_comp(rea.iso)
         if row["cmp"] == "in":
             return row["atom"] in comp
         if row["cmp"] == "not in":
