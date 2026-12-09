@@ -182,6 +182,10 @@ def page_mechanism_upload():
 
     st.divider()
     st.markdown("**Download mechanism**")
+    models = st.session_state.get("models", {})
+    if not models:
+        st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
+        return  # ou st.stop() si le bloc n'est pas dans une fonction
     dl_name = st.selectbox("Mechanism to download", list(models.keys()), key="dl_mech")
     cb, bb = st.columns([1, 2])
     with cb:
