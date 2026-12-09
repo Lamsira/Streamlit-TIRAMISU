@@ -705,7 +705,7 @@ def merging(outp, md_core, md_to_translate, max_len_name, model_core, model_to_t
             write_therm(out, model_to_translate_translated, model_core, md_to_translate, md_core, flag_extraction, to_add, keep_all = keep_all,  add_origin=add_origin)
         
     """ TRANSPORT """
-    if (model_core.path_trans != '' and model_to_translate_translated == '') or (model_core.path_trans != '' and model_to_translate_translated.path_trans != '') :
+    if getattr(model_core, "trans", None) and (model_to_translate_translated == '' or getattr(model_to_translate_translated, "trans", None)):
         with open(outp+'.trans', 'w', encoding=encoding) as out :
             
             """ INTRODUCTION """
