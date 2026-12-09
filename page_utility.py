@@ -14,7 +14,7 @@ def page_utility():
     # ---------- Partie 1 : isomères ----------
     st.markdown("**1. List isomers of a chemical formula**")
     mech1 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_iso_mech")]
-    formula = st.text_input("Chemical formula (e.g. C4H10, C6H6)", key="ut_formula")
+    formula = st.text_input("Enter a brute formula (e.g. C4H10): all species of the selected mechanism with the same formula are listed.", key="ut_formula")
     if st.button("🔍 List isomers", key="ut_iso_run"):
         try:
             isomers = mech1.isomers(formula)
@@ -26,7 +26,7 @@ def page_utility():
 
     # ---------- Partie 2 : conditions sur espèces ----------
     st.markdown("**2. Search species with conditions**")
-    st.caption("Each condition applies to each species' atomic composition dictionary. Example: atom 'c', op '>', value 3 → species with more than 3 carbons.")
+    st.caption("Filter the species of the selected mechanism by their atomic composition. Example: atom 'c', '>', 3 → species with more than 3 carbon atoms. Conditions combine with AND / OR.")
     mech2 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_spe_mech")]
 
     if "ut_conds" not in st.session_state:
@@ -87,9 +87,7 @@ def page_utility():
     # ---------- Partie 3 : conditions sur réactions ----------
     st.divider()
     st.markdown("**3. Search reactions with conditions**")
-    st.caption("species = présence/absence d'une espèce (reactants, products ou both). "
-               "atom = condition sur la formule brute `rea.iso` (ex: 'c1h2o1'). "
-               "type = condition sur `rea.reaction_types` (ex: 'troe', 'plog', 'duplicate', 'low').")
+    st.caption("Filter the reactions of the selected mechanism: presence or absence of a species on the reactant and/or product side, conditions on the overall brute formula of the reaction (e.g. 'c1h2o1'), or reaction type (troe, plog, duplicate...). Conditions combine with AND / OR.")
     mech3 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_rea_mech")]
 
     if "ut_rconds" not in st.session_state:
