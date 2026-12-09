@@ -218,7 +218,7 @@ def page_utility():
     if not thermo_sel:
         st.caption("No species selected.")
     else:
-        # --- construction du DataFrame long ---
+        # --- DataFrame long : T, value, property, species ---
         rows = []
         for name, th in thermo_sel.items():
             d = th.plot_data()
@@ -229,25 +229,53 @@ def page_utility():
                 rows.append({"T": T, "value": g, "property": "G/RT", "species": name})
         df = pd.DataFrame(rows)
 
-        # --- un seul graphique : H/RT, G/RT (axe gauche) + S/R (axe droit) ---
-        def _sub(prop):
-            return df[df["property"] == prop].rename(columns={"value": "y"})
+        def _sub(prop, data=None):
+            d = (data if data is not None else df)
+            return d[d["property"] == prop].rename(columns={"value": prop})
 
-        c_h = alt.Chart(_sub("H/RT")).mark_line().encode(
-            x="T:Q", y=alt.Y("y:Q", title="H/RT, G/RT"), color="species:N")
-        c_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
-            x="T:Q", y="y:Q", color="species:N")
-        c_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3], opacity=0.8).encode(
-            x="T:Q", y=alt.Y("y:Q", title="S/R", axis=alt.Axis(titleColor="#D62728")),
-            color=alt.Color("species:N", legend=None))
-        chart = alt.layer(c_h, c_g, c_s).resolve_scale(y="independent").properties(
-            title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
-        st.altair_chart(chart, width="stretch")
+        overlay = st.checkbox("Overlay all species on one chart", value=True, key="ut_th_overlay")
+
+        if overlay:
+            # un seul graphique, toutes espèces superposées
+            c_h = alt.Chart(_sub("H/RT")).mark_line().encode(
+                x="T:Q",
+                y=alt.Y("H/RT:Q", axis=alt.Axis(title="H/RT, G/RT")),
+                color="species:N")
+            c_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
+                x="T:Q",
+                y=alt.Y("G/RT:Q", axis=alt.Axis(title=None)),
+                color="species:N")
+            c_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3], opacity=0.8).encode(
+                x="T:Q",
+                y=alt.Y("S/R:Q", axis=alt.Axis(title="S/R", titleColor="#D62728", labelColor="#D62728")),
+                color=alt.Color("species:N", legend=None))
+            chart = alt.layer(c_h, c_g, c_s).resolve_scale(y="independent").properties(
+                title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
+            st.altair_chart(chart, width="stretch")
+        else:
+            # un graphique par espèce
+            base_h = alt.Chart(_sub("H/RT")).mark_line().encode(
+                x="T:Q",
+                y=alt.Y("H/RT:Q", axis=alt.Axis(title="H/RT, G/RT")),
+                color=alt.Color("property:N", legend=None))
+            base_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
+                x="T:Q",
+                y=alt.Y("G/RT:Q", axis=alt.Axis(title=None)),
+                color=alt.Color("property:N", legend=None))
+            base_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3]).encode(
+                x="T:Q",
+                y=alt.Y("S/R:Q", axis=alt.Axis(title="S/R")),
+                color=alt.Color("property:N", legend=None))
+            chart = alt.layer(base_h, base_g, base_s).resolve_scale(y="independent").facet(column="species:N")
+            st.altair_chart(chart, width="stretch")
 
         # --- tableau Hf298, S298, Cp ---
         tab = []
         for name, th in thermo_sel.items():
             d = th.plot_data()
-            tab.append({"species": name, "Hf(298) [cal/mol]": round(d["hf298"], 1), "S(298) [cal/mol/K]": round(d["s298"], 3)}
-                       | {f"Cp({t}K) [cal/mol/K]": round(v, 3) for t, v in zip([298, 500, 1000, 1500, 2000], d["cp_values"])})
+            tab.append({"species": name,
+                        "Hf(298) [cal/mol]": round(d["hf298"], 1),
+                        "S(298) [cal/mol/K]": round(d["s298"], 3)}
+                       | {f"Cp({t}K) [cal/mol/K]": round(v, 3)
+                          for t, v in zip([298, 500, 1000, 1500, 2000], d["cp_values"])})
         st.dataframe(pd.DataFrame(tab), width="stretch")
