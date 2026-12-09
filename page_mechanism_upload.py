@@ -169,6 +169,8 @@ def page_mechanism_upload():
                         st.success(f"{mech_key} — Model created : {len(mechi.spe)} species, {len(mechi.rea)} reactions (encoding: {enc})")
                     except Exception as e:
                         st.error(f"**{mech_key}** enc={test1}-{test2}-{test3} — Model failed: {e}")
+                        mechi = rmn.Model(path_mech, path_therm, path_trans, encoding=enc, base_mechanism=mech_key)
+
     st.divider()
     with st.container(border=True):
         st.markdown("**Overview**")
