@@ -253,21 +253,23 @@ def page_utility():
                 title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
             st.altair_chart(chart, width="stretch")
         else:
-            # un graphique par espèce : même df pour chaque couche, filtré par propriété
-            base_h = alt.Chart(df).transform_filter("datum.property == 'H/RT'").mark_line().encode(
-                x="T:Q",
-                y=alt.Y("value:Q", axis=alt.Axis(title="H/RT, G/RT")),
-                color=alt.Color("property:N", legend=None))
-            base_g = alt.Chart(df).transform_filter("datum.property == 'G/RT'").mark_line(strokeDash=[2, 2]).encode(
-                x="T:Q",
-                y=alt.Y("value:Q", axis=alt.Axis(title=None)),
-                color=alt.Color("property:N", legend=None))
-            base_s = alt.Chart(df).transform_filter("datum.property == 'S/R'").mark_line(strokeDash=[6, 3]).encode(
-                x="T:Q",
-                y=alt.Y("value:Q", axis=alt.Axis(title="S/R")),
-                color=alt.Color("property:N", legend=None))
-            chart = alt.layer(base_h, base_g, base_s).resolve_scale(y="independent").facet(column="species:N")
-            st.altair_chart(chart, width="stretch")
+            # un graphique par espèce
+            for name in thermo_sel:
+                df_sp = df[df["species"] == name]
+                h = alt.Chart(df_sp[df_sp["property"] == "H/RT"]).mark_line().encode(
+                    x="T:Q",
+                    y=alt.Y("value:Q", axis=alt.Axis(title="H/RT, G/RT")),
+                    color=alt.Color("species:N", legend=None))
+                g = alt.Chart(df_sp[df_sp["property"] == "G/RT"]).mark_line(strokeDash=[2, 2]).encode(
+                    x="T:Q",
+                    y=alt.Y("value:Q", axis=alt.Axis(title=None)),
+                    color=alt.Color("species:N", legend=None))
+                s = alt.Chart(df_sp[df_sp["property"] == "S/R"]).mark_line(strokeDash=[6, 3]).encode(
+                    x="T:Q",
+                    y=alt.Y("value:Q", axis=alt.Axis(title="S/R", titleColor="#D62728", labelColor="#D62728")),
+                    color=alt.Color("species:N", legend=None))
+                chart_sp = alt.layer(h, g, s).resolve_scale(y="independent").properties(title=name)
+                st.altair_chart(chart_sp, width="stretch")
 
         # --- tableau Hf298, S298, Cp ---
         tab = []
