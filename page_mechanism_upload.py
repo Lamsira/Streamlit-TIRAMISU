@@ -18,7 +18,6 @@ import cantera as ct
 from cantera import ck2yaml
 from cantera import yaml2ck
 
-
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
