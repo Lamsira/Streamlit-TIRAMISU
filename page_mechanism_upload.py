@@ -80,20 +80,18 @@ def page_mechanism_upload():
                         f.write(uploaded.getbuffer())
                     mech_path = os.path.join(upload_dir, f"mech{i}_ct.mech")
                     try:
-                        from cantera import yaml2ck
-                        yaml2ck.convert(src, out_name=mech_path)
+                        yaml2ck.convert(src, mechanism_path=mech_path)
                     except ImportError:
-                        import subprocess
                         r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path],
                                            capture_output=True, text=True)
                         if r.returncode != 0:
                             st.error(r.stderr)
-                            mech_path = ""
-                    if mech_path and os.path.exists(mech_path):
+                    if os.path.exists(mech_path):
                         st.caption(f"Converted to `{mech_path}`")
                         paths_i = [mech_path, "", ""]
                     else:
                         paths_i = ["", "", ""]
+                        st.caption("No file provided yet.")
                 else:
                     paths_i = ["", "", ""]
                     st.caption("No file provided yet.")
