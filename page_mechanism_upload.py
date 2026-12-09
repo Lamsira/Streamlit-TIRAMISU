@@ -44,6 +44,7 @@ def page_mechanism_upload():
     )
     st.divider()
 
+    
     upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
     os.makedirs(upload_dir, exist_ok=True)
 
