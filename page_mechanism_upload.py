@@ -215,10 +215,16 @@ def page_mechanism_upload():
                     transport_file=trans_file if os.path.exists(trans_file) else None,
                     out_name=yaml_file,
                     permissive=True)
-                gas = ct.Solution(yaml_file)
-                st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
-                with open(yaml_file, "r", encoding="utf-8") as fh:
-                    st.download_button("⬇️ Cantera YAML", fh.read(),
-                                       file_name=dl_name + ".yaml", key="ct_dl")
+                try:
+                    gas = ct.Solution(yaml_file)
+                        st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
+                    with open(yaml_file, "r", encoding="utf-8") as fh:
+                        st.download_button("⬇️ Cantera YAML", fh.read(),
+                                           file_name=dl_name + ".yaml", key="ct_dl")
+                except Exception as e:
+                    st.error(f"Cantera validation failed (often a PLOG rate going negative at some T/P). "
+                             f"Check the PLOG entries of the flagged reaction.\n{e}")
+                    st.stop()
+                
             except Exception as e:
                 st.error(f"Cantera compilation failed: {e}")
