@@ -70,6 +70,7 @@ def page_mechanism_upload():
         st.caption("No mechanism yet. Press ➕ to add one.")
 
     chemins = {}  # {"mech1": [mech_1, therm_1, trans_1], ...}, '' if a file is missing
+    st.session_state["cantera_inputs"] = {}
     for i in range(1, st.session_state["n_mechanisms"] + 1):
         with st.container(border=True):
             c_title, c_name, c_ct = st.columns([2, 3, 1])
@@ -128,7 +129,16 @@ def page_mechanism_upload():
                 continue
             mech_path = os.path.join(upload_dir, f"{name}_ct.mech")
             try:
-                yaml2ck.convert(src, mechanism_path=mech_path,overwrite=True)
+                mech_path = os.path.join(upload_dir, f"{name}_ct.mech")
+                therm_path = os.path.join(upload_dir, f"{name}_ct.therm")
+                trans_path = os.path.join(upload_dir, f"{name}_ct.trans")
+                mech_p, therm_p, trans_p = yaml2ck.convert(
+                src, mechanism_path=mech_path, thermo_path=therm_path,
+                transport_path=trans_path, overwrite=True)
+                entry = st.session_state["mechanism_paths"].setdefault(name, ["", "", ""])
+                entry[0] = str(mech_p) if mech_p else ""
+                entry[1] = str(therm_p) if therm_p else ""
+                entry[2] = str(trans_p) if trans_p else ""
             except ImportError:
                 r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path, "--overwrite"],
                                    capture_output=True, text=True)
