@@ -28,53 +28,57 @@ def page_utility():
 
     # ---------- Partie 2 : conditions sur espèces ----------
     st.markdown("**2. Search species with conditions**")
-    st.caption('Examples: `c > 3`, `"P" in mech.therm[spe].atomic_composition`, `spe.startswith("CH3")`')
+    st.caption('Each condition applies to `mech.therm[spe].atomic_composition`. Example: atom "c", op ">", value 3 → species with more than 3 carbons.')
     mech2 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_spe_mech")]
 
     if "ut_conds" not in st.session_state:
-        st.session_state["ut_conds"] = [{"op": "AND", "cond": ""}]
+        st.session_state["ut_conds"] = [{"op": "AND", "atom": "c", "cmp": ">", "val": 3}]
 
     for i, row in enumerate(st.session_state["ut_conds"]):
-        c_op, c_cond, c_del = st.columns([1, 5, 1])
+        c_op, c_atom, c_cmp, c_val, c_del = st.columns([1, 1, 1, 1, 1])
         with c_op:
             if i > 0:
                 row["op"] = st.selectbox("Op", ["AND", "OR"], key=f"ut_op_{i}")
-        with c_cond:
-            row["cond"] = st.text_input("Condition (spe = current species, mech = model)",
-                                        value=row["cond"], key=f"ut_cond_{i}", label_visibility="collapsed")
+        with c_atom:
+            row["atom"] = st.text_input("Atom", value=row["atom"], key=f"ut_atom_{i}", label_visibility="collapsed").lower()
+        with c_cmp:
+            row["cmp"] = st.selectbox("Comparator", [">", ">=", "<", "<=", "==", "!=", "in", "not in"],
+                                      key=f"ut_cmp_{i}", label_visibility="collapsed")
+        with c_val:
+            if row["cmp"] in ("in", "not in"):
+                st.write("—")
+            else:
+                row["val"] = st.number_input("Value", value=row.get("val", 0), key=f"ut_val_{i}", label_visibility="collapsed")
         with c_del:
             if st.button("🗑️", key=f"ut_del_{i}"):
                 st.session_state["ut_conds"].pop(i)
                 st.rerun()
     if st.button("➕ Add condition", key="ut_add"):
-        st.session_state["ut_conds"].append({"op": "AND", "cond": ""})
+        st.session_state["ut_conds"].append({"op": "AND", "atom": "c", "cmp": ">", "val": 0})
         st.rerun()
 
+    def _check(row, spe):
+        comp = mech2.therm[spe].atomic_composition
+        if row["cmp"] == "in":
+            return row["atom"] in comp
+        if row["cmp"] == "not in":
+            return row["atom"] not in comp
+        n = comp.get(row["atom"], 0)
+        return {">": n > row["val"], ">=": n >= row["val"], "<": n < row["val"],
+                "<=": n <= row["val"], "==": n == row["val"], "!=": n != row["val"]}[row["cmp"]]
+
     if st.button("🔍 Filter species", key="ut_spe_run"):
-        conds = [r for r in st.session_state["ut_conds"] if r["cond"].strip()]
+        conds = st.session_state["ut_conds"]
         matched = []
-        errors = []
         for spe in mech2.spe:
-            try:
-                if not conds:
-                    matched.append(spe)
-                    continue
-                result = _eval_condition(conds[0]["cond"], mech2, spe)
-                for row in conds[1:]:
-                    r = _eval_condition(row["cond"], mech2, spe)
-                    result = (result and r) if row["op"] == "AND" else (result or r)
-                if result:
-                    matched.append(spe)
-            except Exception as e:
-                errors.append(f"`{spe}`: {e}")
+            result = _check(conds[0], spe)
+            for row in conds[1:]:
+                r = _check(row, spe)
+                result = (result and r) if row["op"] == "AND" else (result or r)
+            if result:
+                matched.append(spe)
         st.write(f"**{len(matched)} / {len(mech2.spe)} species match:**")
         st.write(", ".join(matched) if matched else "none")
-        if errors:
-            with st.expander("Evaluation errors"):
-                for e in errors[:20]:
-                    st.write(e)
-    st.divider()
-
     # ---------- Partie 3 : conditions sur réactions (à venir) ----------
     st.markdown("**3. Search reactions with conditions**")
     st.caption("Coming soon.")
