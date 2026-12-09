@@ -18,6 +18,7 @@ from cantera import ck2yaml
 from cantera import yaml2ck
 import subprocess
 
+
 def detect_enc(path, default="utf-8"):
     if not path:
         return default
