@@ -128,29 +128,32 @@ def page_mechanism_upload():
             if not os.path.exists(src):
                 continue
             mech_path = os.path.join(upload_dir, f"{name}_ct.mech")
+            therm_path = os.path.join(upload_dir, f"{name}_ct.therm")
+            trans_path = os.path.join(upload_dir, f"{name}_ct.trans")
             try:
-                mech_path = os.path.join(upload_dir, f"{name}_ct.mech")
-                therm_path = os.path.join(upload_dir, f"{name}_ct.therm")
-                trans_path = os.path.join(upload_dir, f"{name}_ct.trans")
-                mech_p, therm_p, trans_p = yaml2ck.convert(
-                src, mechanism_path=mech_path, thermo_path=therm_path,
-                transport_path=trans_path, overwrite=True)
-                entry = st.session_state["mechanism_paths"].setdefault(name, ["", "", ""])
-                entry[0] = str(mech_p) if mech_p else ""
-                entry[1] = str(therm_p) if therm_p else ""
-                entry[2] = str(trans_p) if trans_p else ""
+                import cantera as ct
+                from cantera import yaml2ck
+                gas = ct.Solution(src)
+                kwargs = dict(mechanism_path=mech_path, thermo_path=therm_path, overwrite=True)
+                if gas.transport_model not in (None, "None", "none"):
+                    kwargs["transport_path"] = trans_path
+                mech_p, therm_p, trans_p = yaml2ck.convert(src, **kwargs)
             except ImportError:
-                r = subprocess.run(["yaml2ck", "--input", src, "--output", mech_path, "--overwrite"],
-                                   capture_output=True, text=True)
+                import subprocess
+                cmd = ["yaml2ck", "--input", src, "--output", mech_path, "--thermo", therm_path, "--overwrite"]
+                r = subprocess.run(cmd, capture_output=True, text=True)
                 if r.returncode != 0:
                     st.error(f"yaml2ck failed for {name}:\n{r.stderr}")
                     continue
-            if os.path.exists(mech_path):
-                entry = st.session_state["mechanism_paths"].setdefault(name, ["", "", ""])
-                entry[0] = mech_path
-                st.success(f"{name}: Cantera → CHEMKIN converted (`{mech_path}`)")
-            else:
-                st.error(f"Conversion produced no file for {name}")
+                mech_p, therm_p, trans_p = mech_path, therm_path, None
+            except Exception as e:
+                st.error(f"Cantera → CHEMKIN failed for {name}: {e}")
+                continue
+            entry = st.session_state["mechanism_paths"].setdefault(name, ["", "", ""])
+            entry[0] = str(mech_p) if mech_p else ""
+            entry[1] = str(therm_p) if therm_p else ""
+            entry[2] = str(trans_p) if trans_p else ""
+            st.success(f"{name}: Cantera → CHEMKIN converted (`{entry[0]}`)")
         for mech_key, paths in chemins.items():
             path_mech, path_therm, path_trans = paths
             if not path_mech and not path_therm and not path_trans:
