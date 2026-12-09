@@ -190,22 +190,14 @@ def page_mechanism_upload():
                 m = models[name]
                 st.write(f"**{name}**: {len(m.spe)} species, {len(m.rea)} reactions")
                 # Transport data info
-                has_trans = bool(getattr(m, "path_trans", ""))
+                has_trans = bool(getattr(m, "path_trans", "")) or bool(getattr(m, "trans", None))
                 if has_trans:
                     trans = getattr(m, "trans", None)
-                    n_trans_spe = len(getattr(trans, "spe", [])) if trans is not None else "?"
-                    st.write(f"🚚 Transport data: **yes** (`{m.path_trans}`), {n_trans_spe} species with transport data")
-                else:
-                    st.write("🚚 Transport data: **no**")
-            else:
-                name = sel[len("extraction: "):]
-                reactions, species, frommech = extractions[name]
-                st.write(f"**{name}**: {len(species)} species, {len(reactions)} reactions")
-                m = models.get(frommech)
-                if m is not None and getattr(m, "path_trans", ""):
-                    trans = getattr(m, "trans", None)
-                    n_trans_spe = len(getattr(trans, "spe", [])) if trans is not None else "?"
-                    st.write(f"🚚 Transport data (from {frommech}): {n_trans_spe} species with transport data")
+                    if isinstance(trans, dict):
+                        n_trans_spe = len(trans)
+                    else:
+                        n_trans_spe = len(getattr(trans, "spe", []))
+                    st.write(f"🚚 Transport data: **yes**, {n_trans_spe} / {len(m.spe)} species with transport data")
                 else:
                     st.write("🚚 Transport data: **no**")
 
