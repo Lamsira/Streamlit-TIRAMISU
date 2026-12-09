@@ -183,16 +183,36 @@ def page_mechanism_upload():
     st.divider()
     st.markdown("**Download mechanism**")
     dl_name = st.selectbox("Mechanism to download", list(models.keys()), key="dl_mech")
-    if st.button("💾 Prepare mechanism file", key="dl_run"):
+    cb, bb = st.columns([1, 2])
+    with cb:
+        do_cantera = st.checkbox("🧪 Also compile with Cantera", key="dl_cantera")
+    with bb:
+        prepare = st.button("💾 Prepare mechanism file", key="dl_run")
+    if prepare:
         true_model = models[dl_name]
         outp = tempfile.mkdtemp() + os.sep
-        new_md = dl_name
-        awm.writing_modified_mechanism(outp, new_md, true_model, verbose=False)
-        files = glob.glob(outp + new_md + "*")
+        awm.writing_modified_mechanism(outp, dl_name, true_model, verbose=False)
+        files = glob.glob(outp + dl_name + "*")
         for f in files:
             with open(f, "r", encoding="utf-8", errors="ignore") as fh:
-                st.download_button(
-                    f"⬇️ {os.path.basename(f)}",
-                    fh.read(),
-                    file_name=os.path.basename(f),
-                    key=f"dl_{os.path.basename(f)}")
+                st.download_button(f"⬇️ {os.path.basename(f)}", fh.read(),
+                                   file_name=os.path.basename(f), key=f"dl_{os.path.basename(f)}")
+        if do_cantera:
+            import subprocess
+            try:
+                yaml_file = outp + dl_name + ".yaml"
+                subprocess.run(["ck2yaml", "--input", outp + dl_name + ".mech",
+                                "--thermo", outp + dl_name + ".therm",
+                                "--transport", outp + dl_name + ".trans",
+                                "--output", yaml_file], check=True, capture_output=True, text=True)
+                import cantera as ct
+                gas = ct.Solution(yaml_file)
+                st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
+                with open(yaml_file, "r", encoding="utf-8") as fh:
+                    st.download_button("⬇️ Cantera YAML", fh.read(), file_name=dl_name + ".yaml", key="ct_dl")
+            except FileNotFoundError:
+                st.error("ck2yaml not found (pip install cantera).")
+            except subprocess.CalledProcessError as e:
+                st.error(f"ck2yaml failed:\n{e.stderr}")
+            except Exception as e:
+                st.error(f"Cantera compilation failed: {e}")
