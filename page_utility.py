@@ -23,7 +23,7 @@ def page_utility():
 
     # ---------- Partie 2 : conditions sur espèces ----------
     st.markdown("**2. Search species with conditions**")
-    st.caption('Each condition applies to each species' atomic composition dictionary. Example: atom "c", op ">", value 3 → species with more than 3 carbons.')
+    st.caption("Each condition applies to each species' atomic composition dictionary. Example: atom 'c', op '>', value 3 → species with more than 3 carbons.")
     mech2 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_spe_mech")]
 
     if "ut_conds" not in st.session_state:
