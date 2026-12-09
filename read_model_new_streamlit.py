@@ -1443,10 +1443,10 @@ class Thermo :
         T,data_cp= self.calc_therm(Thermo.cp)
         T,data_h= self.calc_therm(Thermo.h)
         T,data_s= self.calc_therm(Thermo.s)
-        h_dif=[Thermo.h(self.nasa_list[7:], 298)*1.987*298, Thermo.h(self.nasa_list[7:], 500)*1.987*500, Thermo.h(self.nasa_list[7:], 700)*1.987*700]
-        hf298=Thermo.h(self.nasa_list[7:], 298)*1.987*298
-        s298=Thermo.s(self.nasa_list[7:], 298)*1.987
-        cp_range=[298,500,1000,1500,2000]
+        h_dif=[Thermo.h(self.nasa_list[7:], 298.15)*1.987*298.15, Thermo.h(self.nasa_list[7:], 500)*1.987*500, Thermo.h(self.nasa_list[7:], 700)*1.987*700]
+        hf298=Thermo.h(self.nasa_list[7:], 298.15)*1.987*298.15
+        s298=Thermo.s(self.nasa_list[7:], 298.15)*1.987
+        cp_range=[298.15,500,1000,1500,2000]
         tlimit=self.temp_list[1]
         cp_values=[Thermo.cp(self.nasa_list[7:], x)*1.987 if x<tlimit else Thermo.cp(self.nasa_list[:7], x)*1.987 for x in cp_range]
         true_cp=[x for x in data_cp]
@@ -1478,7 +1478,7 @@ class Thermo :
         T,data_cp= self.calc_therm(Thermo.cp)
         T,data_h= self.calc_therm(Thermo.h)
         T,data_s= self.calc_therm(Thermo.s)
-        h_dif=[Thermo.h(self.nasa_list[7:], 298)*1.987*298, Thermo.h(self.nasa_list[7:], 500)*1.987*500, Thermo.h(self.nasa_list[7:], 700)*1.987*700]
+        h_dif=[Thermo.h(self.nasa_list[7:], 298.15)*1.987*298.15, Thermo.h(self.nasa_list[7:], 500)*1.987*500, Thermo.h(self.nasa_list[7:], 700)*1.987*700]
         
         true_cp=[x*1.987 for x in data_cp]
         true_h=[x*1.987*t for x,t in zip(data_h,T)]
