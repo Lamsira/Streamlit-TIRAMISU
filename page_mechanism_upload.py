@@ -23,7 +23,6 @@ def detect_enc(path, default="utf-8"):
     with open(path, "rb") as f:
         return chardet.detect(f.read())["encoding"] or default
 
-
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
     st.markdown(
