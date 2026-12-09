@@ -38,9 +38,38 @@ def page_mechanism_upload():
     )
     st.divider()
 
-
     upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
     os.makedirs(upload_dir, exist_ok=True)
+
+    # ---- Cantera upload (converted to CHEMKIN, then processed as a normal mechanism) ----
+    with st.container(border=True):
+        st.markdown("**🧪 Cantera file**")
+        use_cantera = st.checkbox("Upload a mechanism in Cantera format (YAML / CTI / XML)", key="up_ct")
+        ct_path = ""
+        if use_cantera:
+            ct_file = st.file_uploader("Cantera file", type=["yaml", "cti", "xml"], key="up_ct_file")
+            if ct_file is not None:
+                try:
+                    src = os.path.join(upload_dir, ct_file.name)
+                    with open(src, "wb") as fh:
+                        fh.write(ct_file.getbuffer())
+                    base = os.path.splitext(src)[0]
+                    try:
+                        from cantera import yaml2ck
+                        yaml2ck.convert(src, out_name=base + ".mech")
+                    except ImportError:
+                        import subprocess
+                        r = subprocess.run(["yaml2ck", "--input", src, "--output", base + ".mech"],
+                                           capture_output=True, text=True)
+                        if r.returncode != 0:
+                            st.error(r.stderr)
+                            ct_path = ""
+                    if ct_path == "" and os.path.exists(base + ".mech"):
+                        ct_path = base + ".mech"
+                        st.success(f"Converted to CHEMKIN: `{base}.mech`")
+                except Exception as e:
+                    st.error(f"Cantera → CHEMKIN conversion failed: {e}")
+                    ct_path = ""
 
     # Number of mechanism containers (starts at 0: nothing shown until "+" is pressed)
     if "n_mechanisms" not in st.session_state:
@@ -62,14 +91,20 @@ def page_mechanism_upload():
         st.caption("No mechanism yet. Press ➕ to add one.")
 
     chemins = {}  # {"mech1": [mech_1, therm_1, trans_1], ...}, '' if a file is missing
+    if ct_path:
+        therm = ct_path.replace(".mech", ".therm")
+        trans = ct_path.replace(".mech", ".trans")
+        chemins["cantera_conv"] = [ct_path,
+                                   therm if os.path.exists(therm) else "",
+                                   trans if os.path.exists(trans) else ""]
+
     for i in range(1, st.session_state["n_mechanisms"] + 1):
         with st.container(border=True):
             c_title, c_name = st.columns([2, 3])
             with c_title:
                 st.markdown(f"**Mechanism {i}**")
             with c_name:
-                mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}",label_visibility="collapsed",)
-            
+                mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}", label_visibility="collapsed")
             paths_i = []
             cols = st.columns(3)
             for col, (kind, label) in zip(cols, [
