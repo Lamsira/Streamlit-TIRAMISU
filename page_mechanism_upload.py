@@ -14,7 +14,6 @@ from tiramisu_common import *
 import os
 import tempfile
 import glob
-import subprocess
 import cantera as ct
 
 def page_mechanism_upload():
@@ -203,21 +202,21 @@ def page_mechanism_upload():
                 st.download_button(f"⬇️ {os.path.basename(f)}", fh.read(),
                                    file_name=os.path.basename(f), key=f"dl_{os.path.basename(f)}")
         if do_cantera:
-            if do_cantera:
+            try:
                 mech_file = outp + dl_name + ".mech"
                 therm_file = outp + dl_name + ".therm"
                 trans_file = outp + dl_name + ".trans"
                 yaml_file = outp + dl_name + ".yaml"
-                cmd = ["ck2yaml", "--input", mech_file, "--thermo", therm_file,
-                       "--output", yaml_file, "--permissive"]
-                if os.path.exists(trans_file):
-                    cmd += ["--transport", trans_file]
-                r = subprocess.run(cmd, capture_output=True, text=True)
-                if r.returncode != 0:
-                    st.error(f"ck2yaml failed (rc={r.returncode}):\n{r.stdout}\n{r.stderr}")
-                else:
-                    import cantera as ct
-                    gas = ct.Solution(yaml_file)
-                    st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
-                    with open(yaml_file) as fh:
-                        st.download_button("⬇️ Cantera YAML", fh.read(), file_name=dl_name + ".yaml", key="ct_dl")
+                ck2yaml.convert_mech(
+                    mech_file,
+                    thermo=therm_file,
+                    transport=trans_file if os.path.exists(trans_file) else None,
+                    output_name=yaml_file,
+                    permissive=True)
+                gas = ct.Solution(yaml_file)
+                st.success(f"Cantera OK: {gas.n_species} species, {gas.n_reactions} reactions.")
+                with open(yaml_file, "r", encoding="utf-8") as fh:
+                    st.download_button("⬇️ Cantera YAML", fh.read(),
+                                       file_name=dl_name + ".yaml", key="ct_dl")
+            except Exception as e:
+                st.error(f"Cantera compilation failed: {e}")
