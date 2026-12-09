@@ -182,10 +182,12 @@ def page_utility():
             if len(matched) > 100:
                 st.caption(f"... and {len(matched) - 100} more")
 
+    # ---------- Partie 4 : données thermo ----------
+    
     st.divider()
     st.markdown("**4. Thermodynamic data of species**")
     st.caption("Pick species from the mechanism, or paste a NASA polynomial (14 coefficients) to add one. "
-               "Plots show H/RT, S/R and G/RT vs temperature; the table gives Hf(298), S(298) and Cp at 298/500/1000/1500/2000 K.")
+               "One plot shows H/RT, G/RT and S/R vs T (S/R on a second axis); the table gives Hf(298), S(298) and Cp at 298/500/1000/1500/2000 K.")
     mech4 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_th_mech")]
 
     if "ut_thermo_extra" not in st.session_state:
@@ -194,21 +196,18 @@ def page_utility():
     sel = st.multiselect("Species", mech4.spe, key="ut_th_sel")
     with st.expander("➕ Add a species from a NASA polynomial"):
         nasa_txt = st.text_area("NASA coefficients (14 numbers, low-T then high-T)", height=120, key="ut_nasa_txt")
-        c1, c2, c3 = st.columns(3)
+        c1, c2 = st.columns(2)
         with c1:
             formula = st.text_input("Brute formula (for the table/mass)", key="ut_nasa_formula")
         with c2:
             t_mid = st.number_input("Middle temperature (K)", value=1000.0, key="ut_nasa_tmid")
-        with c3:
-            t_min, t_max = 200.0, 6000.0
         if st.button("➕ Add NASA species", key="ut_nasa_add"):
             try:
                 coeffs = [float(x) for x in nasa_txt.replace(",", " ").split()]
                 assert len(coeffs) == 14, f"expected 14 coefficients, got {len(coeffs)}"
                 name = (formula or "nasa_species").strip().lower()
-                # parse brute formula into atomic composition
-                comp = {a: int(n) if n else 1 for a, n in _re.findall(r"([a-z]+)(\d*)", formula.lower())} if formula else {}
-                th = Thermo(name, comp, [t_min, t_mid, t_max], coeffs, comment="added via NASA polynomial")
+                comp = {a: int(n) if n else 1 for a, n in re.findall(r"([a-z]+)(\d*)", formula.lower())} if formula else {}
+                th = Thermo(name, comp, [200.0, t_mid, 6000.0], coeffs, comment="added via NASA polynomial")
                 st.session_state["ut_thermo_extra"][name] = th
                 st.success(f"Added {name}.")
             except Exception as e:
@@ -218,32 +217,37 @@ def page_utility():
     thermo_sel.update(st.session_state["ut_thermo_extra"])
     if not thermo_sel:
         st.caption("No species selected.")
-        return  # ou st.stop() si tu préfères bloquer le reste
+    else:
+        # --- construction du DataFrame long ---
+        rows = []
+        for name, th in thermo_sel.items():
+            d = th.plot_data()
+            g_rt = [h - s for h, s in zip(d["h/RT"], d["s/R"])]  # G/RT = H/RT - S/R
+            for T, h, s, g in zip(d["T"], d["h/RT"], d["s/R"], g_rt):
+                rows.append({"T": T, "value": h, "property": "H/RT", "species": name})
+                rows.append({"T": T, "value": s, "property": "S/R", "species": name})
+                rows.append({"T": T, "value": g, "property": "G/RT", "species": name})
+        df = pd.DataFrame(rows)
 
-    # --- plots Altair : H/RT, S/R, G/RT ---
+        # --- un seul graphique : H/RT, G/RT (axe gauche) + S/R (axe droit) ---
+        def _sub(prop):
+            return df[df["property"] == prop].rename(columns={"value": "y"})
 
-    def _sub(prop):
-        d = df[df["property"] == prop].rename(columns={"value": "y"})
-        return d
+        c_h = alt.Chart(_sub("H/RT")).mark_line().encode(
+            x="T:Q", y=alt.Y("y:Q", title="H/RT, G/RT"), color="species:N")
+        c_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
+            x="T:Q", y="y:Q", color="species:N")
+        c_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3], opacity=0.8).encode(
+            x="T:Q", y=alt.Y("y:Q", title="S/R", axis=alt.Axis(titleColor="#D62728")),
+            color=alt.Color("species:N", legend=None))
+        chart = alt.layer(c_h, c_g, c_s).resolve_scale(y="independent").properties(
+            title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
+        st.altair_chart(chart, width="stretch")
 
-    c_h = alt.Chart(_sub("H/RT")).mark_line().encode(
-        x="T:Q",
-        y=alt.Y("y:Q", title="H/RT, G/RT"),
-        color="species:N")
-    c_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
-        x="T:Q", y="y:Q", color="species:N")
-    c_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3], opacity=0.8).encode(
-        x="T:Q",
-        y=alt.Y("y:Q", title="S/R", axis=alt.Axis(titleColor="#D62728")),
-        color=alt.Color("species:N", legend=None))
-    chart = alt.layer(c_h, c_g, c_s).resolve_scale(y="independent").properties(
-        title="H/RT, G/RT (traits pleins/pointillés fins) et S/R (tirets, axe droit) vs T")
-    st.altair_chart(chart, width="stretch")
-
-    # --- tableau Hf298, S298, Cp ---
-    tab = []
-    for name, th in thermo_sel.items():
-        d = th.plot_data()
-        tab.append({"species": name, "Hf(298) [kcal/mol]": round(d["hf298"]/1000, 1), "S(298) [cal/mol/K]": round(d["s298"], 3)}
-                   | {f"Cp({t}K) [cal/mol/K]": round(v, 3) for t, v in zip([298, 500, 1000, 1500, 2000], d["cp_values"])})
-    st.dataframe(pd.DataFrame(tab), width="stretch")
+        # --- tableau Hf298, S298, Cp ---
+        tab = []
+        for name, th in thermo_sel.items():
+            d = th.plot_data()
+            tab.append({"species": name, "Hf(298) [cal/mol]": round(d["hf298"], 1), "S(298) [cal/mol/K]": round(d["s298"], 3)}
+                       | {f"Cp({t}K) [cal/mol/K]": round(v, 3) for t, v in zip([298, 500, 1000, 1500, 2000], d["cp_values"])})
+        st.dataframe(pd.DataFrame(tab), width="stretch")
