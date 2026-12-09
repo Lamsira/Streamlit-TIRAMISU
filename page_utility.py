@@ -33,6 +33,12 @@ def page_utility():
 
     if "ut_conds" not in st.session_state:
         st.session_state["ut_conds"] = [{"op": "AND", "atom": "c", "cmp": ">", "val": 3}]
+        
+    for row in st.session_state["ut_conds"]:
+        row.setdefault("atom", "c")
+        row.setdefault("cmp", ">")
+        row.setdefault("val", 0)
+        row.setdefault("op", "AND")
 
     for i, row in enumerate(st.session_state["ut_conds"]):
         c_op, c_atom, c_cmp, c_val, c_del = st.columns([1, 1, 1, 1, 1])
