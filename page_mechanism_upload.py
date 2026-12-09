@@ -14,7 +14,7 @@ from tiramisu_common import *
 import os
 import tempfile
 import glob
-
+import cantera as ct
 
 def page_mechanism_upload():
     st.title("🍮 TIRAMISU")
