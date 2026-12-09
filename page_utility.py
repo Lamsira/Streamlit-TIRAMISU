@@ -229,21 +229,20 @@ def page_utility():
                 rows.append({"T": T, "value": g, "property": "G/RT", "species": name})
         df = pd.DataFrame(rows)
 
-        def _sub(prop, data=None):
-            d = (data if data is not None else df)
-            return d[d["property"] == prop].rename(columns={"value": prop})
+        def _sub(prop, rename=True):
+            d = df[df["property"] == prop]
+            return d.rename(columns={"value": prop}) if rename else d
 
         overlay = st.checkbox("Overlay all species on one chart", value=True, key="ut_th_overlay")
 
         if overlay:
-            # un seul graphique, toutes espèces superposées
-            c_h = alt.Chart(_sub("H/RT")).mark_line().encode(
+            c_h = alt.Chart(_sub("H/RT", rename=False)).mark_line().encode(
                 x="T:Q",
-                y=alt.Y("H/RT:Q", axis=alt.Axis(title="H/RT, G/RT")),
+                y=alt.Y("value:Q", axis=alt.Axis(title="H/RT, G/RT")),
                 color="species:N")
-            c_g = alt.Chart(_sub("G/RT")).mark_line(strokeDash=[2, 2]).encode(
+            c_g = alt.Chart(_sub("G/RT", rename=False)).mark_line(strokeDash=[2, 2]).encode(
                 x="T:Q",
-                y=alt.Y("G/RT:Q", axis=alt.Axis(title=None)),
+                y=alt.Y("value:Q", axis=alt.Axis(title=None)),
                 color="species:N")
             c_s = alt.Chart(_sub("S/R")).mark_line(strokeDash=[6, 3], opacity=0.8).encode(
                 x="T:Q",
