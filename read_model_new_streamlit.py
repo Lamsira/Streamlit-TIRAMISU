@@ -1356,7 +1356,6 @@ class Thermo :
         #         raw+='Ar'
         return(raw)
     
-    
     def molecular_mass(self) :
         ato=self.atomic_composition
         all_mass={'h': 1.008, 'he': 4.002602, 'li': 6.94, 'be': 9.0121831, 'b': 10.81,
