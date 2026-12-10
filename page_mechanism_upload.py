@@ -36,10 +36,10 @@ def page_mechanism_upload():
         - translate and merge mechanisms, or extract sub-mechanisms;
         - reverse reactions;
         - read NASA polynomials;
-        - generate trasport properties.
+        - generate transport properties.
 
-        *Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
-        « An automatic merging method for large kinetic mechanisms »,
+        *Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
+        « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
         DOI : 10.1016/j.ces.2024.120870*
         """
     )
