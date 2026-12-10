@@ -195,22 +195,32 @@ def page_utility():
         st.session_state["ut_thermo_extra"] = {}
 
     sel = st.multiselect("Species", mech4.spe, key="ut_th_sel")
-    with st.expander("➕ Add a species from a NASA polynomial"):
-        nasa_txt = st.text_area("NASA coefficients (14 numbers, low-T then high-T)", height=120, key="ut_nasa_txt")
-        c1, c2 = st.columns(2)
-        with c1:
-            formula = st.text_input("Brute formula (for the table/mass)", key="ut_nasa_formula")
-        with c2:
-            t_mid = st.number_input("Middle temperature (K)", value=1000.0, key="ut_nasa_tmid")
+    with st.expander("➕ Add a species from a NASA polynomial (CHEMKIN format)"):
+        nasa_txt = st.text_area("Paste the 3 NASA lines of one species (as in a .thm file)", height=110, key="ut_nasa_txt")
         if st.button("➕ Add NASA species", key="ut_nasa_add"):
             try:
-                coeffs = [float(x) for x in nasa_txt.replace(",", " ").split()]
+                lines = [ln for ln in nasa_txt.splitlines() if ln.strip()]
+                assert len(lines) >= 3, f"expected at least 3 lines, got {len(lines)}"
+                name = lines[0][:24].strip().split()[0].lower()
+                # formule cachée cols 24:44
+                hidden = re.sub(r"\.", " ", lines[0][24:44])
+                comp = {}
+                for chunk in [hidden[x:x+5] for x in range(0, len(hidden), 5)]:
+                    parts = chunk.split()
+                    if parts and parts[0].isalpha():
+                        comp[parts[0].lower()] = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 1
+                # températures : derniers champs des colonnes 45:55, 55:65, 65:73
+                temps = sorted(float(lines[0][c:c+10].strip().split()[-1]) for c in (45, 55, 65))
+                if len(temps) == 2:
+                    temps.append(temps[1])  # ou valeur par défaut
+                coeffs = []
+                for i, width in enumerate((75, 75, 60)):
+                    ln = re.sub("e 0", "e+0", lines[i+1][:width])
+                    coeffs += [float(ln[x:x+15]) for x in range(0, len(ln), 15)]
                 assert len(coeffs) == 14, f"expected 14 coefficients, got {len(coeffs)}"
-                name = (formula or "nasa_species").strip().lower()
-                comp = {a: int(n) if n else 1 for a, n in re.findall(r"([a-z]+)(\d*)", formula.lower())} if formula else {}
-                th = Thermo(name, comp, [200.0, t_mid, 6000.0], coeffs, comment="added via NASA polynomial")
+                th = Thermo(name, comp, temps, coeffs, comment="added via NASA polynomial")
                 st.session_state["ut_thermo_extra"][name] = th
-                st.success(f"Added {name}.")
+                st.success(f"Added {name} (T: {temps}).")
             except Exception as e:
                 st.error(f"Could not parse NASA polynomial: {e}")
 
