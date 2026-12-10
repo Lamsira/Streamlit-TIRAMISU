@@ -205,7 +205,7 @@ def page_translation():
     """
     <style>
     [data-testid="stContainer"] {
-        border-width: 3px !important;
+        border-width: 5px !important;
         border-color: #888 !important;
     }
     </style>
