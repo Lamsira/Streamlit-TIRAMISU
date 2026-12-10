@@ -205,7 +205,7 @@ def page_translation():
     """
     <style>
     .st-key-mon_cadre {
-        border: 4px solid #ff4b4b;
+        border: 40px solid #ff4b4b;
         border-radius: 10px;
         padding: 15px;
     }
