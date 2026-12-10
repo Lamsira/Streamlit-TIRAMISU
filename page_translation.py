@@ -190,7 +190,7 @@ def page_translation():
     # --- Translate button + Reset button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
-        translate_clicked = st.button("🔀 Translate")
+        translate_clicked = st.button("🔀 Translate", help="test")
     with col_reset:
         reset_clicked = st.button("🔄 Reset")
     with col_chk:
@@ -251,14 +251,14 @@ def page_translation():
                 # completed groups become a collapsed expander when the checkbox is on
                 use_expander = all_done and collapse_done
                 if use_expander:
-                    ctx = st.expander(f"✅ atomic composition: `{name}` (done)", expanded=False)
+                    ctx = st.expander(f"✅ Isomer group atomic composition: `{name}` (done)", expanded=False)
                 else:
                     ctx = st.container(border=True)
                 with ctx:
                     if not use_expander:
                         st.markdown(
                             f'<div style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
-                            f"atomic composition: <code>{name}</code></div>",
+                            f"Isomer group atomic composition: <code>{name}</code></div>",
                             unsafe_allow_html=True,
                         )
                     col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
