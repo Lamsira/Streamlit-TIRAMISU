@@ -114,6 +114,17 @@ def parse_translation_file(uploaded):
 
 def page_translation():
     st.markdown(
+    """
+    <style>
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        border-width: 3px !important;
+        border-color: #2e86c1 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+    )
+    st.markdown(
     "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
     unsafe_allow_html=True
     )
@@ -199,20 +210,8 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**2 Translations are grouped per isomer group.**""",
+    st.markdown("""**3 Translations are grouped per isomer group.**""",
         )
-    st.markdown(
-    """
-    <style>
-    .st-key-mon_cadre {
-        border: 40px solid #ff4b4b;
-        border-radius: 10px;
-        padding: 15px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True
-    )
     if reset_clicked:
         # clear previous translation choices (keep the mechanism selectors / max_perm inputs)
         keep = {"trans_from", "trans_to", "trans_max_perm"}
