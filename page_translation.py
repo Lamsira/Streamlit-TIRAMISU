@@ -204,9 +204,10 @@ def page_translation():
     st.markdown(
     """
     <style>
-    [data-testid="stContainer"] {
-        border-width: 5px !important;
-        border-color: #888 !important;
+    div[data-testid="stContainer"][style*="border"] {
+        border-width: 3px !important;
+        border-style: solid !important;
+        border-color: #888888 !important;
     }
     </style>
     """,
