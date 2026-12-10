@@ -35,12 +35,12 @@ pg = st.navigation(
         "Principal": [
             st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
             st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
-            st.Page(pe.page_extraction, title="Mechanism extraction", icon="🧩"),
+            st.Page(pe.page_extraction, title="Sub-mechanism extraction", icon="🧩"),
             st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
-            st.Page(prr.page_reverse_rate, title="Reverse rate constant", icon="🔁"),
-            st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostic", icon="🧪"),
-            st.Page(pgt.page_generate_transport, title="Generate transport", icon="🧊"),
-            st.Page(pu.page_utility, title="Utility", icon="🛠️")],
+            st.Page(prr.page_reverse_rate, title="Reverse reactions", icon="🔁"),
+            st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostics", icon="🧪"),
+            st.Page(pgt.page_generate_transport, title="Generate transport properties", icon="🧊"),
+            st.Page(pu.page_utility, title="Utility tools", icon="🛠️")],
     }
 )
 
