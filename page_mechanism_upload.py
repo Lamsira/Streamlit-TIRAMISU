@@ -43,7 +43,7 @@ def page_mechanism_upload():
     « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
     DOI : 10.1016/j.ces.2024.120870</i></p>
     </div>
-    """,
+    """,)
     st.divider()
 
     
