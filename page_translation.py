@@ -201,6 +201,17 @@ def page_translation():
         )
     st.markdown("""**Translations are grouped per isomer group.**""",
         )
+    st.markdown(
+    """
+    <style>
+    [data-testid="stContainer"] {
+        border-width: 3px !important;
+        border-color: #888 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+    )
     if reset_clicked:
         # clear previous translation choices (keep the mechanism selectors / max_perm inputs)
         keep = {"trans_from", "trans_to", "trans_max_perm"}
