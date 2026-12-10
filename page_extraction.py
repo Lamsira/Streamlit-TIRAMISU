@@ -12,6 +12,10 @@ import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 
 def page_extraction():
+    st.markdown(
+    "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
+    unsafe_allow_html=True
+    )
     st.title("🧩 Sub-mechanism extraction")
     st.markdown(
         """
