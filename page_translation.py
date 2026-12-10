@@ -199,15 +199,15 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**1 Translations are grouped per isomer group.**""",
+    st.markdown("""**2 Translations are grouped per isomer group.**""",
         )
     st.markdown(
     """
     <style>
-    div[data-testid="stContainer"][style*="border"] {
-        border-width: 30px !important;
-        border-style: solid !important;
-        border-color: #888888 !important;
+    .st-key-mon_cadre {
+        border: 4px solid #ff4b4b;
+        border-radius: 10px;
+        padding: 15px;
     }
     </style>
     """,
