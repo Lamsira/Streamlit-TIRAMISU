@@ -26,23 +26,25 @@ def detect_enc(path, default="utf-8"):
         return chardet.detect(f.read())["encoding"] or default
 
 def page_mechanism_upload():
+    st.markdown(
+    "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
+    unsafe_allow_html=True
+    )
     st.title("🍮 TIRAMISU")
     st.markdown(
     """
-    <div style='text-align: justify;'>
-    <p>Welcome to <b>TIRAMISU</b>, an application for handling
-    combustion kinetic mechanisms (only support CHEMKIN and Cantera (yaml) format).</p>
-    <p>It allows you to:</p>
-    <ul>
-    <li>translate and merge mechanisms, or extract sub-mechanisms;</li>
-    <li>reverse reactions;</li>
-    <li>read NASA polynomials;</li>
-    <li>generate transport properties.</li>
-    </ul>
-    <p><i>Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
+    Welcome to **TIRAMISU**, an application for handling
+    combustion kinetic mechanisms (only support CHEMKIN format).
+    
+    It allows you to:
+    \- translate and merge mechanisms, or extract sub-mechanisms;
+    \- reverse reactions;
+    \- read NASA polynomials;
+    \- generate transport properties.
+    
+    *Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
     « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
-    DOI : 10.1016/j.ces.2024.120870</i></p>
-    </div>
+    [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
     """,
     unsafe_allow_html=True)
     st.divider()
