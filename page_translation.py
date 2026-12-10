@@ -211,7 +211,7 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**3 Translations are grouped per isomer group.**""",
+    st.markdown("""**7 Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
         # clear previous translation choices (keep the mechanism selectors / max_perm inputs)
