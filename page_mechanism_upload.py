@@ -85,12 +85,12 @@ def page_mechanism_upload():
             with c_name:
                 mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}", label_visibility="collapsed")
             with c_ct:
-                is_ct = st.checkbox("🧪 Cantera", key=f"ct_{i}")
+                is_ct = st.checkbox("🧪 Cantera", key=f"ct_{i}", help="Cantera mechanisms are first converted to CHEMKIN format with Cantera's yaml2ck, then read by TIRAMISU.")
 
             paths_i = []
             if is_ct:
                 # Cantera file stored as-is; conversion to CHEMKIN happens only at Process time
-                uploaded = st.file_uploader("Cantera file (YAML / CTI / XML)", type=["yaml", "cti", "xml"], key=f"upload_ct_{i}")
+                uploaded = st.file_uploader("Cantera file (YAML)", type=["yaml"], key=f"upload_ct_{i}")
                 if uploaded is not None:
                     chemin = os.path.join(upload_dir, uploaded.name)
                     with open(chemin, "wb") as f:
