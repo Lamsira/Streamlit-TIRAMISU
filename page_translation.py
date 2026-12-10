@@ -173,9 +173,7 @@ def page_translation():
                 max_perm = 10000
         with col_to:
             mech_to = st.selectbox("To mechanism", list(models.keys()), key="trans_to")
-    st.divider()
-    st.markdown("""Translations are grouped per isomer group.""",
-            )
+
     # --- Optional: upload a previous translation file to preset the defaults ---
     uploaded_trans = st.file_uploader(
         "Upload a translation file (.txt) to preset the translations",
@@ -189,7 +187,7 @@ def page_translation():
         help="Apply the uploaded file as default translations/statuses. Uncheck to ignore it.",
     )
     user_presets = parse_translation_file(uploaded_trans) if (uploaded_trans is not None and use_presets) else {}
-
+    
     # --- Translate button + Reset button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
@@ -201,6 +199,8 @@ def page_translation():
             "Collapse completed groups",
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
+        )
+    st.markdown("""**Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
         # clear previous translation choices (keep the mechanism selectors / max_perm inputs)
