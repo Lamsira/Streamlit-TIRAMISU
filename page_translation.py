@@ -131,8 +131,8 @@ def page_translation():
         the species in both mechanisms. Further details about the translation methods can be found in the publication below.
         
         *Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
-        « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
-        DOI : 10.1016/j.ces.2024.120870*
+        « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.  
+        [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
         """
     )
     st.divider()
