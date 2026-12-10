@@ -3,7 +3,7 @@ import re
 import pandas as pd
 import altair as alt
 import re as _re
-
+from read_model_new_streamlit import Thermo
 def _iso_comp(iso):
     # "c1h2o1" -> {"c": 1, "h": 2, "o": 1}
     return {a: int(n) if n else 1 for a, n in re.findall(r"([a-z]+)(\d*)", str(iso))}
