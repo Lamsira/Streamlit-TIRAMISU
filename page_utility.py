@@ -246,6 +246,25 @@ def page_utility():
                 color="species:N",
                 strokeDash=alt.StrokeDash("property:N", legend=alt.Legend(title="property")))
 
+        def _hg(data):
+            # H/RT et G/RT ensemble : même champ "value" -> un seul axe (gauche)
+            d = data[data["property"] != "S/R"]
+            return alt.Chart(d).mark_line().encode(
+                x="T:Q",
+                y=alt.Y("value:Q", axis=alt.Axis(title="H/RT, G/RT")),
+                color="species:N",
+                strokeDash=alt.StrokeDash("property:N", legend=alt.Legend(title="property")))
+
+        def _s(data):
+            # S/R seul : champ "SR" -> axe indépendant (droite)
+            d = data[data["property"] == "S/R"].rename(columns={"value": "SR"})
+            return alt.Chart(d).mark_line(strokeDash=[6, 3]).encode(
+                x="T:Q",
+                y=alt.Y("SR:Q", axis=alt.Axis(title="S/R", orient="right",
+                                              titleColor="#D62728", labelColor="#D62728")),
+                color="species:N")
+
+        
         if overlay:
             chart = alt.layer(_hg(df), _s(df)).resolve_scale(y="independent").properties(
                 title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
