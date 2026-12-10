@@ -191,7 +191,7 @@ def page_translation():
     # --- Translate button + Reset button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
-        translate_clicked = st.button("🔀 Translate", help="test")
+        translate_clicked = st.button("🔀 Translate")
     with col_reset:
         reset_clicked = st.button("🔄 Reset")
     with col_chk:
