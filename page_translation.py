@@ -116,9 +116,10 @@ def page_translation():
     st.markdown(
     """
     <style>
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        border-width: 3px !important;
-        border-color: #2e86c1 !important;
+    /* Cible le conteneur et ses enfants directs ayant une bordure */
+    [data-testid="stVerticalBlockBorderWrapper"] > div {
+        border: 4px solid #ff4b4b !important;
+        border-radius: 10px !important;
     }
     </style>
     """,
