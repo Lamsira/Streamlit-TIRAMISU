@@ -19,12 +19,13 @@ def page_extraction():
     st.title("🧩 Sub-mechanism extraction")
     st.markdown(
         """
-        **Extract species from one mechanism into another.**
+        **Extract species sub-mechanism from one mechanism into another.**
 
         Pick a source mechanism, build the list of species to extract
         (dropdown and ➕, manual entry, remove with ➖), optionally list species
-        to exclude, choose the target mechanism (model2) and the maximum
-        recursion depth, then press Extract.
+        to exclude, choose the target mechanism and the maximum
+        recursion depth, then press Extract. If you have no specific target mechanism, use at least the C$_0$–C$_2$ core of
+        the mechanism you are extracting from as the target, to avoid pulling in every reaction involving core species (H, OH, etc.).
         """
     )
     st.divider()
