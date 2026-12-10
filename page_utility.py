@@ -246,23 +246,14 @@ def page_utility():
                 color="species:N",
                 strokeDash=alt.StrokeDash("property:N", legend=alt.Legend(title="property")))
 
-        if overlay:
-            chart = alt.layer(
-                _layer("H/RT", [], df),
-                _layer("G/RT", [2, 2], df),
-                _layer("S/R", [6, 3], df),
-            ).resolve_scale(y="independent").properties(
+      if overlay:
+            chart = alt.layer(_hg(df), _s(df)).resolve_scale(y="independent").properties(
                 title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
             st.altair_chart(chart, width="stretch")
         else:
-            # un graphique par espèce
             for name in thermo_sel:
                 df_sp = df[df["species"] == name]
-                chart_sp = alt.layer(
-                    _layer("H/RT", [], df_sp),
-                    _layer("G/RT", [2, 2], df_sp),
-                    _layer("S/R", [6, 3], df_sp),
-                ).resolve_scale(y="independent").properties(title=name)
+                chart_sp = alt.layer(_hg(df_sp), _s(df_sp)).resolve_scale(y="independent").properties(title=name)
                 st.altair_chart(chart_sp, width="stretch")
 
         # --- tableau Hf298.15, S298.15, Cp ---
