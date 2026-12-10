@@ -144,7 +144,7 @@ def page_translation():
 
     # --- Bar like on the home page: pick a source mechanism, an arrow, a target mechanism ---
     with st.container(border=True):
-        col_from, col_arrow, col_to = st.columns([3, 1, 3])
+        col_from, col_arrow, col_to = st.columns([2, 2, 2])
         with col_from:
             mech_from = st.selectbox("From mechanism", list(models.keys()), key="trans_from")
         with col_arrow:
