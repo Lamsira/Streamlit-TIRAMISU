@@ -79,7 +79,7 @@ def page_mechanism_upload():
     st.session_state["cantera_inputs"] = {}
     for i in range(1, st.session_state["n_mechanisms"] + 1):
         with st.container(border=True):
-            c_title, c_name1,c_name2, c_ct = st.columns([2, 1, 3, 1])
+            c_title, c_name1,c_name2, c_ct = st.columns([6, 1, 9, 3])
             with c_title:
                 st.markdown(f"**Mechanism {i}**")
             with c_name1: 
