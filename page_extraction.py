@@ -26,6 +26,11 @@ def page_extraction():
         to exclude, choose the target mechanism and the maximum
         recursion depth, then press Extract. If you have no specific target mechanism, use at least the C$_0$–C$_2$ core of
         the mechanism you are extracting from as the target, to avoid pulling in every reaction involving core species (H, OH, etc.).
+        The sub-mechanism extraction method is described in the publication below.
+
+        *Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
+        « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
+        DOI : 10.1016/j.ces.2024.120870*
         """
     )
     st.divider()
