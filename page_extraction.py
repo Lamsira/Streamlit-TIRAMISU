@@ -12,7 +12,7 @@ import add_and_write_mechanism_streamlit as awm
 from tiramisu_common import *
 
 def page_extraction():
-    st.title("🧩 Mechanism extraction and merging")
+    st.title("🧩 Sub-mechanism extraction")
     st.markdown(
         """
         **Extract species from one mechanism into another.**
