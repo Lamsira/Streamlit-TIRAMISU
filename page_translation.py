@@ -137,12 +137,12 @@ def page_translation():
         """
     )
     st.divider()
-
+    
     models = st.session_state.get("models", {})
     if not models:
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
         return
-
+    
     # --- Bar like on the home page: pick a source mechanism, an arrow, a target mechanism ---
     with st.container(border=True):
         col_from, col_arrow, col_to = st.columns([2, 2, 2])
@@ -173,7 +173,9 @@ def page_translation():
                 max_perm = 10000
         with col_to:
             mech_to = st.selectbox("To mechanism", list(models.keys()), key="trans_to")
-
+    st.divider()
+    st.markdown("""Translations are grouped per isomer group.""",
+            )
     # --- Optional: upload a previous translation file to preset the defaults ---
     uploaded_trans = st.file_uploader(
         "Upload a translation file (.txt) to preset the translations",
