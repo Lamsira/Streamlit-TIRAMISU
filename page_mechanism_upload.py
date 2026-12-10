@@ -79,10 +79,12 @@ def page_mechanism_upload():
     st.session_state["cantera_inputs"] = {}
     for i in range(1, st.session_state["n_mechanisms"] + 1):
         with st.container(border=True):
-            c_title, c_name, c_ct = st.columns([2, 3, 1])
+            c_title, c_name1,c_name2, c_ct = st.columns([2, 1, 3, 1])
             with c_title:
                 st.markdown(f"**Mechanism {i}**")
-            with c_name:
+            with c_name1: 
+                st.markdown(f"**Name:**")
+            with c_name2:
                 mech_name = st.text_input("Mechanism name", value=f"mech{i}", key=f"name_{i}", label_visibility="collapsed")
             with c_ct:
                 is_ct = st.checkbox("🧪 Cantera", key=f"ct_{i}", help="Cantera mechanisms are first converted to CHEMKIN format with Cantera's yaml2ck, then read by TIRAMISU.")
