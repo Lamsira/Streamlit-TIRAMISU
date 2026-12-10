@@ -161,8 +161,10 @@ def page_translation():
             # free text input: no +/- steppers, accepts scientific notation (1e15)
             raw = st.text_input(
                 "Maximum number of permutations",
-                key="trans_max_perm",
-            )
+                key="trans_max_perm",help = """Maximum number of permutations allowed for translation method 2 (best permutation of the whole isomer group, see ref).
+                    The number of permutations grows factorially with the size of the isomer group, so method 2 is skipped above this threshold. 
+                    Raising this value does not change how many translations are done automatically, but gives more suggestions in the assisted manual step, at the cost of computation time."""
+                )
             try:
                 max_perm = int(float(raw))
             except ValueError:
