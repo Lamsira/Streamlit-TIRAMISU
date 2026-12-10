@@ -113,6 +113,10 @@ def parse_translation_file(uploaded):
     return presets
 
 def page_translation():
+    st.markdown(
+    "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
+    unsafe_allow_html=True
+    )
     st.title("🔀 Translation")
     st.markdown(
         """
