@@ -296,7 +296,7 @@ def page_translation():
                         with col_sel:
                             st.selectbox(
                                 f"Translation of {sub_group}",
-                                [" "] + list(iso_groups.model2_species) + [RESET_LABEL],
+                                ["no translation"] + list(iso_groups.model2_species) + [RESET_LABEL],
                                 key=f"trans_{name}_{sub_group}",
                                 label_visibility="collapsed",
                                 index=index_default_translation,
@@ -447,6 +447,8 @@ def page_translation():
                     key = f"status_{name}_{sg}"
                     status = st.session_state.get(key, STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]])
                     choice = st.session_state.get(f"trans_{name}_{sg}", " ")
+                    if choice == "no translation" :
+                        choice = ""
                     sg = str(sg)
                     if status == "Remove species":
                         translation_dict[sg] = "*to_remove*"
