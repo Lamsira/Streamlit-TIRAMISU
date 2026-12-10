@@ -112,7 +112,12 @@ def page_mechanism_upload():
                 ]):
                     with col:
                         name = f"{kind}_{i}"
-                        uploaded = st.file_uploader(label, key=f"upload_{name}")
+                        if kind != "mech" :
+                            help="Gas transport data file file is not mandatory." if kind == "trans" else "Thermodynamics data file is not mandatory if thermodynamics data are in the gas-phase kinetics file."
+                            uploaded = st.file_uploader(label, key=f"upload_{name}", help=help)
+                        else :
+                            uploaded = st.file_uploader(label, key=f"upload_{name}")
+
                         if uploaded is not None:
                             chemin = os.path.join(upload_dir, uploaded.name)
                             with open(chemin, "wb") as f:
