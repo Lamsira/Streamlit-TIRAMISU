@@ -34,7 +34,7 @@ def page_mechanism_upload():
     st.markdown(
     """
     Welcome to **TIRAMISU**, an application for handling
-    combustion kinetic mechanisms (only support CHEMKIN format).
+    combustion kinetic mechanisms (only support CHEMKIN or Cantera (yaml) format).
     
     It allows you to:  
     - translate and merge mechanisms, or extract sub-mechanisms;  
