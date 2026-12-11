@@ -265,12 +265,7 @@ def page_translation():
                         statuses.append(STATUS_OPTIONS[conf])
                 all_done = all(s in DONE_STATUSES for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
-                st.markdown(
-                    f'<div class="{"grp-done" if all_done else "grp-todo"}" '
-                    f'style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
-                    f"Isomer group atomic composition: <code>{name}</code></div>",
-                    unsafe_allow_html=True,
-                )
+=
                 use_expander = all_done and collapse_done
                 if use_expander:
                     ctx = st.expander(f"✅ Isomer group atomic composition: `{name}` (done)", expanded=False)
