@@ -407,7 +407,7 @@ def page_translation():
                         df2 = pd.DataFrame(rows2).rename(columns={"species": "sp2"})
                         df1["model"] = "Species 1"
                         df2["model"] = "Species 2"
-                        line_scale = alt.Scale(domain=["Species 1", "Species 2"], range=[[], [5, 5]])
+                        line_scale = alt.Scale(domain=["Species 1", "Species 2"], range=[[], [3, 3]])
                         # one scale PER MODEL (own domain) so the two legends stay separate;
                         # the palette offset above keeps the colors continuous across models
                         enc1 = dict(
