@@ -32,7 +32,7 @@ def page_mechanism_upload():
     )
     col_logo, col_title = st.columns([1, 6])
     with col_logo:
-        st.image("png/tiramisu_transparent.png", width=140)
+        st.image("png/tiramisu_transparent.png", width=280)
     with col_title:
         st.title("TIRAMISU")
     #st.title("🍮 TIRAMISU")
