@@ -14,6 +14,8 @@ import io, zipfile
 
 def page_merging():
     st.title("🤝 Mechanism merging")
+    st.warning(
+            f"It is higly advised to merge a mechanism with a translated mechanism, or a mechanism with strictly the same naming convention.")
     models = st.session_state.get("models", {})
     extractions = st.session_state.get("extractions", {})
     if not models:
