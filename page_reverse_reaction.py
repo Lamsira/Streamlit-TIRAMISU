@@ -356,7 +356,7 @@ def page_reverse_rate():
                 st.subheader(reac_key)
                 _show_results(shared_T, results)
                 st.code(format_reverse_reaction(reac_key, results), language="text")
-                rr_results = st.session_state.get("rr_results", {})
+        rr_results = st.session_state.get("rr_results", {})
         if rr_results:
             lines = []
             for r in selected:
