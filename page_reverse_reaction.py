@@ -165,8 +165,8 @@ def _show_results(shared_T, results):
     for res in results:
         name = f"P={res['P']}" if res["P"] else "k_rev"
         for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
-            rows.append({"T": T, "k": kr, "série": name, "type": "data"})
-            rows.append({"T": T, "k": kf, "série": name, "type": "fit"})
+            rows.append({"T": T, "k": kr, "Set": name, "type": "data"})
+            rows.append({"T": T, "k": kf, "Set": name, "type": "fit"})
     df = pd.DataFrame(rows)
     chart = alt.Chart(df).mark_line().encode(
     x="T:Q",
