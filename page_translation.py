@@ -116,7 +116,7 @@ def page_translation():
     st.markdown(
     """
     <style>
-    /* Cible le conteneur et ses enfants directs ayant une bordure */
+    [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stVerticalBlockBorderWrapper"] > div {
         border: 4px solid #ff4b4b !important;
         border-radius: 10px !important;
@@ -378,11 +378,11 @@ def page_translation():
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
                     col_check1, col_check2, col_chart = st.columns([1, 1, 4])
                     with col_check1:
-                        st.markdown("**Species 1**")
+                        st.markdown("**Species to translate**")
                         for sp in iso_groups.model1_species:
                             st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}_1")
                     with col_check2:
-                        st.markdown("**Species 2**")
+                        st.markdown("**Translations**")
                         for sp in iso_groups.model2_species:
                             st.checkbox(sp.species, value=True, key=f"chk_{name}_{sp.species}_2")
                     with col_chart:
@@ -405,16 +405,16 @@ def page_translation():
                                         rows.append({"T": t, "G/RT": gv, "species": sp.species})
                         df1 = pd.DataFrame(rows1).rename(columns={"species": "sp1"})
                         df2 = pd.DataFrame(rows2).rename(columns={"species": "sp2"})
-                        df1["model"] = "Species 1"
-                        df2["model"] = "Species 2"
-                        line_scale = alt.Scale(domain=["Species 1", "Species 2"], range=[[], [3, 3]])
+                        df1["model"] = "Species to translate"
+                        df2["model"] = "Translations"
+                        line_scale = alt.Scale(domain=["Species to translate", "Translations"], range=[[], [3, 3]])
                         # one scale PER MODEL (own domain) so the two legends stay separate;
                         # the palette offset above keeps the colors continuous across models
                         enc1 = dict(
                             x=alt.X("T:Q", title="T (K)"), y="G/RT:Q",
                             color=alt.Color("sp1:N",
                                             scale=alt.Scale(domain=list(color_of1.keys()), range=list(color_of1.values())),
-                                            legend=alt.Legend(title="Species 1", orient="right")),
+                                            legend=alt.Legend(title="Species to translate", orient="right")),
                             strokeDash=alt.StrokeDash("model:N", scale=line_scale, legend=alt.Legend(title="Line", orient="right")),
                             tooltip=["sp1:N", "T:Q", "G/RT:Q"],
                         )
@@ -422,7 +422,7 @@ def page_translation():
                             x="T:Q", y="G/RT:Q",
                             color=alt.Color("sp2:N",
                                             scale=alt.Scale(domain=list(color_of2.keys()), range=list(color_of2.values())),
-                                            legend=alt.Legend(title="Species 2", orient="right")),
+                                            legend=alt.Legend(title="Translations", orient="right")),
                             strokeDash=alt.StrokeDash("model:N", scale=line_scale, legend=None),  # légende déjà affichée par la couche 1
                             tooltip=["sp2:N", "T:Q", "G/RT:Q"],
                         )
