@@ -307,7 +307,16 @@ def page_reverse_rate():
 
     # matching reactions, refreshed on every widget change (no search button)
     with st.container(border=True):
-        st.markdown("**Matching reactions**")
+        c_title, c_btn = st.columns([1, 4])
+        with c_title:
+            st.markdown("**Matching reactions**")
+        with c_btn:
+            if st.button("➕ Add ALL reactions of this mechanism", key="rr_add_all"):
+                sel = st.session_state.setdefault("rr_selected", [])
+                for r in model.rea:
+                    if r not in sel:
+                        sel.append(r)
+        #st.markdown("**Matching reactions**")
         if not list1:
             st.caption("Select at least one species in list 1.")
             matches = []
@@ -326,11 +335,7 @@ def page_reverse_rate():
                     matches.append(r)
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
-            if st.button("➕ Add ALL reactions of this mechanism", key="rr_add_all"):
-                sel = st.session_state.setdefault("rr_selected", [])
-                for r in model.rea:
-                    if r not in sel:
-                        sel.append(r)
+            
 
     st.divider()
     selected = st.session_state.get("rr_selected", [])
