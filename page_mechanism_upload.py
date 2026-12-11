@@ -30,7 +30,12 @@ def page_mechanism_upload():
     "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
     unsafe_allow_html=True
     )
-    st.title("🍮 TIRAMISU")
+    col_logo, col_title = st.columns([1, 6])
+    with col_logo:
+        st.image("p^ng/tiramisu_transparent.png", width=70)
+    with col_title:
+        st.title("TIRAMISU")
+    #st.title("🍮 TIRAMISU")
     st.markdown(
     """
     Welcome to **TIRAMISU**, an application for handling
