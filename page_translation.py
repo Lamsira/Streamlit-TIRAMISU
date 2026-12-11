@@ -114,21 +114,7 @@ def parse_translation_file(uploaded):
 
 def page_translation():
     # thick border on every bordered container (top bar + isomer groups)
-    st.markdown(
-    """
-    <style>
-    div.stVerticalBlock.st-emotion-cache-11mifpt,
-    div.stVerticalBlock[style*="border"],
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        border-width: 4px !important;
-        border-style: solid !important;
-        border-color: #ff4b4b !important;
-        border-radius: 10px !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-    )
+
     st.markdown(
         "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
         unsafe_allow_html=True
@@ -188,7 +174,21 @@ def page_translation():
                 max_perm = 10000
         with col_to:
             mech_to = st.selectbox("To mechanism", list(models.keys()), key="trans_to")
-
+    st.markdown(
+    """
+    <style>
+    div.stVerticalBlock.st-emotion-cache-11mifpt,
+    div.stVerticalBlock[style*="border"],
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-width: 4px !important;
+        border-style: solid !important;
+        border-color: #ff4b4b !important;
+        border-radius: 10px !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+    )
     # --- Optional: upload a previous translation file to preset the defaults ---
     uploaded_trans = st.file_uploader(
         "Upload a translation file (.txt) to preset the translations",
