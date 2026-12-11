@@ -211,7 +211,7 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**7 Translations are grouped per isomer group.**""",
+    st.markdown("""**Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
         # clear previous translation choices (keep the mechanism selectors / max_perm inputs)
@@ -405,25 +405,25 @@ def page_translation():
                                         rows.append({"T": t, "G/RT": gv, "species": sp.species})
                         df1 = pd.DataFrame(rows1).rename(columns={"species": "sp1"})
                         df2 = pd.DataFrame(rows2).rename(columns={"species": "sp2"})
-
+                        df1["model"] = "Species 1"
+                        df2["model"] = "Species 2"
+                        line_scale = alt.Scale(domain=["Species 1", "Species 2"], range=[[], [5, 5]])
                         # one scale PER MODEL (own domain) so the two legends stay separate;
                         # the palette offset above keeps the colors continuous across models
                         enc1 = dict(
                             x=alt.X("T:Q", title="T (K)"), y="G/RT:Q",
-                            color=alt.Color(
-                                "sp1:N",
-                                scale=alt.Scale(domain=list(color_of1.keys()), range=list(color_of1.values())),
-                                legend=alt.Legend(title="Species 1", orient="right"),
-                            ),
+                            color=alt.Color("sp1:N",
+                                            scale=alt.Scale(domain=list(color_of1.keys()), range=list(color_of1.values())),
+                                            legend=alt.Legend(title="Species 1", orient="right")),
+                            strokeDash=alt.StrokeDash("model:N", scale=line_scale, legend=alt.Legend(title="Line", orient="right")),
                             tooltip=["sp1:N", "T:Q", "G/RT:Q"],
                         )
                         enc2 = dict(
                             x="T:Q", y="G/RT:Q",
-                            color=alt.Color(
-                                "sp2:N",
-                                scale=alt.Scale(domain=list(color_of2.keys()), range=list(color_of2.values())),
-                                legend=alt.Legend(title="Species 2", orient="right"),
-                            ),
+                            color=alt.Color("sp2:N",
+                                            scale=alt.Scale(domain=list(color_of2.keys()), range=list(color_of2.values())),
+                                            legend=alt.Legend(title="Species 2", orient="right")),
+                            strokeDash=alt.StrokeDash("model:N", scale=line_scale, legend=None),  # légende déjà affichée par la couche 1
                             tooltip=["sp2:N", "T:Q", "G/RT:Q"],
                         )
                         chart = alt.layer(
