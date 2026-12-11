@@ -114,15 +114,11 @@ def parse_translation_file(uploaded):
 
 def page_translation():
     st.markdown(
-    """
-    <style>
-    [data-testid="stVerticalBlockBorderWrapper"],
-    [data-testid="stVerticalBlockBorderWrapper"] > div {
-        border: 40px solid #ff4b4b !important;
-        border-radius: 60px !important;
+    """<style>
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border: 8px solid magenta !important;
     }
-    </style>
-    """,
+    </style>""",
     unsafe_allow_html=True,
     )
     st.markdown(
