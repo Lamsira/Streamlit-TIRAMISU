@@ -221,7 +221,7 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**Translations are grouped per isomer group.**""",
+    st.markdown("""**1 Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
         keep = {"trans_from", "trans_to", "trans_max_perm"}
@@ -328,7 +328,7 @@ def page_translation():
                                 STATUS_OPTIONS,
                                 key=f"status_{name}_{sub_group}",
                                 label_visibility="collapsed",
-                                index=status_index,help="Confidence levels (NMAD criterion on ΔG°/RT over the whole T range). "
+                                index=status_index, help="Confidence levels (NMAD criterion on ΔG°/RT over the whole T range). "
                                                     "NMAD1 = NMAD of the best global translation (method 2 best permutation), "
                                                     "NMAD2 = NMAD of the second-best permutation. "
                                                     "Maximum: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess. "
