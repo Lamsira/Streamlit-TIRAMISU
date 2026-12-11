@@ -221,7 +221,7 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**1 Translations are grouped per isomer group.**""",
+    st.markdown("""**Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
         keep = {"trans_from", "trans_to", "trans_max_perm"}
@@ -279,13 +279,20 @@ def page_translation():
                             f"Isomer group atomic composition: <code>{name}</code></div>",
                             unsafe_allow_html=True,
                         )
-                    col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
+                    col_key, col_sel, col_status, col_help, col_plot = st.columns([2, 2, 1.8, 0.3, 4])
                     with col_key:
                         st.write('Species to translate')
                     with col_sel:
                         st.write('Translation')
                     with col_status:
                         st.write('Confidence')
+                    with col_help:
+                        st.markdown(
+                            '<span title="Maximum: best NMAD = 0 (identical NASA polynomials). '
+                            'Very high: NMAD1/NMAD2 <= 0.1 ... Low: NMAD1/NMAD2 > 0.8. '
+                            'Very low: permutation method not computable and NMAD > 1.">ⓘ</span>',
+                            unsafe_allow_html=True,
+                        )
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
