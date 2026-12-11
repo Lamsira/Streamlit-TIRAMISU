@@ -87,7 +87,7 @@ def format_str(value) :
         return f'{value:.2f}'
     elif value >= 1 :
         return f'{value:.3f}'
-    elif value >= 0.1 : 
+    elif value >= 0.1 :
         return(f'{value:.3f}')
     else :
         return(f'{value:.1e}')
@@ -113,17 +113,25 @@ def parse_translation_file(uploaded):
     return presets
 
 def page_translation():
+    # thick border on every bordered container (top bar + isomer groups)
     st.markdown(
-    """<style>
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        border: 8px solid magenta !important;
-    }
-    </style>""",
-    unsafe_allow_html=True,
+        """
+        <style>
+        [data-testid="stVerticalBlockBorderWrapper"],
+        [data-testid="stVerticalBlockBorderWrapper"] > div,
+        div[data-testid="stContainer"][style*="border"] {
+            border-width: 4px !important;
+            border-style: solid !important;
+            border-color: #ff4b4b !important;
+            border-radius: 10px !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
     )
     st.markdown(
-    "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
-    unsafe_allow_html=True
+        "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
+        unsafe_allow_html=True
     )
     st.title("🔀 Translation")
     st.markdown(
@@ -137,19 +145,19 @@ def page_translation():
         (mean-NMAD). A translation is kept only when a confidence threshold is met; otherwise
         it is left to an assisted manual step, helped by comparing the reactions involving
         the species in both mechanisms. Further details about the translation methods can be found in the publication below.
-        
+
         *Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
-        « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.  
+        « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
         [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
         """
     )
     st.divider()
-    
+
     models = st.session_state.get("models", {})
     if not models:
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
         return
-    
+
     # --- Bar like on the home page: pick a source mechanism, an arrow, a target mechanism ---
     with st.container(border=True):
         col_from, col_arrow, col_to = st.columns([2, 2, 2])
@@ -170,7 +178,7 @@ def page_translation():
             raw = st.text_input(
                 "Maximum number of permutations",
                 key="trans_max_perm",help = """Maximum number of permutations allowed for translation method 2 (best permutation of the whole isomer group, see ref).
-                    The number of permutations grows factorially with the size of the isomer group, so method 2 is skipped above this threshold. 
+                    The number of permutations grows factorially with the size of the isomer group, so method 2 is skipped above this threshold.
                     Raising this value does not change how many translations are done automatically, but gives more suggestions in the assisted manual step, at the cost of computation time."""
                 )
             try:
@@ -194,7 +202,7 @@ def page_translation():
         help="Apply the uploaded file as default translations/statuses. Uncheck to ignore it.",
     )
     user_presets = parse_translation_file(uploaded_trans) if (uploaded_trans is not None and use_presets) else {}
-    
+
     # --- Translate button + Reset button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
@@ -207,10 +215,9 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**1 Translations are grouped per isomer group.**""",
+    st.markdown("""**Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
-        # clear previous translation choices (keep the mechanism selectors / max_perm inputs)
         keep = {"trans_from", "trans_to", "trans_max_perm"}
         for key in list(st.session_state.keys()):
             if key == "translation_result" or (
@@ -235,19 +242,14 @@ def page_translation():
                 )
             except Exception as e:
                 st.error(f"Translation **{mech_from}** → **{mech_to}** failed: {e}")
-                st.error(f"{st.session_state["models"][mech_from].spe}")
-                st.error(f"{st.session_state["models"][mech_to].spe[0].__dict__}")
+                st.error(f"{st.session_state['models'][mech_from].spe}")
+                st.error(f"{st.session_state['models'][mech_to].spe[0].__dict__}")
     result = st.session_state.get("translation_result")
     if result:
         for iso_groups in result:
             name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
 
             if iso_groups.translations != {}:
-                # color of the header line depends on the statuses inside:
-                # green when all done, red-ish otherwise.
-                # fallback to the widget default (STATUS_OPTIONS[confidence]) when the key
-                # is not in session_state yet (e.g. right after a Reset), otherwise the
-                # header would stay red until the next rerun
                 statuses = []
                 for sg in iso_groups.translations:
                     key = f"status_{name}_{sg}"
@@ -258,7 +260,6 @@ def page_translation():
                         statuses.append(STATUS_OPTIONS[conf])
                 all_done = all(s in DONE_STATUSES for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
-                # completed groups become a collapsed expander when the checkbox is on
                 use_expander = all_done and collapse_done
                 if use_expander:
                     ctx = st.expander(f"✅ Isomer group atomic composition: `{name}` (done)", expanded=False)
@@ -287,14 +288,12 @@ def page_translation():
 
                         index_default_translation = 0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation) + 1
                         status_index = confidence
-                        # user presets from an uploaded translation file redefine the defaults
-                        # (only when the species is actually present in the file)
                         if user_presets and str(sub_group) in user_presets:
                             preset = user_presets[str(sub_group)]
                             if preset == "*to_remove*":
-                                status_index = STATUS_OPTIONS.index("Remove species")  # translation default unchanged
+                                status_index = STATUS_OPTIONS.index("Remove species")
                             elif preset in ("", "None"):
-                                index_default_translation = 0                         # empty translation
+                                index_default_translation = 0
                                 status_index = STATUS_OPTIONS.index("User preset")
                             elif preset in [x.species for x in iso_groups.model2_species]:
                                 index_default_translation = [x.species for x in iso_groups.model2_species].index(preset) + 1
@@ -344,7 +343,6 @@ def page_translation():
                                     height=150, x_label='T (K)', y_label='G/RT',
                                 )
 
-                        # full-width line under each sub_group row: unfoldable details
                         with st.expander("🔍 detail"):
                             if type(tmp_translation[0]) is list:
                                 col_det1, col_det2, col_det3 = st.columns([3, 1, 1])
@@ -385,11 +383,10 @@ def page_translation():
                         species1 = list(iso_groups.model1_species)
                         species2 = list(iso_groups.model2_species)
                         rows1, rows2 = [], []
-                        color_of1, color_of2 = {}, {}  # species name -> fixed color, per model
+                        color_of1, color_of2 = {}, {}
                         for model_idx, (species, rows, color_of) in enumerate(
                             ((species1, rows1, color_of1), (species2, rows2, color_of2)), start=1
                         ):
-                            # palette continues from model1 into model2: no color reset
                             offset = len(species1) if model_idx == 2 else 0
                             for j, sp in enumerate(species):
                                 r, g, b = COLOR_PALETTE[(offset + j) % len(COLOR_PALETTE)]
@@ -404,8 +401,6 @@ def page_translation():
                         df1["model"] = "Species to translate"
                         df2["model"] = "Translations"
                         line_scale = alt.Scale(domain=["Species to translate", "Translations"], range=[[], [3, 3]])
-                        # one scale PER MODEL (own domain) so the two legends stay separate;
-                        # the palette offset above keeps the colors continuous across models
                         enc1 = dict(
                             x=alt.X("T:Q", title="T (K)"), y="G/RT:Q",
                             color=alt.Color("sp1:N",
@@ -419,20 +414,18 @@ def page_translation():
                             color=alt.Color("sp2:N",
                                             scale=alt.Scale(domain=list(color_of2.keys()), range=list(color_of2.values())),
                                             legend=alt.Legend(title="Translations", orient="right")),
-                            strokeDash=alt.StrokeDash("model:N", scale=line_scale, legend=None),  # légende déjà affichée par la couche 1
+                            strokeDash=alt.StrokeDash("model:N", scale=line_scale, legend=None),
                             tooltip=["sp2:N", "T:Q", "G/RT:Q"],
                         )
                         chart = alt.layer(
-                            alt.Chart(df1).mark_line().encode(**enc1),                 # model1: solid
-                            alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc2)  # model2: dashed
+                            alt.Chart(df1).mark_line().encode(**enc1),
+                            alt.Chart(df2).mark_line(strokeDash=[5, 5]).encode(**enc2)
                         ).resolve_scale(
-                            # without this, Vega-Lite UNIFIES the color scales of the two layers
-                            # -> merged legend + default colors; independent keeps both scales
                             color="independent"
-                        ).properties(height=300).interactive()                          # zoom/pan enabled
+                        ).properties(height=300).interactive()
                         st.altair_chart(chart, width="stretch")
 
-        # --- Final "Build translated mechanism" button: enabled only when ALL groups are done ---
+        # --- Final "Build translated mechanism" button ---
         all_groups_done = True
         for iso_groups in result:
             name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
@@ -446,9 +439,6 @@ def page_translation():
                     all_groups_done = False
 
         if st.button("🧭 Build translated mechanism", disabled=not all_groups_done):
-            # translation_dict: {species from col_key: species from col_sel}
-            # - status "Remove species" -> "*to_remove*" (priority over the choice)
-            # - empty choice -> NOT kept in the dict, but written as None in the .txt
             translation_dict = {}
             txt_lines = []
             for iso_groups in result:
@@ -464,7 +454,7 @@ def page_translation():
                         translation_dict[sg] = "*to_remove*"
                         txt_lines.append(f"{sg} -> *to_remove*")
                     elif choice in (" ", RESET_LABEL, None, ""):
-                        txt_lines.append(f"{sg} -> None")  # empty translation, only in the file
+                        txt_lines.append(f"{sg} -> None")
                     else:
                         translation_dict[sg] = choice.species
                         txt_lines.append(f"{sg} -> {choice}")
@@ -472,19 +462,18 @@ def page_translation():
             st.session_state["final_translation_txt"] = "\n".join(txt_lines)
             st.success(f"Translation dict built: {len(translation_dict)} species.")
 
-            # build the translated mechanism from the source one + the dict
             try:
                 new_mech, removed_reactions = mt.translate(st.session_state["models"][mech_from], translation_dict)
                 new_key = f"translated_{mech_from}"
                 st.session_state["models"][new_key] = new_mech
                 st.session_state["removed_reactions"] = removed_reactions
                 for reaction in st.session_state["models"][new_key].rea :
-                    if reaction.species[0] == reaction.species[1] : 
+                    if reaction.species[0] == reaction.species[1] :
                         st.error(f'UN-LUMPING NEEDED : {reaction.species[0]} = {reaction.species[1]}')
                 st.success(
                     f"Mechanism **{new_key}** created: {len(new_mech.spe)} species, "
                     f"{len(new_mech.rea)} reactions ({len(removed_reactions)} reactions removed)."
-                ) 
+                )
             except Exception as e:
                 st.error(f"Mechanism translation failed: {e}")
 
