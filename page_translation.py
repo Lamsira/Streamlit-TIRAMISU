@@ -285,13 +285,13 @@ def page_translation():
                     with col_sel:
                         st.write('Translation')
                     with col_status:
-                        st.text('Confidence', help=("Confidence levels (NMAD criterion on ΔG°/RT over the whole T range). "
-                                                    "NMAD1 = NMAD of the best global translation (method 2 best permutation), "
-                                                    "NMAD2 = NMAD of the second-best permutation. "
-                                                    "Maximum: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess. "
-                                                    "Very high: NMAD1/NMAD2 <= 0.1, or 0.1 < NMAD1/NMAD2 <= 0.8 with all three guesses equal or only one translation possible and NMAD < 1. "
-                                                    "High: 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess = best global guess != second-best global guess, or permutation method not computable but NMAD = 0. "
-                                                    "Low: NMAD1/NMAD2 > 0.8, or 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess != best global guess. "
+                        st.text('Confidence', help=("Confidence levels (NMAD criterion on ΔG°/RT over the whole T range).  "  
+                                                    "NMAD1 = NMAD of the best global translation (method 2 best permutation),  "  
+                                                    "NMAD2 = NMAD of the second-best permutation.  "  
+                                                    "Maximum: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess.  "  
+                                                    "Very high: NMAD1/NMAD2 <= 0.1, or 0.1 < NMAD1/NMAD2 <= 0.8 with all three guesses equal or only one translation possible and NMAD < 1.  "  
+                                                    "High: 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess = best global guess != second-best global guess, or permutation method not computable but NMAD = 0.  "  
+                                                    "Low: NMAD1/NMAD2 > 0.8, or 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess != best global guess.  "  
                                                     "Very low: permutation method not computable and NMAD > 1."
                                                     ))
                     with col_plot:
