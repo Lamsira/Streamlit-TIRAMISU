@@ -165,8 +165,8 @@ def _show_results(shared_T, results):
     for res in results:
         name = f"P={res['P']}" if res["P"] else "k_rev"
         for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
-            rows.append({"T": T, "k": kr, "Set": name, "type": "data"})
-            rows.append({"T": T, "k": kf, "Set": name, "type": "fit"})
+            rows.append({"T": T, "k": kr, "Set": name, "Type": "data"})
+            rows.append({"T": T, "k": kf, "Set": name, "Type": "fit"})
     df = pd.DataFrame(rows)
     chart = alt.Chart(df).mark_line().encode(
     x="T:Q",
@@ -178,7 +178,7 @@ def _show_results(shared_T, results):
     ),
     color="Set:N",
     strokeDash=alt.StrokeDash(
-        "type:N",
+        "Type:N",
         scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
         legend=alt.Legend(title="type")))
     col_g, col_s = st.columns(2)
