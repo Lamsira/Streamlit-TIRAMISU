@@ -356,3 +356,17 @@ def page_reverse_rate():
                 st.subheader(reac_key)
                 _show_results(shared_T, results)
                 st.code(format_reverse_reaction(reac_key, results), language="text")
+                rr_results = st.session_state.get("rr_results", {})
+        if rr_results:
+            lines = []
+            for r in selected:
+                reac_key = parse_reaction(r)[0]
+                if reac_key in rr_results:
+                    lines.append(format_reverse_reaction(reac_key, rr_results[reac_key]))
+            if lines:
+                st.download_button(
+                    "📥 Download reverse rate constants (.txt)",
+                    "\n\n".join(lines),
+                    file_name="reverse_rate_constants.txt",
+                    mime="text/plain",
+                )
