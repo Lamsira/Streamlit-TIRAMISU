@@ -287,12 +287,13 @@ def page_translation():
                     with col_status:
                         st.write('Confidence')
                     with col_help:
-                        st.markdown(
-                            '<span title="Maximum: best NMAD = 0 (identical NASA polynomials). '
-                            'Very high: NMAD1/NMAD2 <= 0.1 ... Low: NMAD1/NMAD2 > 0.8. '
-                            'Very low: permutation method not computable and NMAD > 1.">ⓘ</span>',
-                            unsafe_allow_html=True,
-                        )
+                        with st.popover("ⓘ"):
+                            st.markdown(
+                                "**Maximum**: best NMAD = 0 (identical NASA polynomials). "
+                                "**Very high**: NMAD1/NMAD2 ≤ 0.1 ... "
+                                "**Low**: NMAD1/NMAD2 > 0.8. "
+                                "**Very low**: permutation method not computable and NMAD > 1."
+                            )
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
