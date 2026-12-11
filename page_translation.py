@@ -117,15 +117,17 @@ def page_translation():
     st.markdown(
     """
     <style>
-    div.stVerticalBlock.st-emotion-cache-11mifpt,
-    div.stVerticalBlock[style*="border"],
-    [data-testid="stVerticalBlockBorderWrapper"] {
+    /* bordure épaisse seulement pour les containers de groupes (ils contiennent un bandeau grp-*) */
+    div.stVerticalBlock.st-emotion-cache-11mifpt:has(.grp-todo),
+    div.stVerticalBlock.st-emotion-cache-11mifpt:has(.grp-done),
+    div.stVerticalBlock[style*="border"]:has(.grp-todo),
+    div.stVerticalBlock[style*="border"]:has(.grp-done) {
         border-width: 4px !important;
         border-style: solid !important;
-        border-color: #ff4b4b !important;   /* rouge par défaut = pas validé */
+        border-color: #ff4b4b !important;   /* rouge = pas validé */
         border-radius: 10px !important;
     }
-    /* vert quand le bandeau du groupe porte la classe grp-done */
+    /* vert quand le groupe est validé */
     div.stVerticalBlock.st-emotion-cache-11mifpt:has(.grp-done) {
         border-color: #2ca02c !important;
     }
@@ -219,7 +221,7 @@ def page_translation():
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
         )
-    st.markdown("""**Translations are grouped per isomer group.**""",
+    st.markdown("""**1 Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
         keep = {"trans_from", "trans_to", "trans_max_perm"}
