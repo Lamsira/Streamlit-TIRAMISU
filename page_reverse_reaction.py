@@ -169,7 +169,13 @@ def _show_results(shared_T, results):
     df = pd.DataFrame(rows)
     chart = alt.Chart(df).mark_line().encode(
     x="T:Q",
-    y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
+    y=alt.Y(
+    "k:Q",
+    scale=alt.Scale(type="log"),
+    title="k",
+    axis=alt.Axis(format=".1e"),   # écriture scientifique, ex. 1.0e-3
+    ),
+    #y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
     color="série:N",
     strokeDash=alt.StrokeDash(
         "type:N",
@@ -186,8 +192,8 @@ def _show_results(shared_T, results):
                 label = "P = inf (base) — "
             else:
                 label = ""
-            st.success(f"{label}A = {res['A']:.4e}, n = {res['n']:.4f}, "
-                       f"Ea = {res['Ea']/1000:.2f} kcal/mol — erreur : {res['err']:.2%}")
+            st.success(f"{label}A = {res['A']:.3e}, n = {res['n']:.3f}, "
+                       f"Ea = {res['Ea']:.1f} cal/mol — erreur : {res['err']:.2%}")
             
 def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
     reac, A, n, Ea, supinfo = parse_reaction(r)
