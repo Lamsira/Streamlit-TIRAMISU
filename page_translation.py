@@ -114,7 +114,25 @@ def parse_translation_file(uploaded):
 
 def page_translation():
     # thick border on every bordered container (top bar + isomer groups)
-
+    st.markdown(
+    """
+    <style>
+    div.stVerticalBlock.st-emotion-cache-11mifpt,
+    div.stVerticalBlock[style*="border"],
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-width: 4px !important;
+        border-style: solid !important;
+        border-color: #ff4b4b !important;   /* rouge par défaut = pas validé */
+        border-radius: 10px !important;
+    }
+    /* vert quand le bandeau du groupe porte la classe grp-done */
+    div.stVerticalBlock.st-emotion-cache-11mifpt:has(.grp-done) {
+        border-color: #2ca02c !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+    )
     st.markdown(
         "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
         unsafe_allow_html=True
@@ -174,21 +192,7 @@ def page_translation():
                 max_perm = 10000
         with col_to:
             mech_to = st.selectbox("To mechanism", list(models.keys()), key="trans_to")
-    st.markdown(
-    """
-    <style>
-    div.stVerticalBlock.st-emotion-cache-11mifpt,
-    div.stVerticalBlock[style*="border"],
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        border-width: 4px !important;
-        border-style: solid !important;
-        border-color: #ff4b4b !important;
-        border-radius: 10px !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-    )
+
     # --- Optional: upload a previous translation file to preset the defaults ---
     uploaded_trans = st.file_uploader(
         "Upload a translation file (.txt) to preset the translations",
@@ -260,6 +264,12 @@ def page_translation():
                         statuses.append(STATUS_OPTIONS[conf])
                 all_done = all(s in DONE_STATUSES for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
+                st.markdown(
+                    f'<div class="{"grp-done" if all_done else "grp-todo"}" '
+                    f'style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
+                    f"Isomer group atomic composition: <code>{name}</code></div>",
+                    unsafe_allow_html=True,
+                )
                 use_expander = all_done and collapse_done
                 if use_expander:
                     ctx = st.expander(f"✅ Isomer group atomic composition: `{name}` (done)", expanded=False)
