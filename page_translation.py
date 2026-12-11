@@ -117,7 +117,8 @@ def page_translation():
     st.markdown(
     """
     <style>
-    div[data-testid="stElementContainer"][style*="border"],
+    div.stVerticalBlock.st-emotion-cache-11mifpt,
+    div.stVerticalBlock[style*="border"],
     [data-testid="stVerticalBlockBorderWrapper"] {
         border-width: 4px !important;
         border-style: solid !important;
