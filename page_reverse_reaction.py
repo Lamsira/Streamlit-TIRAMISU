@@ -176,7 +176,7 @@ def _show_results(shared_T, results):
     title="k",
     axis=alt.Axis(format=".1e"),
     ),
-    color="série:N",
+    color="Set:N",
     strokeDash=alt.StrokeDash(
         "type:N",
         scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
