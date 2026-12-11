@@ -279,21 +279,21 @@ def page_translation():
                             f"Isomer group atomic composition: <code>{name}</code></div>",
                             unsafe_allow_html=True,
                         )
-                    col_key, col_sel, col_status, col_help, col_plot = st.columns([2, 2, 1.8, 0.3, 4])
+                    col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                     with col_key:
                         st.write('Species to translate')
                     with col_sel:
                         st.write('Translation')
                     with col_status:
-                        st.write('Confidence')
-                    with col_help:
-                        with st.popover("ⓘ"):
-                            st.markdown(
-                                "**Maximum**: best NMAD = 0 (identical NASA polynomials). "
-                                "**Very high**: NMAD1/NMAD2 ≤ 0.1 ... "
-                                "**Low**: NMAD1/NMAD2 > 0.8. "
-                                "**Very low**: permutation method not computable and NMAD > 1."
-                            )
+                        st.text('Confidence', help=("Confidence levels (NMAD criterion on ΔG°/RT over the whole T range). "
+                                                    "NMAD1 = NMAD of the best global translation (method 2 best permutation), "
+                                                    "NMAD2 = NMAD of the second-best permutation. "
+                                                    "Maximum: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess. "
+                                                    "Very high: NMAD1/NMAD2 <= 0.1, or 0.1 < NMAD1/NMAD2 <= 0.8 with all three guesses equal or only one translation possible and NMAD < 1. "
+                                                    "High: 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess = best global guess != second-best global guess, or permutation method not computable but NMAD = 0. "
+                                                    "Low: NMAD1/NMAD2 > 0.8, or 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess != best global guess. "
+                                                    "Very low: permutation method not computable and NMAD > 1."
+                                                    ))
                     with col_plot:
                         st.write('ΔG/RT species1-species2')
                     for sub_group in iso_groups.translations:
@@ -336,14 +336,7 @@ def page_translation():
                                 STATUS_OPTIONS,
                                 key=f"status_{name}_{sub_group}",
                                 label_visibility="collapsed",
-                                index=status_index, help="Confidence levels (NMAD criterion on ΔG°/RT over the whole T range). "
-                                                    "NMAD1 = NMAD of the best global translation (method 2 best permutation), "
-                                                    "NMAD2 = NMAD of the second-best permutation. "
-                                                    "Maximum: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess. "
-                                                    "Very high: NMAD1/NMAD2 <= 0.1, or 0.1 < NMAD1/NMAD2 <= 0.8 with all three guesses equal or only one translation possible and NMAD < 1. "
-                                                    "High: 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess = best global guess != second-best global guess, or permutation method not computable but NMAD = 0. "
-                                                    "Low: NMAD1/NMAD2 > 0.8, or 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess != best global guess. "
-                                                    "Very low: permutation method not computable and NMAD > 1."
+                                index=status_index
                             )
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
