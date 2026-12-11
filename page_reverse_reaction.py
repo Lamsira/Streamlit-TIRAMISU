@@ -110,10 +110,10 @@ def format_reverse_reaction(reac, results):
     left, right = parts[0].strip(), parts[1].strip()
     rev = f"{right}={left}"
     base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
-    lines = [f"{rev:<45} {base['A']:.6e} {base['n']:.6f} {base['Ea']:.2f}"]
+    lines = [f"{rev:<45} {base['A']:.3e} {base['n']:.3f} {base['Ea']:.1f}"]
     for res in results:
         if res["P"] not in (None, float("inf")):
-            lines.append(f"PLOG / {res['P']:.6e} {res['A']:.6e} {res['n']:.6f} {res['Ea']:.2f} /")
+            lines.append(f"PLOG / {res['P']:.6e} {res['A']:.3e} {res['n']:.3f} {res['Ea']:.1f} /")
     return "\n".join(lines)
 
 def parse_plog_lines(supinfo):
