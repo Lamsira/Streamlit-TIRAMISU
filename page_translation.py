@@ -118,8 +118,8 @@ def page_translation():
     <style>
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stVerticalBlockBorderWrapper"] > div {
-        border: 4px solid #ff4b4b !important;
-        border-radius: 10px !important;
+        border: 40px solid #ff4b4b !important;
+        border-radius: 60px !important;
     }
     </style>
     """,
