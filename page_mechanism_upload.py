@@ -30,12 +30,19 @@ def page_mechanism_upload():
     "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
     unsafe_allow_html=True
     )
-    col_logo, col_title = st.columns([1, 6])
-    with col_logo:
-        st.image("png/tiramisu_transparent.png", width=500)
-    with col_title:
-        st.title("TIRAMISU")
+    #col_logo, col_title = st.columns([1, 6])
+    #with col_logo:
+    #    st.image("png/tiramisu_transparent.png", width=500)
+    #with col_title:
+    #    st.title("TIRAMISU")
     #st.title("🍮 TIRAMISU")
+    b64 = base64.b64encode(open("png/tiramisu_transparent.png", "rb").read()).decode()
+    st.markdown(
+        f'<h1 style="display:flex;align-items:center;gap:0.3em;">'
+        f'<img src="data:image/png;base64,{b64}" style="height:0.9em;width:auto;">'
+        f'TIRAMISU</h1>',
+        unsafe_allow_html=True,
+    )
     st.markdown(
     """
     Welcome to **TIRAMISU**, an application for handling
