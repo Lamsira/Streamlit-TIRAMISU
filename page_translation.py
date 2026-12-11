@@ -265,7 +265,6 @@ def page_translation():
                         statuses.append(STATUS_OPTIONS[conf])
                 all_done = all(s in DONE_STATUSES for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
-=
                 use_expander = all_done and collapse_done
                 if use_expander:
                     ctx = st.expander(f"✅ Isomer group atomic composition: `{name}` (done)", expanded=False)
