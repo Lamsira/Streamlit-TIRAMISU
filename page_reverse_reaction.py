@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import streamlit as st
 import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
@@ -40,9 +41,11 @@ def _fit_krev(shared_T, krev):
     err, (A_f, n_f, Ea_f) = best
     return np.exp(lnk_calc(shared_T, A_f, n_f, Ea_f)), A_f, n_f, Ea_f, err
 
+
 def lnk_calc(T, A, b, E):
     R = 1.987
     return np.log(A * (T ** b) * np.exp(-E / (R * T)))
+
 
 def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
 
@@ -105,6 +108,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
     k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
     return shared_T, [{"P": None, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err}]
 
+
 def format_reverse_reaction(reac, results):
     parts = re.split(r"<=>|=>|->|=", reac)
     left, right = parts[0].strip(), parts[1].strip()
@@ -116,6 +120,7 @@ def format_reverse_reaction(reac, results):
             lines.append(f"PLOG / {res['P']:.6e} {res['A']:.3e} {res['n']:.3f} {res['Ea']:.1f} /")
     return "\n".join(lines)
 
+
 def parse_plog_lines(supinfo):
     """Extract (P, A, n, Ea) tuples from PLOG lines in supinfo."""
     entries = []
@@ -125,7 +130,8 @@ def parse_plog_lines(supinfo):
             if len(nums) >= 4:
                 entries.append(tuple(float(x) for x in nums[:4]))
     return entries
-    
+
+
 def _reaction_table(reactions, key_prefix):
     cols = st.columns([6, 2, 1, 2, 1])
     for c, title in zip(cols, ["**Reaction**", "**A**", "**n**", "**Ea**", ""]):
@@ -147,7 +153,8 @@ def _reaction_table(reactions, key_prefix):
                 st.session_state.setdefault("rr_selected", []).append(r)
         for line in supinfo:  # supinfo lines, unformatted, below the row
             st.caption(line)
-            
+
+
 def parse_reaction(r):
     """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True).
 
@@ -158,6 +165,7 @@ def parse_reaction(r):
     lines = str(r.print_reaction(return_str=True)).splitlines()
     parts = lines[0].split("!", 1)[0].split()
     return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
+
 
 def _show_results(shared_T, results):
     rows = []
@@ -175,7 +183,6 @@ def _show_results(shared_T, results):
     title="k",
     axis=alt.Axis(format=".1e"),   # écriture scientifique, ex. 1.0e-3
     ),
-    #y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k"),
     color="série:N",
     strokeDash=alt.StrokeDash(
         "type:N",
@@ -194,7 +201,8 @@ def _show_results(shared_T, results):
                 label = ""
             st.success(f"{label}A = {res['A']:.3e}, n = {res['n']:.3f}, "
                        f"Ea = {res['Ea']:.1f} cal/mol — erreur : {res['err']:.2%}")
-            
+
+
 def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
     reac, A, n, Ea, supinfo = parse_reaction(r)
     with st.container(border=True):
@@ -208,6 +216,8 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
                 st.session_state["rr_selected"].pop(i)
                 st.session_state.get("rr_mods", {}).pop(reac_key, None)
                 st.session_state.get("rr_nasa", {}).pop(reac_key, None)
+                st.session_state.get("rr_results", {}).pop(reac_key, None)
+                st.session_state.get("rr_full", {}).pop(reac_key, None)
                 st.rerun()
         for line in supinfo:
             st.caption(line)
@@ -255,11 +265,18 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
             shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa)
             st.session_state.setdefault("rr_results", {})[reac_key] = [
                 {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
+            st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
+
+        # results persist across reruns: re-render from session_state
+        full = st.session_state.get("rr_full", {}).get(reac_key)
+        if full is not None:
+            shared_T, results = full
             _show_results(shared_T, results)
             st.code(format_reverse_reaction(reac, results), language="text")
-                
+
+
 def page_reverse_rate():
-    
+
     st.title("🔁 Reverse rate constants")
     st.caption("⚠️ Only plain Arrhenius reactions and PLOG are reversed for now. "
            "LOW / TROE / HIGH / Chebyshev or other type of reactions are not supported yet.")
@@ -286,7 +303,7 @@ def page_reverse_rate():
         st.markdown("<h3 style='text-align:center'>⇔</h3>", unsafe_allow_html=True)
     with cc:
         list2 = st.multiselect("Species list 2 (other side)", all_species, key="rr_side2")
-                        
+
 
     # matching reactions, refreshed on every widget change (no search button)
     with st.container(border=True):
@@ -322,7 +339,7 @@ def page_reverse_rate():
             st.markdown("**Selected reactions**")
             st.caption("No reaction selected yet.")
     else:
-        hc, hb = st.columns([3, 2])
+        hc, hb, hd = st.columns([3, 2, 3])
         st.markdown("""
             <style>
             div[data-testid="stAlert"] p {
@@ -338,6 +355,24 @@ def page_reverse_rate():
                 "🧮 Compute ALL reverse rate constants", key="rr_compute_all",
                 help="Computes the reverse rate constant for every selected reaction. "
                      "This can take several minutes.")
+        with hd:
+            c_dl, c_rs = st.columns(2)
+            rr_results = st.session_state.get("rr_results", {})
+            with c_dl:
+                if rr_results:
+                    lines = []
+                    for r in selected:
+                        rk = parse_reaction(r)[0]
+                        if rk in rr_results:
+                            lines.append(format_reverse_reaction(rk, rr_results[rk]))
+                    st.download_button(
+                        "📥 Reverse rates (.txt)", "\n\n".join(lines),
+                        file_name="reverse_rate_constants.txt", mime="text/plain")
+            with c_rs:
+                if st.button("🔄 Reset", key="rr_reset"):
+                    for k in ("rr_selected", "rr_mods", "rr_nasa", "rr_results", "rr_full"):
+                        st.session_state.pop(k, None)
+                    st.rerun()
         for i, r in enumerate(list(selected)):
             reac_key = parse_reaction(r)[0]
             _selected_container(i, r, reac_key, all_species, model, t_min, t_max)
@@ -353,20 +388,7 @@ def page_reverse_rate():
                     shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa)
                 st.session_state.setdefault("rr_results", {})[reac_key] = [
                     {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
+                st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
                 st.subheader(reac_key)
                 _show_results(shared_T, results)
                 st.code(format_reverse_reaction(reac_key, results), language="text")
-        rr_results = st.session_state.get("rr_results", {})
-        if rr_results:
-            lines = []
-            for r in selected:
-                reac_key = parse_reaction(r)[0]
-                if reac_key in rr_results:
-                    lines.append(format_reverse_reaction(reac_key, rr_results[reac_key]))
-            if lines:
-                st.download_button(
-                    "📥 Download reverse rate constants (.txt)",
-                    "\n\n".join(lines),
-                    file_name="reverse_rate_constants.txt",
-                    mime="text/plain",
-                )
