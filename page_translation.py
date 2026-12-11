@@ -279,7 +279,8 @@ def page_translation():
                 with ctx:
                     if not use_expander:
                         st.markdown(
-                            f'<div style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
+                            f'<div class="{"grp-done" if all_done else "grp-todo"}" '
+                            f'style="background-color: {color}; border-radius: 6px; padding: 4px 10px;">'
                             f"Isomer group atomic composition: <code>{name}</code></div>",
                             unsafe_allow_html=True,
                         )
