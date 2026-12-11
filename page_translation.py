@@ -376,7 +376,7 @@ def page_translation():
                                     st.write(tmp_translation[-1])
 
                     # --- G/RT overview: model1 species solid, model2 dashed, toggle via checkboxes ---
-                    col_check1, col_check2, col_chart = st.columns([1, 1, 4])
+                    col_check1, col_check2, col_chart = st.columns([1, 1, 6])
                     with col_check1:
                         st.markdown("**Species to translate**")
                         for sp in iso_groups.model1_species:
