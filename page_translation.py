@@ -115,19 +115,18 @@ def parse_translation_file(uploaded):
 def page_translation():
     # thick border on every bordered container (top bar + isomer groups)
     st.markdown(
-        """
-        <style>
-        [data-testid="stVerticalBlockBorderWrapper"],
-        [data-testid="stVerticalBlockBorderWrapper"] > div,
-        div[data-testid="stContainer"][style*="border"] {
-            border-width: 4px !important;
-            border-style: solid !important;
-            border-color: #ff4b4b !important;
-            border-radius: 10px !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
+    """
+    <style>
+    div[data-testid="stElementContainer"][style*="border"],
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-width: 4px !important;
+        border-style: solid !important;
+        border-color: #ff4b4b !important;
+        border-radius: 10px !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
     )
     st.markdown(
         "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
