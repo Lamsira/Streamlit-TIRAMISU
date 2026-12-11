@@ -285,9 +285,9 @@ def page_translation():
                     with col_sel:
                         st.write('Translation')
                     with col_status:
-                        st.text('Confidence', help=("Confidence levels (NMAD criterion on ΔG°/RT over the whole T range).\n  "  
-                                                    "NMAD1 = NMAD of the best global translation (method 2 best permutation),\n  "  
-                                                    "NMAD2 = NMAD of the second-best permutation.\n  "  
+                        st.text('Confidence', help=("Confidence levels (NMAD criterion on ΔG°/RT over the whole T range).  "  
+                                                    "\nNMAD1 = NMAD of the best global translation (method 2 best permutation),  "  
+                                                    "\nNMAD2 = NMAD of the second-best permutation.  "  
                                                     "\n- Maximum: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess.  "  
                                                     "\n- Very high: NMAD1/NMAD2 <= 0.1, or 0.1 < NMAD1/NMAD2 <= 0.8 with all three guesses equal or only one translation possible and NMAD < 1.  "  
                                                     "\n- High: 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess = best global guess != second-best global guess, or permutation method not computable but NMAD = 0.  "  
