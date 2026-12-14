@@ -31,8 +31,8 @@ def _kp_curve(model, r, shared_T, nasa=None):
             return model.NASA_to_therm(nasa["poly"], base_temp)
         return model.therm[sp]
 
-    rG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear")(shared_T) for x in reactants]
-    pG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear")(shared_T) for x in products]
+    rG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear", fill_value="extrapolate")(shared_T) for x in reactants]
+    pG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear", fill_value="extrapolate")(shared_T) for x in products]
     ΔrG = sum(pG) - sum(rG)
     Kp = np.exp(-ΔrG / (R * shared_T))
     return Kp
