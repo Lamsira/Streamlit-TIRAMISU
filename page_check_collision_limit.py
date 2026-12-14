@@ -167,8 +167,8 @@ def page_collision_limit():
                 df_lim = pd.DataFrame(lim_rows)
                 chart = alt.Chart(df).mark_line().encode(
                     x="T:Q",
-                    y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k (cm³ mol⁻¹ s⁻¹)"),
-                    color="courbe:N", axis=alt.Axis(format=".1e"))
+                    y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k (cm³ mol⁻¹ s⁻¹)", axis=alt.Axis(format=".1e")),
+                    color="courbe:N")
                 lim_chart = alt.Chart(df_lim).mark_line(strokeDash=[5, 3], color="red", opacity=0.7).encode(
                     x="T:Q", y=alt.Y("k_coll:Q", scale=alt.Scale(type="log")))
                 st.altair_chart(chart + lim_chart, width="stretch")
