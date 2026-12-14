@@ -161,14 +161,18 @@ def page_collision_limit():
                 rows, lim_rows = [], []
                 for _, label, k, lim in dhits:
                     for Ti, ki, li in zip(T, k, lim):
-                        rows.append({"T": Ti, "k": ki, "curve": label})
-                        lim_rows.append({"T": Ti, "k_coll": li, "curve": label})
+                        if direction == "reverse" :
+                            rows.append({"T": Ti, "k": ki, "k fit": label})
+                            lim_rows.append({"T": Ti, "k_coll": li, "k fit": label})
+                        else :
+                            rows.append({"T": Ti, "k": ki, "k": label})
+                            lim_rows.append({"T": Ti, "k_coll": li, "k": label})
                 df = pd.DataFrame(rows)
                 df_lim = pd.DataFrame(lim_rows)
                 chart = alt.Chart(df).mark_line().encode(
                     x="T:Q",
                     y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k (cm³ mol⁻¹ s⁻¹)", axis=alt.Axis(format=".1e")),
-                    color="test:N")
+                    color="k fit:N" if direction == "reverse" else "k:N")
                 lim_chart = alt.Chart(df_lim).mark_line(strokeDash=[5, 3], color="red", opacity=0.7).encode(
                     x="T:Q", y=alt.Y("k_coll:Q", scale=alt.Scale(type="log")))
                 st.altair_chart(chart + lim_chart, width="stretch")
