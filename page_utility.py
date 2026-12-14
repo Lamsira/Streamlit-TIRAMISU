@@ -193,6 +193,14 @@ def page_utility():
                 file_name="matched_reactions.txt",
                 mime="text/plain",
             )
+            st.write(f"**{len(matched)} / {len(mech3.rea)} reactions match:**")
+            for rea in matched[:100]:
+                st.code(rea.prs(), language=None)
+            if len(matched) > 100:
+                st.caption(f"... and {len(matched) - 100} more")
+            st.markdown("**Identifiers:**")
+            for rea in matched:
+                st.write(f"- {getattr(rea, 'identifier', '?')}")
 
     # ---------- Partie 4 : données thermo ----------
     
