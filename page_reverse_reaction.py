@@ -71,8 +71,8 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
     R = 1.987
     _, A, n, Ea, supinfo = parse_reaction(r)
 
-    reactants = [(getattr(s, "species", str(s)).lower(), float(c)) for s, c in zip(r.species[0], r.coef[0])]
-    products  = [(getattr(s, "species", str(s)).lower(), float(c)) for s, c in zip(r.species[1], r.coef[1])]
+    reactants = [getattr(s, "species", str(s)).lower() for s, c in zip(r.species[0], r.coef[0]) for _ in range(int(c))]
+    products  = [getattr(s, "species", str(s)).lower() for s, c in zip(r.species[1], r.coef[1]) for _ in range(int(c))]
     base_temp = [300, 3000, 1000]
 
     def therm_of(sp):
