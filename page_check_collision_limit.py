@@ -48,12 +48,12 @@ def _k_forward_curves(r, supinfo, shared_T):
         groups = defaultdict(list)
         for P, A_p, n_p, Ea_p in plog_entries:
             groups[P].append((A_p, n_p, Ea_p))
-        yield "P=inf", float(A) * shared_T ** float(n) * np.exp(-float(Ea) / (R * shared_T))
+        yield "k∞", float(A) * shared_T ** float(n) * np.exp(-float(Ea) / (R * shared_T))
         for P, vals in groups.items():
             k = sum(A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T)) for A_p, n_p, Ea_p in vals)
             yield f"P={P:.3g}", k
     else:
-        yield "Arrhenius", float(A) * shared_T ** float(n) * np.exp(-float(Ea) / (R * shared_T))
+        yield "k∞", float(A) * shared_T ** float(n) * np.exp(-float(Ea) / (R * shared_T))
 
 def _collision_limit_curve(spA, spB, T, model):
     """k_coll(T) en cm3/mol/s, théorie des sphères dures, sigma = lj_cd (Angstrom)."""
