@@ -81,8 +81,8 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
         return model.therm[sp]
 
     shared_T = np.linspace(t_min, t_max, 500)
-    rG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear")(shared_T) for x in reactants]
-    pG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear")(shared_T) for x in products]
+    rG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear", fill_value="extrapolate")(shared_T) for x in reactants]
+    pG = [interp1d((d := therm_of(x).plot_data())["T"], d["g"], kind="linear", fill_value="extrapolate")(shared_T) for x in products]
     ΔrG = sum(pG) - sum(rG)
     Kp = np.exp(-ΔrG / (R * shared_T))
     size = [len(reactants), len(products)]
