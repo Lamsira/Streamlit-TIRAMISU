@@ -23,9 +23,28 @@ def calc_krev(size, shared_T, k1, Kp):
     raise Exception(f"size {size} not supported")
 
 
-def _fit_krev(shared_T, krev):
+def _fit_krev(shared_T, krev, two_param=False):
     R = 1.987
     lnkrev = np.log(krev)
+    if two_param:
+        # fit A et Ea uniquement, n fixé à 0 : ln k = ln A - Ea/(R T)
+        def lnk2(T, A, E):
+            return np.log(A) - E / (R * T)
+        best = None
+        for p0 in ([1e13, 10000], [1e10, 50000], [1e15, 5000], [1e8, 80000], [1, 1000]):
+            try:
+                popt, _ = curve_fit(lnk2, shared_T, lnkrev, p0=p0, maxfev=100000)
+                k_fit = np.exp(lnk2(shared_T, *popt))
+                err = np.sqrt(np.sum((krev - k_fit) ** 2) / len(k_fit)) / np.mean(krev)
+                if best is None or err < best[0]:
+                    best = (err, popt)
+            except Exception:
+                continue
+        if best is None:
+            raise Exception("Fit failed for all starting points.")
+        err, (A_f, Ea_f) = best
+        return np.exp(lnk2(shared_T, A_f, Ea_f)), A_f, 0.0, Ea_f, err
+    # fit 3 paramètres (A, n, Ea)
     best = None
     for p0 in ([1e13, 0, 10000], [1e10, 1, 50000], [1e15, -1, 5000], [1e8, 2, 80000], [1, 1, 1000]):
         try:
@@ -47,7 +66,7 @@ def lnk_calc(T, A, b, E):
     return np.log(A * (T ** b) * np.exp(-E / (R * T)))
 
 
-def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
+def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=False):
 
     R = 1.987
     _, A, n, Ea, supinfo = parse_reaction(r)
@@ -68,7 +87,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
     Kp = np.exp(-ΔrG / (R * shared_T))
     size = [len(reactants), len(products)]
 
-    # PLOG : une constante inversée par entrée, valeurs modifiées si "Modify rate constant"
+    # PLOG
     plog_entries = parse_plog_lines(supinfo) if "plog" in str(r.reaction_types).lower() else []
     if plog_entries:
         from collections import defaultdict
@@ -92,7 +111,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
             k1 = sum(A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T))
                      for A_p, n_p, Ea_p in vals)
             krev = calc_krev(size, shared_T, k1, Kp)
-            k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
+            k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev, two_param=two_param)
             results.append({"P": P, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err})
         return shared_T, results
 
@@ -103,7 +122,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None):
         A, n, Ea = float(A), float(n), float(Ea)
     k1 = A * shared_T ** n * np.exp(-Ea / (R * shared_T))
     krev = calc_krev(size, shared_T, k1, Kp)
-    k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev)
+    k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev, two_param=two_param)
     return shared_T, [{"P": None, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err}]
 
 
@@ -165,8 +184,8 @@ def _show_results(shared_T, results):
     for res in results:
         name = f"P={res['P']}" if res["P"] else "k_rev"
         for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
-            rows.append({"T": T, "k": kr, "Set": name, "Type": "data"})
-            rows.append({"T": T, "k": kf, "Set": name, "Type": "fit"})
+            rows.append({"T": T, "k": kr, "série": name, "type": "data"})
+            rows.append({"T": T, "k": kf, "série": name, "type": "fit"})
     df = pd.DataFrame(rows)
     chart = alt.Chart(df).mark_line().encode(
     x="T:Q",
@@ -176,9 +195,9 @@ def _show_results(shared_T, results):
     title="k",
     axis=alt.Axis(format=".1e"),
     ),
-    color="Set:N",
+    color="série:N",
     strokeDash=alt.StrokeDash(
-        "Type:N",
+        "type:N",
         scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
         legend=alt.Legend(title="type")))
     col_g, col_s = st.columns(2)
@@ -251,13 +270,18 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
                 nasa["poly"] = st.text_area("NASA polynomial (paste)", key=f"rr_nasa_poly_{i}")
             st.caption(f"{nasa['species']} : {nasa['poly']}")
 
-        if st.button("🧮 Compute reverse rate constant", key=f"rr_compute_{i}"):
-            mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
-            nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
-            shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa)
-            st.session_state.setdefault("rr_results", {})[reac_key] = [
-                {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
-            st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
+        # --- Compute : case 2-param + bouton ---
+        c_cb, c_go = st.columns([1, 3])
+        with c_cb:
+            two_param_i = st.checkbox("2-param fit (A, Ea only)", key=f"rr_2param_{i}")
+        with c_go:
+            if st.button("🧮 Compute reverse rate constant", key=f"rr_compute_{i}"):
+                mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
+                nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
+                shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa, two_param=two_param_i)
+                st.session_state.setdefault("rr_results", {})[reac_key] = [
+                    {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
+                st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
 
         # résultats persistants : réaffichés à chaque rerun
         full = st.session_state.get("rr_full", {}).get(reac_key)
@@ -341,9 +365,12 @@ def page_reverse_rate():
             }
             </style>
             """, unsafe_allow_html=True)
-        hc, hb, hd = st.columns([3, 2, 3])
+        hc, hcb, hb, hd = st.columns([2, 1, 2, 3])
         with hc:
             st.markdown("**Selected reactions**")
+        with hcb:
+            two_param_all = st.checkbox("2-param fit (A, Ea only)", key="rr_2param_all",
+                                        help="Fit only A and Ea, with n fixed to 0.")
         with hb:
             compute_all = st.button(
                 "🧮 Compute ALL reverse rate constants", key="rr_compute_all",
@@ -381,7 +408,7 @@ def page_reverse_rate():
                 mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
                 nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
                 with st.spinner(f"Computing {reac_key} ..."):
-                    shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa)
+                    shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa, two_param=two_param_all)
                 st.session_state.setdefault("rr_results", {})[reac_key] = [
                     {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
                 st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
