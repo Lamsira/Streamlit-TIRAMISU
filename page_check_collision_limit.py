@@ -23,9 +23,9 @@ def _is_bimol(r, side):
 def _kp_curve(model, r, shared_T, nasa=None):
     R = 1.987
     base_temp = [300, 3000, 1000]
-    reactants = [getattr(s, "species", str(s)).lower() for s in r.species[0]]
-    products = [getattr(s, "species", str(s)).lower() for s in r.species[1]]
-
+    reactants = [(getattr(s, "species", str(s)).lower(), float(c)) for s, c in zip(r.species[0], r.coef[0])]
+    products = [(getattr(s, "species", str(s)).lower(), float(c)) for s, c in zip(r.species[1], r.coef[1])]
+    
     def therm_of(sp):
         if nasa and nasa.get("species", "").lower() == sp and nasa.get("poly"):
             return model.NASA_to_therm(nasa["poly"], base_temp)
