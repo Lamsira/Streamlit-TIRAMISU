@@ -181,25 +181,8 @@ def page_utility():
                 st.code(rea.prs(), language=None)
             if len(matched) > 100:
                 st.caption(f"... and {len(matched) - 100} more")
-
-            st.write(f"**{len(matched)} / {len(mech3.rea)} reactions match:**")
-            for rea in matched[:100]:
-                st.code(rea.prs(), language=None)
-            if len(matched) > 100:
-                st.caption(f"... and {len(matched) - 100} more")
-            st.download_button(
-                "📥 Download matched reactions (.txt)",
-                "\n".join(str(rea.print_reaction(return_str=True)) for rea in matched),
-                file_name="matched_reactions.txt",
-                mime="text/plain",
-            )
-            st.write(f"**{len(matched)} / {len(mech3.rea)} reactions match:**")
-            for rea in matched[:100]:
-                st.code(rea.prs(), language=None)
-            if len(matched) > 100:
-                st.caption(f"... and {len(matched) - 100} more")
             st.markdown("**Identifiers:**")
-            st.write( ", ".join(str(getattr(rea, "identifier", "?")) for rea in matched) )
+            st.write(", ".join(str(getattr(rea, "identifier", "?")) for rea in matched))
 
     # ---------- Partie 4 : données thermo ----------
     
