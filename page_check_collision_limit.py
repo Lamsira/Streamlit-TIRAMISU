@@ -151,7 +151,7 @@ def page_collision_limit():
             st.success("No bimolecular rate constant exceeds the collision limit.")
             return
         st.warning(f"{len(flagged)} reaction(s) exceed the collision limit.")
-         for reac, T, hits in flagged:
+        for reac, T, hits in flagged:
             st.subheader(reac)
             for direction in ("forward", "reverse"):
                 dhits = [h for h in hits if h[0] == direction]
