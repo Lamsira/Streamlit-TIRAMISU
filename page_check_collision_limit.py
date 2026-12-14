@@ -51,7 +51,7 @@ def _k_forward_curves(r, supinfo, shared_T):
         yield "k∞", float(A) * shared_T ** float(n) * np.exp(-float(Ea) / (R * shared_T))
         for P, vals in groups.items():
             k = sum(A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T)) for A_p, n_p, Ea_p in vals)
-            yield f"P={P:.3g}", k
+            yield f"P={P:.2e}", k
     else:
         yield "k∞", float(A) * shared_T ** float(n) * np.exp(-float(Ea) / (R * shared_T))
 
