@@ -181,7 +181,7 @@ def page_utility():
                 st.code(rea.prs(), language=None)
             if len(matched) > 100:
                 st.caption(f"... and {len(matched) - 100} more")
-            st.markdown("**Identifiers:**")
+            st.markdown("**Reaction identifiers** (use these to remove a reaction)")
             st.write(", ".join(str(getattr(rea, "identifier", "?")) for rea in matched))
 
     # ---------- Partie 4 : données thermo ----------
