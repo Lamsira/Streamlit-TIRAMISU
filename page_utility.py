@@ -199,7 +199,7 @@ def page_utility():
             if len(matched) > 100:
                 st.caption(f"... and {len(matched) - 100} more")
             st.markdown("**Identifiers:**")
-            st.write("[" + ", ".join(str(getattr(rea, "identifier", "?")) for rea in matched) + "]")
+            st.write( ", ".join(str(getattr(rea, "identifier", "?")) for rea in matched) )
 
     # ---------- Partie 4 : données thermo ----------
     
