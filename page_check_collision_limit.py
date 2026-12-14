@@ -151,19 +151,24 @@ def page_collision_limit():
             st.success("No bimolecular rate constant exceeds the collision limit.")
             return
         st.warning(f"{len(flagged)} reaction(s) exceed the collision limit.")
-        for reac, T, hits in flagged:
+         for reac, T, hits in flagged:
             st.subheader(reac)
-            rows, lim_rows = [], []
-            for direction, label, k, lim in hits:
-                for Ti, ki, li in zip(T, k, lim):
-                    rows.append({"T": Ti, "k": ki, "courbe": f"{direction} ({label})"})
-                    lim_rows.append({"T": Ti, "k_coll": li, "courbe": f"{direction} ({label})"})
-            df = pd.DataFrame(rows)
-            df_lim = pd.DataFrame(lim_rows)
-            chart = alt.Chart(df).mark_line().encode(
-                x="T:Q",
-                y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k (cm³ mol⁻¹ s⁻¹)"),
-                color="courbe:N")
-            lim_chart = alt.Chart(df_lim).mark_line(strokeDash=[5, 3], color="red", opacity=0.7).encode(
-                x="T:Q", y=alt.Y("k_coll:Q", scale=alt.Scale(type="log")))
-            st.altair_chart(chart + lim_chart, width="stretch")
+            for direction in ("forward", "reverse"):
+                dhits = [h for h in hits if h[0] == direction]
+                if not dhits:
+                    continue
+                st.markdown(f"**{direction.capitalize()} direction**")
+                rows, lim_rows = [], []
+                for _, label, k, lim in dhits:
+                    for Ti, ki, li in zip(T, k, lim):
+                        rows.append({"T": Ti, "k": ki, "courbe": label})
+                        lim_rows.append({"T": Ti, "k_coll": li, "courbe": label})
+                df = pd.DataFrame(rows)
+                df_lim = pd.DataFrame(lim_rows)
+                chart = alt.Chart(df).mark_line().encode(
+                    x="T:Q",
+                    y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k (cm³ mol⁻¹ s⁻¹)"),
+                    color="courbe:N")
+                lim_chart = alt.Chart(df_lim).mark_line(strokeDash=[5, 3], color="red", opacity=0.7).encode(
+                    x="T:Q", y=alt.Y("k_coll:Q", scale=alt.Scale(type="log")))
+                st.altair_chart(chart + lim_chart, width="stretch")
