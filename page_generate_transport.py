@@ -8,12 +8,13 @@ def page_generate_transport():
     st.title("🚚 Generate transport data")
     st.caption("""Generates Lennard-Jones parameters (Wang & Frenklach 1994 estimation) for species missing transport data.  
                ⚠️ For light molecules (H2, H, CH4...) this estimation is very approximate;  
-               prefer known transport data at least for the core reactions.  
-                 
-            *Ref: Transport properties of PAH: H. Wang, M. Frenklach,
-            « Transport properties of polycyclic aromatic hydrocarbons for flame modeling »,
-            Combust. Flame 96 (1994) 163-170.  
-            [DOI : 10.1016/0010-2180(94)90167-8](https://doi.org/10.1016/0010-2180(94)90167-8)*""")
+               prefer known transport data at least for the core reactions.
+               
+                *Ref: Transport properties of PAH: H. Wang, M. Frenklach,
+                « Transport properties of polycyclic aromatic hydrocarbons for flame modeling »,
+                Combust. Flame 96 (1994) 163-170.  
+                [DOI : 10.1016/0010-2180(94)90167-8](https://doi.org/10.1016/0010-2180(94)90167-8)*
+            """)
     models = st.session_state.get("models", {})
     if not models:
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
