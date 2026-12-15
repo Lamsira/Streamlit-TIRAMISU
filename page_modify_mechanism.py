@@ -41,6 +41,7 @@ def page_modify_mechanism():
         return
     mech_name = st.selectbox("Mechanism", list(models.keys()), key="mm_mech")
     model = models[mech_name]
+    all_species = sorted(model.spe)
     st.caption(f"{len(model.spe)} species, {len(model.rea)} reactions. "
                "Changes apply directly to the model in memory.")
 
@@ -51,7 +52,7 @@ def page_modify_mechanism():
 
     # ---------- 1. Remove species ----------
     if option == "➖ Remove species":
-        to_remove = st.multiselect("Species to remove", sorted(model.spe), key="mm_rm_spe")
+        to_remove = st.multiselect("Species to remove", all_species, key="mm_rm_spe")
         if st.button("➖ Remove selected species", key="mm_rm_spe_btn"):
             if not to_remove:
                 st.warning("Select at least one species.")
@@ -92,10 +93,35 @@ def page_modify_mechanism():
                     st.success(f"Added species '{name}'.")
                     st.rerun()
 
-    # ---------- 3. Remove reactions ----------
+    # ---------- 3. Remove reactions (same selection as the reverse page) ----------
     elif option == "➖ Remove reactions":
-        st.caption(f"{len(model.rea)} reactions in the mechanism:")
-        for i, r in enumerate(list(model.rea)):
+        ca, cb, cc = st.columns([4, 1, 4])
+        with ca:
+            list1 = st.multiselect("Species list 1 (same side)", all_species, key="mm_side1")
+        with cb:
+            st.markdown("<h3 style='text-align:center'>⇔</h3>", unsafe_allow_html=True)
+        with cc:
+            list2 = st.multiselect("Species list 2 (other side)", all_species, key="mm_side2")
+
+        if not list1:
+            st.caption("Select at least one species in list 1.")
+            matches = []
+        else:
+            matches = []
+            for r in model.rea:
+                react = {getattr(s, "species", str(s)) for s in r.species[0]}
+                prod = {getattr(s, "species", str(s)) for s in r.species[1]}
+                if all(s in react for s in list1):
+                    other = prod
+                elif all(s in prod for s in list1):
+                    other = react
+                else:
+                    continue
+                if all(s in other for s in list2):
+                    matches.append(r)
+
+        st.caption(f"{len(matches)} matching reactions")
+        for i, r in enumerate(matches):
             reac, A, n, Ea, supinfo = parse_reaction(r)
             cols = st.columns([6, 2, 1, 2, 1])
             with cols[0]: st.write(reac)
@@ -104,20 +130,28 @@ def page_modify_mechanism():
             with cols[3]: st.write(Ea)
             with cols[4]:
                 if st.button("➖", key=f"mm_rm_rea_{i}"):
-                    model.reactions[2].pop(i)
+                    model.reactions[2].remove(r)
                     st.rerun()
             for line in supinfo:
                 st.caption(line)
 
-    # ---------- 4. Add a reaction (same UI as the reverse page custom reaction) ----------
+    # ---------- 4. Add a reaction (species chosen from the mechanism, no NASA needed) ----------
     else:
         sizes = {"a=b": (1, 1), "a+b=c": (2, 1), "a=c+d": (1, 2), "a+b=c+d": (2, 2),
                  "a+b+c=d": (3, 1), "a+b=c+d+e": (2, 3), "a+b+c=d+e": (3, 2),
                  "a+b+c=d+e+f": (3, 3)}
         size = st.selectbox("Size", list(sizes.keys()), key="mm_size")
         nl, nr = sizes[size]
-        letters = [chr(ord("a") + k) for k in range(nl + nr)]
-        left, right = letters[:nl], letters[nl:]
+
+        left = []
+        for i, c in enumerate(st.columns(nl)):
+            with c:
+                left.append(st.selectbox(f"Reactant {i+1}", all_species, key=f"mm_l{i}"))
+        right = []
+        for i, c in enumerate(st.columns(nr)):
+            with c:
+                right.append(st.selectbox(f"Product {i+1}", all_species, key=f"mm_r{i}"))
+
         st.caption(f"{' + '.join(left)} <=> {' + '.join(right)}")
         cA, cn, cEa = st.columns(3)
         with cA:
@@ -126,25 +160,17 @@ def page_modify_mechanism():
             cr_n = st.text_input("n", value="0.0", key="mm_n")
         with cEa:
             cr_Ea = st.text_input("Ea (cal/mol)", value="10000", key="mm_Ea")
-        st.caption("NASA polynomials (3 CHEMKIN lines per species, mandatory):")
-        nasa_txt = {sp: st.text_area(f"NASA — {sp}", key=f"mm_nasa_{sp}", height=80)
-                    for sp in letters}
+
         if st.button("➕ Add reaction", key="mm_add_rea"):
-            if any(not t.strip() for t in nasa_txt.values()):
-                st.error("Provide a NASA polynomial for every species of the reaction.")
+            try:
+                float(cr_A); float(cr_n); float(cr_Ea)
+            except ValueError:
+                st.error("A, n and Ea must be numbers.")
             else:
-                try:
-                    float(cr_A); float(cr_n); float(cr_Ea)
-                except ValueError:
-                    st.error("A, n and Ea must be numbers.")
+                r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
+                if any(r == x for x in model.rea):
+                    st.warning("This reaction already exists in the mechanism.")
                 else:
-                    try:
-                        r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
-                        model.reactions[2].append(r)
-                        for sp, txt in nasa_txt.items():
-                            _add_species_to_model(model, sp, txt)
-                    except Exception as e:
-                        st.error(f"Could not add the reaction: {e}")
-                    else:
-                        st.success(f"Added reaction {' + '.join(left)} <=> {' + '.join(right)}.")
-                        st.rerun()
+                    model.reactions[2].append(r)
+                    st.success(f"Added reaction {' + '.join(left)} <=> {' + '.join(right)}.")
+                    st.rerun()
