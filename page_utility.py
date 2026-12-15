@@ -277,12 +277,7 @@ def page_utility():
                 y=alt.Y("SR:Q", axis=alt.Axis(title="S/R", orient="right",
                                               titleColor="#D62728", labelColor="#D62728")),
                 color="species:N")
-            
-        def _cp_at(th, T):
-            if hasattr(th, "cp"):
-                return float(th.cp(T))
-            d = th.plot_data()
-            return float(np.interp(T, d["T"], d["cp_values"]))
+
             
         if overlay:
             chart = alt.layer(_hg(df), _s(df)).resolve_scale(y="independent").properties(
@@ -308,9 +303,10 @@ def page_utility():
             temps_cp = [298.15, 500, 1000, 1500, 2000]
         tab = []
         for name, th in thermo_sel.items():
-            d = th.plot_data()
+            d = th.plot_data(custom_cp_range=temps_cp)
             tab.append({"species": name,
                         "Hf(298.15) [Kcal/mol]": round(d["hf298"]/1000, 1),
                         "S(298.15) [cal/mol/K]": round(d["s298"], 3)}
-                       | {f"Cp({t:g}K) [cal/mol/K]": round(_cp_at(th, t), 3) for t in temps_cp})
+                       | {f"Cp({t:g}K) [cal/mol/K]": round(v, 3)
+                          for t, v in zip(temps_cp, d["cp_values"])})
         st.dataframe(pd.DataFrame(tab), width="stretch")
