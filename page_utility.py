@@ -303,7 +303,7 @@ def page_utility():
                     i = start + j
                     if i < n_cp:
                         with col:
-                            temps_cp.append(st.number_input("T (K)", value=default_t[i], key=f"ut_cp_t{i}"))
+                            temps_cp.append(st.number_input(f"T$_{i}$ (K)", value=default_t[i], key=f"ut_cp_t{i}"))
         else:
             temps_cp = [298.15, 500, 1000, 1500, 2000]
         tab = []
