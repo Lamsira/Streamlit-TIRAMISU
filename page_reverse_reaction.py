@@ -11,23 +11,15 @@ from scipy.interpolate import interp1d
 from scipy.optimize import curve_fit
 import re
 
-
 def calc_krev(size, shared_T, k1, Kp):
-    R = 8.31446261815324
-    if size in ([1, 2], [2, 3]):
-        return (k1 / Kp) * ((R * 1e1) * shared_T)
-    elif size in ([2, 1], [3, 2]):
-        return (k1 / Kp) * (1 / ((R * 1e1) * shared_T))
-    elif size in ([1, 1], [2, 2], [3, 3]):
-        return k1 / Kp
-    raise Exception(f"size {size} not supported")
-
+    R = 8.31446261815324 * 1e1  
+    dnu = size[1] - size[0]
+    return (k1 / Kp) * (R * shared_T) ** dnu
 
 def lnk_calc(T, A, b, E):
     R = 1.987
     with np.errstate(invalid="ignore"):
         return np.log(A * (T ** b) * np.exp(-E / (R * T)))
-
 
 def _fit_krev(shared_T, krev, two_param=False):
     R = 1.987
