@@ -293,12 +293,17 @@ def page_utility():
         custom_cp = st.checkbox("Custom Cp temperatures", key="ut_cp_custom")
         if custom_cp:
             n_cp = int(st.number_input("Number of Cp temperatures", min_value=1, max_value=20, value=5, key="ut_cp_n"))
-            default_t = [298.15, 500, 750, 1000,1250, 1500,1750, 2000,2250, 2500, 2750, 3000,3250, 3500,3750, 4000,4250,4500,4750, 5000]
-            cols = st.columns(n_cp)
+            default_t = [298.15, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000,
+                         6000, 7000, 8000, 9000, 10000, 12000, 15000, 20000, 25000, 30000]
             temps_cp = []
-            for i in range(n_cp):
-                with cols[i]:
-                    temps_cp.append(st.number_input("T (K)", value=default_t[i], key=f"ut_cp_t{i}"))
+            per_row = 5
+            for start in range(0, n_cp, per_row):
+                cols = st.columns(per_row)
+                for j, col in enumerate(cols):
+                    i = start + j
+                    if i < n_cp:
+                        with col:
+                            temps_cp.append(st.number_input("T (K)", value=default_t[i], key=f"ut_cp_t{i}"))
         else:
             temps_cp = [298.15, 500, 1000, 1500, 2000]
         tab = []
