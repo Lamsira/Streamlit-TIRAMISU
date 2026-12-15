@@ -384,30 +384,6 @@ def page_reverse_rate():
                     matches.append(r)
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
-
-    st.markdown("**Add a custom reaction**")
-    size = st.selectbox("Size (reactants + products)",
-                        ["1+1", "1+2", "2+1", "2+2", "2+3", "3+2", "3+3"], key="cr_size")
-    nl, nr = (int(x) for x in size.split("+"))
-    cA, cn, cEa = st.columns(3)
-    with cA:
-        cr_A = st.text_input("A", value="1.0e13", key="cr_A")
-    with cn:
-        cr_n = st.text_input("n", value="0.0", key="cr_n")
-    with cEa:
-        cr_Ea = st.text_input("Ea (cal/mol)", value="10000", key="cr_Ea")
-    left = []
-    for i, c in enumerate(st.columns(nl)):
-        with c:
-            left.append(st.text_input(f"Reactant {i+1}", key=f"cr_l{i}").strip().lower())
-    right = []
-    for i, c in enumerate(st.columns(nr)):
-        with c:
-            right.append(st.text_input(f"Product {i+1}", key=f"cr_r{i}").strip().lower())
-    st.caption("NASA polynomials (optional, 3 CHEMKIN lines per species):")
-    all_sp = [s for s in left + right if s]
-    nasa_txt = {sp: st.text_area(f"NASA — {sp}", key=f"cr_nasa_{j}", height=80)
-                for j, sp in enumerate(all_sp)}
    
     if st.checkbox("➕ Add custom reaction", key="cr_toggle"):
         with st.container(border=True):
