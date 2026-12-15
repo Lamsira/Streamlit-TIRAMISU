@@ -58,7 +58,7 @@ def _fit_krev(shared_T, krev, two_param=False):
 
 
 class CustomReaction:
-    """Réaction custom minimale compatible avec parse_reaction / compute_reverse."""
+    """Minimal custom reaction compatible with parse_reaction / compute_reverse."""
     def __init__(self, left, right, A, n, Ea):
         self.species = [list(left), list(right)]
         self.coef = [[1] * len(left), [1] * len(right)]
@@ -70,7 +70,7 @@ class CustomReaction:
 
 
 class MiniModel:
-    """Modèle minimal pour les réactions custom : compute_reverse n'utilise que .therm et .NASA_to_therm."""
+    """Minimal model for custom reactions: compute_reverse only uses .therm and .NASA_to_therm."""
     def __init__(self, therm=None):
         self.therm = therm if therm is not None else {}
 
@@ -218,7 +218,7 @@ def _show_results(shared_T, results, show_forward=False):
             else:
                 label = ""
             st.success(f"{label}A = {res['A']:.3e}, n = {res['n']:.3f}, "
-                       f"Ea = {res['Ea']:.1f} cal/mol — erreur : {res['err']:.2%}")
+                       f"Ea = {res['Ea']:.1f} cal/mol — error: {res['err']:.2%}")
 
     if show_forward:
         rows_f = []
@@ -279,7 +279,7 @@ def _selected_container(i, r, reac_key, model, t_min, t_max):
                     with c4:
                         mods["plog"][j]["Ea"] = st.text_input("Ea", value=str(Ea_p), key=f"rr_pEa_{i}_{j}")
 
-        # --- Use other NASA polynomials (multi, espèces de la réaction uniquement) ---
+        
         if st.checkbox("Use other NASA polynomials", key=f"rr_nasa_chk_{i}"):
             nasa = st.session_state.setdefault("rr_nasa", {}).setdefault(reac_key, {})
             rea_species = sorted({getattr(s, "species", str(s)) for side in r.species for s in side})
@@ -379,7 +379,6 @@ def page_reverse_rate():
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
 
-        # --- Custom reaction : case à cocher qui déplie un container ---
         if st.checkbox("➕ Add custom reaction", key="cr_toggle"):
             with st.container(border=True):
                 sizes = {"a=b": (1, 1), "a+b=c": (2, 1), "a=c+d": (1, 2), "a+b=c+d": (2, 2),
