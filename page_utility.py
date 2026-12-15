@@ -20,10 +20,10 @@ def page_utility():
 
     st.markdown(
         "**Contents:**   "
-        "[1. Isomers of a formula](#part1) ·  "
-        "[2. Filter species](#part2) ·  "
-        "[3. Filter reactions](#part3) ·  "
-        "[4. Plot Thermodynamic data](#part4)"
+        "\n[1. Isomers of a formula](#part1) ·  "
+        "\n[2. Filter species](#part2) ·  "
+        "\n[3. Filter reactions](#part3) ·  "
+        "\n[4. Plot Thermodynamic data](#part4)"
     )
     st.divider()
     # ---------- Partie 1 : isomères ----------
