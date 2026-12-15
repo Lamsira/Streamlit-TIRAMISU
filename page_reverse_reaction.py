@@ -85,7 +85,6 @@ class MiniModel:
     def NASA_to_therm(self, NASA, base_temp):
         return rmn.Model.NASA_to_therm(self, NASA, base_temp)
 
-
 def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=False):
     R = 1.987
     _, A, n, Ea, supinfo = parse_reaction(r)
