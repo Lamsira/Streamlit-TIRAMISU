@@ -4,6 +4,8 @@ import pandas as pd
 import altair as alt
 import re as _re
 from read_model_new_streamlit import Thermo
+import numpy as np
+
 def _iso_comp(iso):
     # "c1h2o1" -> {"c": 1, "h": 2, "o": 1}
     return {a: int(n) if n else 1 for a, n in re.findall(r"([a-z]+)(\d*)", str(iso))}
@@ -198,7 +200,7 @@ def page_utility():
 
     sel = st.multiselect("Species", mech4.spe, key="ut_th_sel")
     with st.expander("➕ Add a species from a NASA polynomial (CHEMKIN format)"):
-        nasa_txt = st.text_area("Paste the 3 NASA lines of one species (as in a .thm file)", height=110, key="ut_nasa_txt")
+        nasa_txt = st.text_area("Paste the NASA lines of one species (as in the .therm file)", height=110, key="ut_nasa_txt")
         if st.button("➕ Add NASA species", key="ut_nasa_add"):
             try:
                 lines = [ln for ln in nasa_txt.splitlines() if ln.strip()]
@@ -257,7 +259,7 @@ def page_utility():
                 y=alt.Y(f"{y_field}:Q", axis=axis),
                 color="species:N",
                 strokeDash=alt.StrokeDash("property:N", legend=alt.Legend(title="property")))
-
+        
         def _hg(data):
             # H/RT et G/RT ensemble : même champ "value" -> un seul axe (gauche)
             d = data[data["property"] != "S/R"]
@@ -275,8 +277,13 @@ def page_utility():
                 y=alt.Y("SR:Q", axis=alt.Axis(title="S/R", orient="right",
                                               titleColor="#D62728", labelColor="#D62728")),
                 color="species:N")
-
-        
+            
+        def _cp_at(th, T):
+            if hasattr(th, "cp"):
+                return float(th.cp(T))
+            d = th.plot_data()
+            return float(np.interp(T, d["T"], d["cp_values"]))
+            
         if overlay:
             chart = alt.layer(_hg(df), _s(df)).resolve_scale(y="independent").properties(
                 title="H/RT, G/RT (left axis) and S/R (right axis) vs T")
@@ -288,12 +295,22 @@ def page_utility():
                 st.altair_chart(chart_sp, width="stretch")
 
         # --- tableau Hf298.15, S298.15, Cp ---
+        custom_cp = st.checkbox("Custom Cp temperatures", key="ut_cp_custom")
+        if custom_cp:
+            n_cp = int(st.number_input("Number of Cp temperatures", min_value=1, max_value=10, value=5, key="ut_cp_n"))
+            default_t = [298.15, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000]
+            cols = st.columns(n_cp)
+            temps_cp = []
+            for i in range(n_cp):
+                with cols[i]:
+                    temps_cp.append(st.number_input("T (K)", value=default_t[i], key=f"ut_cp_t{i}"))
+        else:
+            temps_cp = [298.15, 500, 1000, 1500, 2000]
         tab = []
         for name, th in thermo_sel.items():
             d = th.plot_data()
             tab.append({"species": name,
                         "Hf(298.15) [Kcal/mol]": round(d["hf298"]/1000, 1),
                         "S(298.15) [cal/mol/K]": round(d["s298"], 3)}
-                       | {f"Cp({t}K) [cal/mol/K]": round(v, 3)
-                          for t, v in zip([298.15, 500, 1000, 1500, 2000], d["cp_values"])})
+                       | {f"Cp({t:g}K) [cal/mol/K]": round(_cp_at(th, t), 3) for t in temps_cp})
         st.dataframe(pd.DataFrame(tab), width="stretch")
