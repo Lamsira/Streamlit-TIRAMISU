@@ -11,28 +11,7 @@ from scipy.interpolate import interp1d
 from scipy.optimize import curve_fit
 import re
 
-class CustomReaction:
-    """Réaction custom minimale compatible avec parse_reaction / compute_reverse."""
-    def __init__(self, left, right, A, n, Ea):
-        self.species = [list(left), list(right)]
-        self.coef = [[1] * len(left), [1] * len(right)]
-        self.reaction_types = []
-        self._line = f"{' + '.join(left)} <=> {' + '.join(right)}   {A} {n} {Ea}"
 
-    def print_reaction(self, return_str=False, pr=True):
-        return self._line if return_str else None
-
-def _parse_nasa_poly(txt):
-    """3 lignes CHEMKIN -> liste des 14 coefficients."""
-    lines = [ln for ln in txt.splitlines() if ln.strip()]
-    assert len(lines) >= 3, "expected at least 3 NASA lines"
-    coeffs = []
-    for i, width in enumerate((75, 75, 60)):
-        ln = re.sub("e 0", "e+0", lines[i + 1][:width])
-        coeffs += [float(ln[x:x + 15]) for x in range(0, len(ln), 15)]
-    assert len(coeffs) == 14, f"expected 14 coefficients, got {len(coeffs)}"
-    return coeffs
-    
 def calc_krev(size, shared_T, k1, Kp):
     R = 8.31446261815324
     if size in ([1, 2], [2, 3]):
@@ -44,11 +23,16 @@ def calc_krev(size, shared_T, k1, Kp):
     raise Exception(f"size {size} not supported")
 
 
+def lnk_calc(T, A, b, E):
+    R = 1.987
+    with np.errstate(invalid="ignore"):
+        return np.log(A * (T ** b) * np.exp(-E / (R * T)))
+
+
 def _fit_krev(shared_T, krev, two_param=False):
     R = 1.987
     lnkrev = np.log(krev)
     if two_param:
-        # fit A et Ea uniquement, n fixé à 0 : ln k = ln A - Ea/(R T)
         def lnk2(T, A, E):
             return np.log(A) - E / (R * T)
         best = None
@@ -65,7 +49,6 @@ def _fit_krev(shared_T, krev, two_param=False):
             raise Exception("Fit failed for all starting points.")
         err, (A_f, Ea_f) = best
         return np.exp(lnk2(shared_T, A_f, Ea_f)), A_f, 0.0, Ea_f, err
-    # fit 3 paramètres (A, n, Ea)
     best = None
     for p0 in ([1e13, 0, 10000], [1e10, 1, 50000], [1e15, -1, 5000], [1e8, 2, 80000], [1, 1, 1000]):
         try:
@@ -82,13 +65,28 @@ def _fit_krev(shared_T, krev, two_param=False):
     return np.exp(lnk_calc(shared_T, A_f, n_f, Ea_f)), A_f, n_f, Ea_f, err
 
 
-def lnk_calc(T, A, b, E):
-    R = 1.987
-    return np.log(A * (T ** b) * np.exp(-E / (R * T)))
+class CustomReaction:
+    """Réaction custom minimale compatible avec parse_reaction / compute_reverse."""
+    def __init__(self, left, right, A, n, Ea):
+        self.species = [list(left), list(right)]
+        self.coef = [[1] * len(left), [1] * len(right)]
+        self.reaction_types = []
+        self._line = f"{' + '.join(left)} <=> {' + '.join(right)}   {A} {n} {Ea}"
+
+    def print_reaction(self, return_str=False, pr=True):
+        return self._line if return_str else None
+
+
+class MiniModel:
+    """Modèle minimal pour les réactions custom : compute_reverse n'utilise que .therm et .NASA_to_therm."""
+    def __init__(self, therm=None):
+        self.therm = therm if therm is not None else {}
+
+    def NASA_to_therm(self, NASA, base_temp):
+        return rmn.Model.NASA_to_therm(self, NASA, base_temp)
 
 
 def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=False):
-
     R = 1.987
     _, A, n, Ea, supinfo = parse_reaction(r)
 
@@ -100,7 +98,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
         if nasa and isinstance(nasa, dict):
             if nasa.get("species", "").lower() == sp and nasa.get("poly"):
                 return model.NASA_to_therm(nasa["poly"], base_temp)
-            if isinstance(nasa.get(sp), (list, tuple)):
+            if nasa.get(sp):
                 return model.NASA_to_therm(nasa[sp], base_temp)
         return model.therm[sp]
 
@@ -111,7 +109,6 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
     Kp = np.exp(-ΔrG / (R * shared_T))
     size = [len(reactants), len(products)]
 
-    # PLOG
     plog_entries = parse_plog_lines(supinfo) if "plog" in str(r.reaction_types).lower() else []
     if plog_entries:
         from collections import defaultdict
@@ -139,7 +136,6 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
             results.append({"P": P, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err})
         return shared_T, results
 
-    # Arrhenius simple
     if mods and "A" in mods:
         A, n, Ea = float(mods["A"]), float(mods["n"]), float(mods["Ea"])
     else:
@@ -163,7 +159,6 @@ def format_reverse_reaction(reac, results):
 
 
 def parse_plog_lines(supinfo):
-    """Extract (P, A, n, Ea) tuples from PLOG lines in supinfo."""
     entries = []
     for line in supinfo:
         if "plog" in line.lower() and "/" in line:
@@ -171,6 +166,13 @@ def parse_plog_lines(supinfo):
             if len(nums) >= 4:
                 entries.append(tuple(float(x) for x in nums[:4]))
     return entries
+
+
+def parse_reaction(r):
+    """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True)."""
+    lines = str(r.print_reaction(return_str=True, pr=False)).splitlines()
+    parts = lines[0].split("!", 1)[0].split()
+    return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
 
 
 def _reaction_table(reactions, key_prefix):
@@ -196,34 +198,23 @@ def _reaction_table(reactions, key_prefix):
             st.caption(line)
 
 
-def parse_reaction(r):
-    """Return (reaction, A, n, Ea, supinfo_lines) from print_reaction(return_str=True)."""
-    lines = str(r.print_reaction(return_str=True, pr=False)).splitlines()
-    parts = lines[0].split("!", 1)[0].split()
-    return " ".join(parts[:-3]), parts[-3], parts[-2], parts[-1], lines[1:]
-
-
 def _show_results(shared_T, results):
     rows = []
     for res in results:
         name = f"P={res['P']}" if res["P"] else "k_rev"
         for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
-            rows.append({"T": T, "k": kr, "série": name, "type": "data"})
-            rows.append({"T": T, "k": kf, "série": name, "type": "fit"})
+            rows.append({"T": T, "k": kr, "k fit": name, "type": "data"})
+            rows.append({"T": T, "k": kf, "k fit": name, "type": "fit"})
     df = pd.DataFrame(rows)
     chart = alt.Chart(df).mark_line().encode(
-    x="T:Q",
-    y=alt.Y(
-    "k:Q",
-    scale=alt.Scale(type="log"),
-    title="k",
-    axis=alt.Axis(format=".1e"),
-    ),
-    color="série:N",
-    strokeDash=alt.StrokeDash(
-        "type:N",
-        scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
-        legend=alt.Legend(title="type")))
+        x="T:Q",
+        y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k",
+                axis=alt.Axis(format=".1e")),
+        color="k fit:N",
+        strokeDash=alt.StrokeDash(
+            "type:N",
+            scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
+            legend=alt.Legend(title="type")))
     col_g, col_s = st.columns(2)
     with col_g:
         st.altair_chart(chart, width="stretch")
@@ -239,7 +230,7 @@ def _show_results(shared_T, results):
                        f"Ea = {res['Ea']:.1f} cal/mol — erreur : {res['err']:.2%}")
 
 
-def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
+def _selected_container(i, r, reac_key, model, t_min, t_max):
     reac, A, n, Ea, supinfo = parse_reaction(r)
     with st.container(border=True):
         cols = st.columns([6, 2, 1, 2, 1])
@@ -250,10 +241,8 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
         with cols[4]:
             if st.button("➖", key=f"rr_del_{i}"):
                 st.session_state["rr_selected"].pop(i)
-                st.session_state.get("rr_mods", {}).pop(reac_key, None)
-                st.session_state.get("rr_nasa", {}).pop(reac_key, None)
-                st.session_state.get("rr_results", {}).pop(reac_key, None)
-                st.session_state.get("rr_full", {}).pop(reac_key, None)
+                for store in ("rr_mods", "rr_nasa", "rr_results", "rr_full", "rr_mini"):
+                    st.session_state.get(store, {}).pop(reac_key, None)
                 st.rerun()
         for line in supinfo:
             st.caption(line)
@@ -284,18 +273,18 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
                     with c4:
                         mods["plog"][j]["Ea"] = st.text_input("Ea", value=str(Ea_p), key=f"rr_pEa_{i}_{j}")
 
-        # --- Use other NASA polynomials ---
+        # --- Use other NASA polynomials (multi, espèces de la réaction uniquement) ---
         if st.checkbox("Use other NASA polynomials", key=f"rr_nasa_chk_{i}"):
             nasa = st.session_state.setdefault("rr_nasa", {}).setdefault(reac_key, {})
+            rea_species = sorted({getattr(s, "species", str(s)) for side in r.species for s in side})
 
             def _switch_sp(i=i, reac_key=reac_key):
                 sp = st.session_state[f"rr_nasa_sp_{i}"]
-                nasa_d = st.session_state["rr_nasa"][reac_key]
-                st.session_state[f"rr_nasa_poly_{i}"] = nasa_d.get(sp, "")
+                st.session_state[f"rr_nasa_poly_{i}"] = st.session_state["rr_nasa"][reac_key].get(sp, "")
 
             cs, cadd = st.columns([2, 1])
             with cs:
-                cur_sp = st.selectbox("Species", all_species, key=f"rr_nasa_sp_{i}", on_change=_switch_sp)
+                cur_sp = st.selectbox("Species", rea_species, key=f"rr_nasa_sp_{i}", on_change=_switch_sp)
             with cadd:
                 st.write("")
                 if st.button("➕ Add", key=f"rr_nasa_add_{i}"):
@@ -305,7 +294,7 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
                          value=nasa.get(cur_sp, ""))
             st.caption("Polynômes définis : " + (", ".join(nasa.keys()) if nasa else "aucun"))
 
-        # --- Compute : case 2-param + bouton ---
+        # --- Compute ---
         c_cb, c_go = st.columns([1, 3])
         with c_cb:
             two_param_i = st.checkbox("2-param fit (A, Ea only)", key=f"rr_2param_{i}")
@@ -313,12 +302,13 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
             if st.button("🧮 Compute reverse rate constant", key=f"rr_compute_{i}"):
                 mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
                 nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
-                shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa, two_param=two_param_i)
+                mini = st.session_state.get("rr_mini", {}).get(reac_key)
+                model_obj = mini if mini is not None else model
+                shared_T, results = compute_reverse(model_obj, r, t_min, t_max, mods, nasa, two_param=two_param_i)
                 st.session_state.setdefault("rr_results", {})[reac_key] = [
                     {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
                 st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
 
-        # résultats persistants : réaffichés à chaque rerun
         full = st.session_state.get("rr_full", {}).get(reac_key)
         if full is not None:
             shared_T, results = full
@@ -327,10 +317,9 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
 
 
 def page_reverse_rate():
-
     st.title("🔁 Reverse rate constants")
     st.caption("⚠️ Only plain Arrhenius reactions and PLOG are reversed for now. "
-           "LOW / TROE / HIGH / Chebyshev or other type of reactions are not supported yet.")
+               "LOW / TROE / HIGH / Chebyshev or other type of reactions are not supported yet.")
     models = st.session_state.get("models", {})
     if not models:
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
@@ -339,14 +328,12 @@ def page_reverse_rate():
     model = models[mech]
     all_species = sorted(model.spe)
 
-    # T_fit_range
     c1, c2 = st.columns(2)
     with c1:
         t_min = st.number_input("T_fit_range min (K)", value=300.0, key="rr_tmin")
     with c2:
         t_max = st.number_input("T_fit_range max (K)", value=2500.0, key="rr_tmax")
 
-    # two species lists with <=> between
     ca, cb, cc = st.columns([4, 1, 4])
     with ca:
         list1 = st.multiselect("Species list 1 (same side)", all_species, key="rr_side1")
@@ -355,7 +342,6 @@ def page_reverse_rate():
     with cc:
         list2 = st.multiselect("Species list 2 (other side)", all_species, key="rr_side2")
 
-    # matching reactions
     with st.container(border=True):
         c_title, c_btn = st.columns([4, 1])
         with c_title:
@@ -384,47 +370,46 @@ def page_reverse_rate():
                     matches.append(r)
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
-   
-    if st.checkbox("➕ Add custom reaction", key="cr_toggle"):
-        with st.container(border=True):
-            sizes = {"a=b": (1, 1), "a+b=c": (2, 1), "a=c+d": (1, 2), "a+b=c+d": (2, 2),
-                     "a+b+c=d": (3, 1), "a+b=c+d+e": (2, 3), "a+b+c=d+e": (3, 2),
-                     "a+b+c=d+e+f": (3, 3)}
-            size = st.selectbox("Size", list(sizes.keys()), key="cr_size")
-            nl, nr = sizes[size]
-            letters = [chr(ord("a") + k) for k in range(nl + nr)]
-            left, right = letters[:nl], letters[nl:]
-            st.caption(f"{' + '.join(left)} <=> {' + '.join(right)}")
-            cA, cn, cEa = st.columns(3)
-            with cA:
-                cr_A = st.text_input("A", value="1.0e13", key="cr_A")
-            with cn:
-                cr_n = st.text_input("n", value="0.0", key="cr_n")
-            with cEa:
-                cr_Ea = st.text_input("Ea (cal/mol)", value="10000", key="cr_Ea")
-            st.caption("NASA polynomials (optional, 3 CHEMKIN lines per species):")
-            nasa_txt = {sp: st.text_area(f"NASA — {sp}", key=f"cr_nasa_{sp}", height=80)
-                        for sp in letters}
-            if st.button("➕ Add custom reaction", key="cr_add"):
-                try:
-                    float(cr_A); float(cr_n); float(cr_Ea)
-                except ValueError:
-                    st.error("A, n and Ea must be numbers.")
-                else:
-                    r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
-                    st.session_state.setdefault("rr_selected", []).append(r)
-                    reac_key = parse_reaction(r)[0]
-                    nasa_map = {}
-                    for sp, txt in nasa_txt.items():
-                        if txt.strip():
-                            try:
-                                nasa_map[sp] = _parse_nasa_poly(txt)
-                            except Exception as e:
-                                st.error(f"NASA parse failed for {sp}: {e}")
-                    if nasa_map:
-                        st.session_state.setdefault("rr_nasa", {})[reac_key] = nasa_map
-                    st.rerun()
-    
+
+        # --- Custom reaction : case à cocher qui déplie un container ---
+        if st.checkbox("➕ Add custom reaction", key="cr_toggle"):
+            with st.container(border=True):
+                sizes = {"a=b": (1, 1), "a+b=c": (2, 1), "a=c+d": (1, 2), "a+b=c+d": (2, 2),
+                         "a+b+c=d": (3, 1), "a+b=c+d+e": (2, 3), "a+b+c=d+e": (3, 2),
+                         "a+b+c=d+e+f": (3, 3)}
+                size = st.selectbox("Size", list(sizes.keys()), key="cr_size")
+                nl, nr = sizes[size]
+                letters = [chr(ord("a") + k) for k in range(nl + nr)]
+                left, right = letters[:nl], letters[nl:]
+                st.caption(f"{' + '.join(left)} <=> {' + '.join(right)}")
+                cA, cn, cEa = st.columns(3)
+                with cA:
+                    cr_A = st.text_input("A", value="1.0e13", key="cr_A")
+                with cn:
+                    cr_n = st.text_input("n", value="0.0", key="cr_n")
+                with cEa:
+                    cr_Ea = st.text_input("Ea (cal/mol)", value="10000", key="cr_Ea")
+                st.caption("NASA polynomials (3 CHEMKIN lines per species, mandatory):")
+                nasa_txt = {sp: st.text_area(f"NASA — {sp}", key=f"cr_nasa_{sp}", height=80)
+                            for sp in letters}
+                if st.button("➕ Add custom reaction", key="cr_add"):
+                    if any(not t.strip() for t in nasa_txt.values()):
+                        st.error("Provide a NASA polynomial for every species of the custom reaction.")
+                    else:
+                        try:
+                            float(cr_A); float(cr_n); float(cr_Ea)
+                        except ValueError:
+                            st.error("A, n and Ea must be numbers.")
+                        else:
+                            r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
+                            st.session_state.setdefault("rr_selected", []).append(r)
+                            reac_key = parse_reaction(r)[0]
+                            mini = MiniModel()
+                            for sp, txt in nasa_txt.items():
+                                mini.therm[sp] = mini.NASA_to_therm(txt, [300, 3000, 1000])
+                            st.session_state.setdefault("rr_mini", {})[reac_key] = mini
+                            st.rerun()
+
     st.divider()
     selected = st.session_state.get("rr_selected", [])
     if not selected:
@@ -447,10 +432,9 @@ def page_reverse_rate():
             two_param_all = st.checkbox("2-param fit (A, Ea only)", key="rr_2param_all",
                                         help="Fit only A and Ea, with n fixed to 0.")
         with hb:
-            compute_all = st.button(
-                "🧮 Compute ALL reverse rate constants", key="rr_compute_all",
-                help="Computes the reverse rate constant for every selected reaction. "
-                     "This can take several minutes.")
+            compute_all = st.button("🧮 Compute ALL reverse rate constants", key="rr_compute_all",
+                                   help="Computes the reverse rate constant for every selected reaction. "
+                                        "This can take several minutes.")
         with hd:
             c_dl, c_rs = st.columns(2)
             rr_results = st.session_state.get("rr_results", {})
@@ -461,29 +445,30 @@ def page_reverse_rate():
                         rk = parse_reaction(r)[0]
                         if rk in rr_results:
                             lines.append(format_reverse_reaction(rk, rr_results[rk]))
-                    st.download_button(
-                        "📥 Download reverse rates (.txt)", "\n\n".join(lines),
-                        file_name="reverse_rate_constants.txt", mime="text/plain",
-                        help="Downloads all computed reverse rate constants, "
-                             "reactions written in the reverse direction.")
+                    st.download_button("📥 Download reverse rates (.txt)", "\n\n".join(lines),
+                                       file_name="reverse_rate_constants.txt", mime="text/plain",
+                                       help="Downloads all computed reverse rate constants, "
+                                            "reactions written in the reverse direction.")
                 else:
                     st.caption("Compute a reaction to enable download.")
             with c_rs:
                 if st.button("🔄 Reset", key="rr_reset"):
-                    for k in ("rr_selected", "rr_mods", "rr_nasa", "rr_results", "rr_full"):
+                    for k in ("rr_selected", "rr_mods", "rr_nasa", "rr_results", "rr_full", "rr_mini"):
                         st.session_state.pop(k, None)
                     st.rerun()
         for i, r in enumerate(list(selected)):
             reac_key = parse_reaction(r)[0]
-            _selected_container(i, r, reac_key, all_species, model, t_min, t_max)
+            _selected_container(i, r, reac_key, model, t_min, t_max)
 
         if compute_all:
             for i, r in enumerate(list(selected)):
                 reac_key = parse_reaction(r)[0]
                 mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
                 nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
+                mini = st.session_state.get("rr_mini", {}).get(reac_key)
+                model_obj = mini if mini is not None else model
                 with st.spinner(f"Computing {reac_key} ..."):
-                    shared_T, results = compute_reverse(model, r, t_min, t_max, mods, nasa, two_param=two_param_all)
+                    shared_T, results = compute_reverse(model_obj, r, t_min, t_max, mods, nasa, two_param=two_param_all)
                 st.session_state.setdefault("rr_results", {})[reac_key] = [
                     {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
                 st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
