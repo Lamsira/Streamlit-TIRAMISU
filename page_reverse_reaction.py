@@ -11,7 +11,28 @@ from scipy.interpolate import interp1d
 from scipy.optimize import curve_fit
 import re
 
+class CustomReaction:
+    """Réaction custom minimale compatible avec parse_reaction / compute_reverse."""
+    def __init__(self, left, right, A, n, Ea):
+        self.species = [list(left), list(right)]
+        self.coef = [[1] * len(left), [1] * len(right)]
+        self.reaction_types = []
+        self._line = f"{' + '.join(left)} <=> {' + '.join(right)}   {A} {n} {Ea}"
 
+    def print_reaction(self, return_str=False, pr=True):
+        return self._line if return_str else None
+
+def _parse_nasa_poly(txt):
+    """3 lignes CHEMKIN -> liste des 14 coefficients."""
+    lines = [ln for ln in txt.splitlines() if ln.strip()]
+    assert len(lines) >= 3, "expected at least 3 NASA lines"
+    coeffs = []
+    for i, width in enumerate((75, 75, 60)):
+        ln = re.sub("e 0", "e+0", lines[i + 1][:width])
+        coeffs += [float(ln[x:x + 15]) for x in range(0, len(ln), 15)]
+    assert len(coeffs) == 14, f"expected 14 coefficients, got {len(coeffs)}"
+    return coeffs
+    
 def calc_krev(size, shared_T, k1, Kp):
     R = 8.31446261815324
     if size in ([1, 2], [2, 3]):
@@ -76,8 +97,11 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
     base_temp = [300, 3000, 1000]
 
     def therm_of(sp):
-        if nasa and nasa.get("species", "").lower() == sp and nasa.get("poly"):
-            return model.NASA_to_therm(nasa["poly"], base_temp)
+        if nasa and isinstance(nasa, dict):
+            if nasa.get("species", "").lower() == sp and nasa.get("poly"):
+                return model.NASA_to_therm(nasa["poly"], base_temp)
+            if isinstance(nasa.get(sp), (list, tuple)):
+                return model.NASA_to_therm(nasa[sp], base_temp)
         return model.therm[sp]
 
     shared_T = np.linspace(t_min, t_max, 500)
@@ -350,6 +374,53 @@ def page_reverse_rate():
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
 
+    st.markdown("**Add a custom reaction**")
+    size = st.selectbox("Size (reactants + products)",
+                        ["1+1", "1+2", "2+1", "2+2", "2+3", "3+2", "3+3"], key="cr_size")
+    nl, nr = (int(x) for x in size.split("+"))
+    cA, cn, cEa = st.columns(3)
+    with cA:
+        cr_A = st.text_input("A", value="1.0e13", key="cr_A")
+    with cn:
+        cr_n = st.text_input("n", value="0.0", key="cr_n")
+    with cEa:
+        cr_Ea = st.text_input("Ea (cal/mol)", value="10000", key="cr_Ea")
+    left = []
+    for i, c in enumerate(st.columns(nl)):
+        with c:
+            left.append(st.text_input(f"Reactant {i+1}", key=f"cr_l{i}").strip().lower())
+    right = []
+    for i, c in enumerate(st.columns(nr)):
+        with c:
+            right.append(st.text_input(f"Product {i+1}", key=f"cr_r{i}").strip().lower())
+    st.caption("NASA polynomials (optional, 3 CHEMKIN lines per species):")
+    all_sp = [s for s in left + right if s]
+    nasa_txt = {sp: st.text_area(f"NASA — {sp}", key=f"cr_nasa_{j}", height=80)
+                for j, sp in enumerate(all_sp)}
+    if st.button("➕ Add custom reaction", key="cr_add"):
+        if not all(left + right):
+            st.error("Fill in all species names.")
+        else:
+            try:
+                float(cr_A); float(cr_n); float(cr_Ea)
+            except ValueError:
+                st.error("A, n and Ea must be numbers.")
+            else:
+                r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
+                st.session_state.setdefault("rr_selected", []).append(r)
+                reac_key = parse_reaction(r)[0]
+                nasa_map = {}
+                for sp, txt in nasa_txt.items():
+                    if txt.strip():
+                        try:
+                            nasa_map[sp] = _parse_nasa_poly(txt)
+                        except Exception as e:
+                            st.error(f"NASA parse failed for {sp}: {e}")
+                            return
+                if nasa_map:
+                    st.session_state.setdefault("rr_nasa", {})[reac_key] = nasa_map
+                st.rerun()
+    
     st.divider()
     selected = st.session_state.get("rr_selected", [])
     if not selected:
