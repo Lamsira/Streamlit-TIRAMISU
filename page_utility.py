@@ -310,8 +310,8 @@ def page_utility():
         for name, th in thermo_sel.items():
             d = th.plot_data(custom_cp_range=temps_cp)
             tab.append({"species": name,
-                        "ΔHf$_{298.15}$ [Kcal/mol]": round(d["hf298"]/1000, 1),
-                        "S$_{298.15}$ [cal/mol/K]": round(d["s298"], 3)}
-                       | {f"Cp$_{{{t:g}}}$ [cal/mol/K]": round(v, 3)
+                        "ΔHf(298.15) [kcal/mol]": round(d["hf298"]/1000, 1),
+                        "S(298.15) [cal/mol/K]": round(d["s298"], 3)}
+                       | {f"Cp({t:g}K) [cal/mol/K]": round(v, 3)
                           for t, v in zip(temps_cp, d["cp_values"])})
         st.dataframe(pd.DataFrame(tab), width="stretch")
