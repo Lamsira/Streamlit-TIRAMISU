@@ -71,7 +71,7 @@ class CustomReaction:
         self.species = [list(left), list(right)]
         self.coef = [[1] * len(left), [1] * len(right)]
         self.reaction_types = []
-        self._line = f"{' + '.join(left)} <=> {' + '.join(right)}   {A} {n} {Ea}"
+        self._line = f"{' + '.join(left)} = {' + '.join(right)}   {A} {n} {Ea}"
 
     def print_reaction(self, return_str=False, pr=True):
         return self._line if return_str else None
@@ -381,7 +381,7 @@ def page_reverse_rate():
                 nl, nr = sizes[size]
                 letters = [chr(ord("a") + k) for k in range(nl + nr)]
                 left, right = letters[:nl], letters[nl:]
-                st.caption(f"{' + '.join(left)} <=> {' + '.join(right)}")
+                #st.caption(f"{' + '.join(left)} <=> {' + '.join(right)}")
                 cA, cn, cEa = st.columns(3)
                 with cA:
                     cr_A = st.text_input("A", value="1.0e13", key="cr_A")
