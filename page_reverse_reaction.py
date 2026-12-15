@@ -298,7 +298,7 @@ def _selected_container(i, r, reac_key, model, t_min, t_max):
                     st.rerun()
             st.text_area("NASA polynomial (paste)", key=f"rr_nasa_poly_{i}",
                          value=nasa.get(cur_sp, ""))
-            st.caption("Polynômes définis : " + (", ".join(nasa.keys()) if nasa else "aucun"))
+            st.caption("Defined polynomials: " + (", ".join(nasa.keys()) if nasa else "none"))
 
         # --- Compute ---
         c_cb, c_go, c_fwd = st.columns([1, 3, 1])
