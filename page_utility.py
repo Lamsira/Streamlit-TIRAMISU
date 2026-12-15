@@ -292,7 +292,7 @@ def page_utility():
         # --- tableau Hf298.15, S298.15, Cp ---
         custom_cp = st.checkbox("Custom Cp temperatures", key="ut_cp_custom")
         if custom_cp:
-            n_cp = int(st.number_input("Number of Cp temperatures", min_value=1, max_value=10, value=5, key="ut_cp_n"))
+            n_cp = int(st.number_input("Number of Cp temperatures", min_value=1, max_value=20, value=5, key="ut_cp_n"))
             default_t = [298.15, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000]
             cols = st.columns(n_cp)
             temps_cp = []
