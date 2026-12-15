@@ -40,7 +40,7 @@ pg = st.navigation(
             st.Page(prr.page_reverse_rate, title="Reverse reactions", icon="🔁"),
             st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostics", icon="🧪"),
             st.Page(pgt.page_generate_transport, title="Generate transport properties", icon="🧊"),
-            st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="🛠️"),
+            st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="✏️"),
             st.Page(pu.page_utility, title="Utility tools", icon="🛠️")],
     }
 )
