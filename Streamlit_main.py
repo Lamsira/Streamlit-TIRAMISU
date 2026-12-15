@@ -22,7 +22,7 @@ import page_reverse_reaction as prr
 import page_check_collision_limit as pccl
 import page_generate_transport as pgt
 import page_utility as pu
-import page_modify_mechanism import pmm
+import page_modify_mechanism as pmm
 
 st.set_page_config(
     page_title="TIRAMISU",
