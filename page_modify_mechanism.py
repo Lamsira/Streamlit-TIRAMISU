@@ -77,21 +77,33 @@ def page_modify_mechanism():
     elif option == "➕ Add species":
         name = st.text_input("New species name", key="mm_add_name").strip().lower()
         nasa_txt = st.text_area("NASA polynomial (3 CHEMKIN lines)", key="mm_add_nasa", height=110)
+        trans_txt = st.text_area("Transport data (1 CHEMKIN line, optional)", key="mm_add_trans", height=60)
         if st.button("➕ Add species", key="mm_add_btn"):
             if not name:
                 st.error("Enter a species name.")
-            elif name in model.therm:
-                st.error(f"'{name}' already exists in the mechanism.")
             elif not nasa_txt.strip():
                 st.error("Paste the NASA polynomial (3 CHEMKIN lines).")
             else:
                 try:
-                    _add_species_to_model(model, name, nasa_txt)
-                except Exception as e:
-                    st.error(f"Could not parse NASA polynomial: {e}")
-                else:
-                    st.success(f"Added species '{name}'.")
+                    model.therm[name] = model.NASA_to_therm(nasa_txt, [300, 3000, 1000])  # dict: overwrite
+                    if name not in model.reactions[1]:
+                        model.reactions[1].append(name)  # list: no duplicate
+                    model.isomer_groups = model.get_isomers()
+                    if trans_txt.strip():
+                        data = trans_txt.split("!")[0].split()
+                        if len(data) != 7:
+                            raise ValueError(f"expected 7 fields in transport line, got {len(data)}")
+                        comment = trans_txt.split("!")[1].strip() if "!" in trans_txt else ""
+                        model.trans[name] = rmn.Transport(
+                            name, float(data[1]), float(data[2]), float(data[3]),
+                            float(data[4]), float(data[5]), float(data[6]), comment)
+                    elif hasattr(model, "trans"):
+                        model.create_transport(name)  # auto transport, stored in model.trans
+                    st.success(f"Species '{name}' added/updated.")
                     st.rerun()
+                except Exception as e:
+                    st.error(f"Could not add species: {e}")
+
 
     # ---------- 3. Remove reactions (same selection as the reverse page) ----------
     elif option == "➖ Remove reactions":
