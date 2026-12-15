@@ -192,7 +192,7 @@ def page_utility():
     st.markdown("**4. Thermodynamic data of species**")
     st.caption("Pick species from the mechanism, or paste a NASA polynomial (14 coefficients) to add one. "
                "Plots show H/RT and G/RT on the left axis, S/R on the right axis, vs T. "
-               "The table gives Hf(298.15), S(298.15) and Cp at 298.15/500/1000/1500/2000 K.")
+               "The table gives Hf(298.15), S(298.15) and Cp at different temperatures.")
     mech4 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_th_mech")]
 
     if "ut_thermo_extra" not in st.session_state:
