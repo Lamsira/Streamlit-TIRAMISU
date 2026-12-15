@@ -71,7 +71,7 @@ class CustomReaction:
         self.species = [list(left), list(right)]
         self.coef = [[1] * len(left), [1] * len(right)]
         self.reaction_types = []
-        self._line = f"{' + '.join(left)} = {' + '.join(right)}   {A} {n} {Ea}"
+        self._line = f"{' + '.join(left)}={' + '.join(right)}   {A} {n} {Ea}"
 
     def print_reaction(self, return_str=False, pr=True):
         return self._line if return_str else None
