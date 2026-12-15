@@ -18,7 +18,16 @@ def page_utility():
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
         return
 
+    st.markdown(
+        "**Contents:**  "
+        "[1. Isomers of a formula](#part1) · "
+        "[2. Filter species](#part2) · "
+        "[3. Filter reactions](#part3) · "
+        "[4. Plot Thermodynamic data](#part4)"
+    )
+    st.divider()
     # ---------- Partie 1 : isomères ----------
+    st.markdown('<a id="part1"></a>', unsafe_allow_html=True)
     st.markdown("**1. List isomers of a chemical formula**")
     mech1 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_iso_mech")]
     formula = st.text_input("Enter a brute formula (e.g. C4H10): all species of the selected mechanism with the same formula are listed.", key="ut_formula")
@@ -32,6 +41,7 @@ def page_utility():
     st.divider()
 
     # ---------- Partie 2 : conditions sur espèces ----------
+    st.markdown('<a id="part2"></a>', unsafe_allow_html=True)
     st.markdown("**2. Search species with conditions**")
     st.caption("Filter the species of the selected mechanism by their atomic composition. Example: atom 'c', '>', 3 → species with more than 3 carbon atoms. Conditions combine with AND / OR.")
     mech2 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_spe_mech")]
@@ -93,6 +103,7 @@ def page_utility():
         st.write(", ".join(matched) if matched else "none")
     # ---------- Partie 3 : conditions sur réactions ----------
     st.divider()
+    st.markdown('<a id="part3"></a>', unsafe_allow_html=True)
     st.markdown("**3. Search reactions with conditions**")
     st.caption("Filter the reactions of the selected mechanism: presence or absence of a species on the reactant and/or product side, conditions on the overall brute formula of the reaction (e.g. 'c1h2o1'), or reaction type (troe, plog, duplicate...). Conditions combine with AND / OR.")
     mech3 = models[st.selectbox("Mechanism", list(models.keys()), key="ut_rea_mech")]
@@ -189,6 +200,7 @@ def page_utility():
     # ---------- Partie 4 : données thermo ----------
     
     st.divider()
+    st.markdown('<a id="part4"></a>', unsafe_allow_html=True)
     st.markdown("**4. Thermodynamic data of species**")
     st.caption("Pick species from the mechanism, or paste a NASA polynomial (14 coefficients) to add one. "
                "Plots show H/RT and G/RT on the left axis, S/R on the right axis, vs T. "
