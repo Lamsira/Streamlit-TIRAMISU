@@ -19,10 +19,10 @@ def page_utility():
         return
 
     st.markdown(
-        "**Contents:**  "
-        "[1. Isomers of a formula](#part1) · "
-        "[2. Filter species](#part2) · "
-        "[3. Filter reactions](#part3) · "
+        "**Contents:**   "
+        "[1. Isomers of a formula](#part1) ·  "
+        "[2. Filter species](#part2) ·  "
+        "[3. Filter reactions](#part3) ·  "
         "[4. Plot Thermodynamic data](#part4)"
     )
     st.divider()
@@ -201,7 +201,7 @@ def page_utility():
     
     st.divider()
     st.markdown('<a id="part4"></a>', unsafe_allow_html=True)
-    st.markdown("**4. Thermodynamic data of species**")
+    st.markdown("**4. Plot thermodynamic data**")
     st.caption("Pick species from the mechanism, or paste a NASA polynomial (14 coefficients) to add one. "
                "Plots show H/RT and G/RT on the left axis, S/R on the right axis, vs T. "
                "The table gives Hf(298.15), S(298.15) and Cp at different temperatures.")
