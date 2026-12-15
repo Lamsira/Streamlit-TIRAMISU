@@ -287,12 +287,23 @@ def _selected_container(i, r, reac_key, all_species, model, t_min, t_max):
         # --- Use other NASA polynomials ---
         if st.checkbox("Use other NASA polynomials", key=f"rr_nasa_chk_{i}"):
             nasa = st.session_state.setdefault("rr_nasa", {}).setdefault(reac_key, {})
-            cs, cp = st.columns([1, 2])
+
+            def _switch_sp(i=i, reac_key=reac_key):
+                sp = st.session_state[f"rr_nasa_sp_{i}"]
+                nasa_d = st.session_state["rr_nasa"][reac_key]
+                st.session_state[f"rr_nasa_poly_{i}"] = nasa_d.get(sp, "")
+
+            cs, cadd = st.columns([2, 1])
             with cs:
-                nasa["species"] = st.selectbox("Species", all_species, key=f"rr_nasa_sp_{i}")
-            with cp:
-                nasa["poly"] = st.text_area("NASA polynomial (paste)", key=f"rr_nasa_poly_{i}")
-            st.caption(f"{nasa['species']} : {nasa['poly']}")
+                cur_sp = st.selectbox("Species", all_species, key=f"rr_nasa_sp_{i}", on_change=_switch_sp)
+            with cadd:
+                st.write("")
+                if st.button("➕ Add", key=f"rr_nasa_add_{i}"):
+                    nasa[cur_sp] = st.session_state.get(f"rr_nasa_poly_{i}", "")
+                    st.rerun()
+            st.text_area("NASA polynomial (paste)", key=f"rr_nasa_poly_{i}",
+                         value=nasa.get(cur_sp, ""))
+            st.caption("Polynômes définis : " + (", ".join(nasa.keys()) if nasa else "aucun"))
 
         # --- Compute : case 2-param + bouton ---
         c_cb, c_go = st.columns([1, 3])
@@ -397,29 +408,46 @@ def page_reverse_rate():
     all_sp = [s for s in left + right if s]
     nasa_txt = {sp: st.text_area(f"NASA — {sp}", key=f"cr_nasa_{j}", height=80)
                 for j, sp in enumerate(all_sp)}
-    if st.button("➕ Add custom reaction", key="cr_add"):
-        if not all(left + right):
-            st.error("Fill in all species names.")
-        else:
-            try:
-                float(cr_A); float(cr_n); float(cr_Ea)
-            except ValueError:
-                st.error("A, n and Ea must be numbers.")
-            else:
-                r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
-                st.session_state.setdefault("rr_selected", []).append(r)
-                reac_key = parse_reaction(r)[0]
-                nasa_map = {}
-                for sp, txt in nasa_txt.items():
-                    if txt.strip():
-                        try:
-                            nasa_map[sp] = _parse_nasa_poly(txt)
-                        except Exception as e:
-                            st.error(f"NASA parse failed for {sp}: {e}")
-                            return
-                if nasa_map:
-                    st.session_state.setdefault("rr_nasa", {})[reac_key] = nasa_map
-                st.rerun()
+   
+    if st.checkbox("➕ Add custom reaction", key="cr_toggle"):
+        with st.container(border=True):
+            sizes = {"a=b": (1, 1), "a+b=c": (2, 1), "a=c+d": (1, 2), "a+b=c+d": (2, 2),
+                     "a+b+c=d": (3, 1), "a+b=c+d+e": (2, 3), "a+b+c=d+e": (3, 2),
+                     "a+b+c=d+e+f": (3, 3)}
+            size = st.selectbox("Size", list(sizes.keys()), key="cr_size")
+            nl, nr = sizes[size]
+            letters = [chr(ord("a") + k) for k in range(nl + nr)]
+            left, right = letters[:nl], letters[nl:]
+            st.caption(f"{' + '.join(left)} <=> {' + '.join(right)}")
+            cA, cn, cEa = st.columns(3)
+            with cA:
+                cr_A = st.text_input("A", value="1.0e13", key="cr_A")
+            with cn:
+                cr_n = st.text_input("n", value="0.0", key="cr_n")
+            with cEa:
+                cr_Ea = st.text_input("Ea (cal/mol)", value="10000", key="cr_Ea")
+            st.caption("NASA polynomials (optional, 3 CHEMKIN lines per species):")
+            nasa_txt = {sp: st.text_area(f"NASA — {sp}", key=f"cr_nasa_{sp}", height=80)
+                        for sp in letters}
+            if st.button("➕ Add custom reaction", key="cr_add"):
+                try:
+                    float(cr_A); float(cr_n); float(cr_Ea)
+                except ValueError:
+                    st.error("A, n and Ea must be numbers.")
+                else:
+                    r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
+                    st.session_state.setdefault("rr_selected", []).append(r)
+                    reac_key = parse_reaction(r)[0]
+                    nasa_map = {}
+                    for sp, txt in nasa_txt.items():
+                        if txt.strip():
+                            try:
+                                nasa_map[sp] = _parse_nasa_poly(txt)
+                            except Exception as e:
+                                st.error(f"NASA parse failed for {sp}: {e}")
+                    if nasa_map:
+                        st.session_state.setdefault("rr_nasa", {})[reac_key] = nasa_map
+                    st.rerun()
     
     st.divider()
     selected = st.session_state.get("rr_selected", [])
