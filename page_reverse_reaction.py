@@ -220,7 +220,14 @@ def _show_results(shared_T, results, show_forward=False):
         st.altair_chart(chart, width="stretch")
     with col_s:
         for res in results:
-            ... (inchangé)
+            if res["P"] and res["P"] != float("inf"):
+                label = f"P = {res['P']:.3g} bar — "
+            elif res["P"]:
+                label = "P = inf (base) — "
+            else:
+                label = ""
+            st.success(f"{label}A = {res['A']:.3e}, n = {res['n']:.3f}, "
+                       f"Ea = {res['Ea']:.1f} cal/mol — erreur : {res['err']:.2%}")
 
     if show_forward:
         rows_f = []
