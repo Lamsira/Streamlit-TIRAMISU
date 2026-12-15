@@ -133,7 +133,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
                      for A_p, n_p, Ea_p in vals)
             krev = calc_krev(size, shared_T, k1, Kp)
             k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev, two_param=two_param)
-            results.append({"P": P, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err})
+            results.append({"P": P, "krev": krev, "k_fwd": k1, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err})
         return shared_T, results
 
     if mods and "A" in mods:
@@ -143,7 +143,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
     k1 = A * shared_T ** n * np.exp(-Ea / (R * shared_T))
     krev = calc_krev(size, shared_T, k1, Kp)
     k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev, two_param=two_param)
-    return shared_T, [{"P": None, "krev": krev, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err}]
+    return shared_T, [{"P": None, "krev": krev, "k_fwd": k1, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err}]
 
 
 def format_reverse_reaction(reac, results):
@@ -198,7 +198,7 @@ def _reaction_table(reactions, key_prefix):
             st.caption(line)
 
 
-def _show_results(shared_T, results):
+def _show_results(shared_T, results, show_forward=False):
     rows = []
     for res in results:
         name = f"P={res['P']}" if res["P"] else "k_rev"
@@ -208,26 +208,34 @@ def _show_results(shared_T, results):
     df = pd.DataFrame(rows)
     chart = alt.Chart(df).mark_line().encode(
         x="T:Q",
-        y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k",
+        y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k reverse",
                 axis=alt.Axis(format=".1e")),
         color="k fit:N",
-        strokeDash=alt.StrokeDash(
-            "type:N",
-            scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
-            legend=alt.Legend(title="type")))
+        strokeDash=alt.StrokeDash("type:N",
+                                  scale=alt.Scale(domain=["data", "fit"], range=[[1, 0], [5, 3]]),
+                                  legend=alt.Legend(title="type")))
     col_g, col_s = st.columns(2)
     with col_g:
+        st.markdown("**Reverse direction**")
         st.altair_chart(chart, width="stretch")
     with col_s:
         for res in results:
-            if res["P"] and res["P"] != float("inf"):
-                label = f"P = {res['P']:.3g} bar — "
-            elif res["P"]:
-                label = "P = inf (base) — "
-            else:
-                label = ""
-            st.success(f"{label}A = {res['A']:.3e}, n = {res['n']:.3f}, "
-                       f"Ea = {res['Ea']:.1f} cal/mol — erreur : {res['err']:.2%}")
+            ... (inchangé)
+
+    if show_forward:
+        rows_f = []
+        for res in results:
+            name = f"P={res['P']}" if res["P"] else "k_fwd"
+            for T, kf in zip(shared_T, res["k_fwd"]):
+                rows_f.append({"T": T, "k": kf, "k fit": name})
+        df_f = pd.DataFrame(rows_f)
+        chart_f = alt.Chart(df_f).mark_line().encode(
+            x="T:Q",
+            y=alt.Y("k:Q", scale=alt.Scale(type="log"), title="k forward",
+                    axis=alt.Axis(format=".1e")),
+            color="k fit:N")
+        st.markdown("**Forward direction**")
+        st.altair_chart(chart_f, width="stretch")
 
 
 def _selected_container(i, r, reac_key, model, t_min, t_max):
@@ -295,7 +303,7 @@ def _selected_container(i, r, reac_key, model, t_min, t_max):
             st.caption("Polynômes définis : " + (", ".join(nasa.keys()) if nasa else "aucun"))
 
         # --- Compute ---
-        c_cb, c_go = st.columns([1, 3])
+        c_cb, c_go, c_fwd = st.columns([1, 3, 1])
         with c_cb:
             two_param_i = st.checkbox("2-param fit (A, Ea only)", key=f"rr_2param_{i}")
         with c_go:
@@ -308,11 +316,13 @@ def _selected_container(i, r, reac_key, model, t_min, t_max):
                 st.session_state.setdefault("rr_results", {})[reac_key] = [
                     {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
                 st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
+        with c_fwd:
+            show_fwd = st.checkbox("Plot forward too", key=f"rr_fwd_{i}")
 
         full = st.session_state.get("rr_full", {}).get(reac_key)
         if full is not None:
             shared_T, results = full
-            _show_results(shared_T, results)
+            _show_results(shared_T, results, show_forward=show_fwd)
             st.code(format_reverse_reaction(reac, results), language="text")
 
 
