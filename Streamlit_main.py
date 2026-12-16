@@ -23,7 +23,11 @@ import page_check_collision_limit as pccl
 import page_generate_transport as pgt
 import page_utility as pu
 import page_modify_mechanism as pmm
+import page_how_to_cite as phtc
 
+
+# Enregistrement dans la navigation (app.py) :
+# st.Page(page_how_to_cite, title="How to cite", icon="📖"),
 st.set_page_config(
     page_title="TIRAMISU",
     page_icon="🗂️",
@@ -41,7 +45,8 @@ pg = st.navigation(
             st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostics", icon="🧪"),
             st.Page(pgt.page_generate_transport, title="Generate transport properties", icon="🧊"),
             st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="✏️"),
-            st.Page(pu.page_utility, title="Utility tools", icon="🛠️")],
+            st.Page(pu.page_utility, title="Utility tools", icon="🛠️"),
+            st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),],
     }
 )
 
