@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 import streamlit as st
 
-
-BIB_ARTICLE = """@article{fages2026tiramisu,
+BIB_ARTICLE = """@article{fages2025tiramisu,
   author  = {Fages, Timothée and Veillet, Roméo and Fournet, René and Sirjean, Baptiste and Glaude, Pierre-Alexandre},
-  title   = {An automatic merging method for large kinetic mechanisms: application to a surrogate fuel combustion model},
-  journal = {<journal TBD>},
-  year    = {2026},
-  note    = {Université de Lorraine, CNRS, LRGP, Nancy, France}
+  title   = {An automatic merging method for large kinetic mechanisms: Application to a surrogate fuel combustion model},
+  journal = {Chemical Engineering Science},
+  volume  = {302},
+  pages   = {120870},
+  year    = {2025},
+  doi     = {10.1016/j.ces.2024.120870}
 }"""
 
 def page_how_to_cite():
@@ -17,9 +18,9 @@ def page_how_to_cite():
 
     st.markdown("### 1. Citing TIRAMISU")
     st.write("Fages, T., Veillet, R., Fournet, R., Sirjean, B., Glaude, P.-A., "
-             "*An automatic merging method for large kinetic mechanisms: application to a surrogate fuel combustion model*, "
-             "Université de Lorraine, CNRS, LRGP, Nancy, France (2026).")
-    st.write("Code: [gitlab.univ-lorraine.fr/fages1/lrgp-tiramisu](https://gitlab.univ-lorraine.fr/fages1/lrgp-tiramisu)")
+             "*An automatic merging method for large kinetic mechanisms: Application to a surrogate fuel combustion model*, "
+             "Chemical Engineering Science, 302, 120870 (2025). "
+             "https://doi.org/10.1016/j.ces.2024.120870")
     st.markdown("**BibTeX:**")
     st.code(BIB_ARTICLE, language="bibtex")
 
