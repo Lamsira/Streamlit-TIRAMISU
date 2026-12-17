@@ -40,8 +40,9 @@ div[data-testid="stAlert"] {
     background-color: #E8F0FE !important;
     border-left: 6px solid #2E75B6 !important;
     border-radius: 8px;
-    color: #202124;
+    color: #202124 !important;   /* texte en noir */
 }
+div[data-testid="stAlert"] p { color: #202124 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -58,8 +59,8 @@ st.markdown(
 )
 
 # --- Blocs bleus : auteurs + contact ---
-c_auth, c_contact = st.columns(2)
-with c_auth:
+c_auth, c_contact = st.columns([2,1])
+with c_contact:
     st.info(
         "✍️ **Authors:** Timothée Fages, Roméo Veillet, René Fournet, "
         "Baptiste Sirjean, Pierre-Alexandre Glaude  \n"
@@ -68,13 +69,25 @@ with c_auth:
         "[Contact us](mailto:timotheefages@gmail.com, roda.bounaceur@univ-lorraine.fr)"
         
     )
-with c_contact:
-    st.info(
-        "**Contact:**\n"
-        "- timothee.fages@**TON_GMAIL**.com\n"          # ← remplace par ton gmail
-        "- roda.bounaceur@univ-lorraine.fr"
-    )
+with c_auth:
+    st.markdown(
+        """
+        Welcome to **TIRAMISU**, an application for handling
+        combustion kinetic mechanisms (only support CHEMKIN or Cantera format).
 
+        It allows you to:
+        - translate and merge mechanisms, or extract sub-mechanisms;
+        - reverse reactions;
+        - read NASA polynomials;
+        - generate transport properties;
+        - add or remove species and reactions.
+
+        *Ref: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
+        « An automatic merging method for large kinetic mechanisms »,
+        Chem. Eng. Sci. 302 (2025) 120870.
+        [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
+        """
+    )
 st.divider()
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
