@@ -35,6 +35,15 @@ def _add_species_to_model(model, name, nasa_txt):
 
 def page_modify_mechanism():
     st.title("✏️ Modify mechanism")
+    st.markdown(
+    """
+    **Modify the loaded mechanism.**
+    
+    Edit the mechanism compiled in the TIRAMISU tab:
+    remove or add species (NASA polynomial required), remove reactions,
+    or add new reactions (stoichiometry, species, A, n, Ea).
+    """
+    )
     models = st.session_state.get("models", {})
     if not models:
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
