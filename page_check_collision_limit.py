@@ -135,6 +135,17 @@ def page_collision_limit():
             mol = [_molecularity(r, 0), _molecularity(r, 1)]
             fwd_bimol = _is_bimol(r, 0)
             rev_bimol = _is_bimol(r, 1)
+
+            fwd_curves = list(_k_forward_curves(r, supinfo, shared_T))
+            Kp = _kp_curve(model, r, shared_T)
+            rev_curves = [(label, calc_krev(mol, shared_T, k, Kp)) for label, k in fwd_curves]
+
+            # négatifs : toutes réactions, toutes directions, toutes branches PLOG
+            neg_hits = ([("forward", label, k) for label, k in fwd_curves if np.any(k < 0)]
+                        + [("reverse", label, k) for label, k in rev_curves if np.any(k < 0)])
+            if neg_hits:
+                neg_flagged.append((reac, shared_T, neg_hits, mol))
+            
             if not (fwd_bimol or rev_bimol):
                 continue
 
