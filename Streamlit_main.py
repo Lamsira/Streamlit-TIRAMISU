@@ -61,7 +61,7 @@ png64 = base64.b64encode(open("png/LOGOS.png", "rb").read()).decode()
 # --- Blocs bleus : auteurs + contact ---
 c_auth,c_null, c_contact = st.columns([2,0.15,2])
 with c_contact:
-    st.markdown("""
+    st.markdown(f"""
         <div style="background-color:#E8F0FE; border-left:6px solid #2E75B6; border-radius:8px; padding:1rem 1.2rem; color:#202124;">
         ✍️ <b>Authors:</b> Timothée Fages, Roméo Veillet, René Fournet, Baptiste Sirjean, Pierre-Alexandre Glaude<br>
         🔬 <b>Institution:</b> Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France<br>
