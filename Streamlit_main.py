@@ -99,7 +99,7 @@ a[data-testid="stTopNavLink"] {
     align-items: center !important;
     gap: 2px;
     padding: 6px 8px !important;      /* padding réduit aussi */
-    font-size: 0.65rem !important;    /* ← taille du texte (et de l'emoji) */
+    font-size: 0.25rem !important;    /* ← taille du texte (et de l'emoji) */
 }
 </style>
 """, unsafe_allow_html=True)
