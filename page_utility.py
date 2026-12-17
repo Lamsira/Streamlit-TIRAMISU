@@ -18,6 +18,22 @@ def page_utility():
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
         return
 
+    
+    st.markdown(
+    """
+    **Explore and inspect a loaded mechanism.**
+    
+    Quick tools to look inside a mechanism compiled in the TIRAMISU tab:
+    list the isomers of a chemical formula, filter species or reactions with
+    custom conditions (atomic composition, species present on a side, reaction
+    type...), and plot thermodynamic properties (H/RT, G/RT, S/R, Cp vs T).
+    The thermo plot also works from a pasted NASA
+    polynomial alone, without picking a species from the mechanism.
+    Everything is read-only: these tools never modify the mechanism.
+       
+       """
+    )
+    
     st.markdown(
         "**Contents:**   "
         "\n[1. Isomers of a formula](#part1) ·  "
