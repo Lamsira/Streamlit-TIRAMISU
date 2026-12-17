@@ -206,13 +206,14 @@ def page_translation():
         "Use preset translation file",
         value=uploaded_trans is not None,
         help="Apply the uploaded file as default translations/statuses. Uncheck to ignore it.",
+        key="tr_presets"
     )
     user_presets = parse_translation_file(uploaded_trans) if (uploaded_trans is not None and use_presets) else {}
 
     # --- Translate button + Reset button + checkbox to collapse the completed groups ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
-        translate_clicked = st.button("🔀 Translate")
+        translate_clicked = st.button("🔀 Translate", key="tr_translate")
     with col_reset:
         reset_clicked = st.button("🔄 Reset", key="tr_reset")
     with col_chk:
@@ -220,6 +221,7 @@ def page_translation():
             "Collapse completed groups",
             value=False,
             help="When checked, isomer groups whose statuses are all done are shown collapsed.",
+            key="tr_collapse",
         )
     st.markdown("""**Translations are grouped per isomer group.**""",
         )
@@ -453,7 +455,7 @@ def page_translation():
                 if status not in DONE_STATUSES:
                     all_groups_done = False
 
-        if st.button("🧭 Build translated mechanism", disabled=not all_groups_done):
+        if st.button("🧭 Build translated mechanism", disabled=not all_groups_done, key="tr_build"):
             translation_dict = {}
             txt_lines = []
             for iso_groups in result:
