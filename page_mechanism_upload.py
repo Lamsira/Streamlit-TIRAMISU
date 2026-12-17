@@ -30,7 +30,26 @@ def page_mechanism_upload():
     "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
     unsafe_allow_html=True
     )
-
+    st.title("📤 Mechanism upload")
+    st.markdown(
+        """
+        **Upload your kinetic mechanism.**
+        
+        Mechanism upload is the only essential step of TIRAMISU: all the other tools
+        (translation and merging, sub-mechanism extraction, reaction reversal, NASA
+        polynomials, transport properties, species/reaction editing) work on a
+        mechanism loaded here.
+        
+        Drag and drop a CHEMKIN or Cantera mechanism file (with its thermodynamic and
+        transport data if available), then press Upload. Once loaded, its species and
+        reactions become available in every other tab of the application.
+        
+        **Privacy note:** uploaded mechanisms are processed in memory and kept only as
+        temporary files for the duration of your session. Nothing is stored in a
+        database, saved on the server, or shared with third parties. All temporary
+        files are deleted when the application is closed.
+        """
+        )
     
     upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
     os.makedirs(upload_dir, exist_ok=True)
