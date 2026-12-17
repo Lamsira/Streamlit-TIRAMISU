@@ -70,6 +70,7 @@ with c_contact:
         <a href="mailto:roda.bounaceur@univ-lorraine.fr">roda.bounaceur@univ-lorraine.fr</a>
         </div>
         """, unsafe_allow_html=True)
+    st.image("png/LOGOS.svg", width=120)
 with c_auth:
     st.markdown(
         """
@@ -89,14 +90,6 @@ with c_auth:
         [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
         """
     )
-st.divider()
-c1, c2, c3 = st.columns([1, 1, 1])
-with c1:
-    st.image("png/Logo_Centre_national_de_la_recherche_scientifique_(2023-).svg", width=120)
-with c2:
-    st.image("png/Logo-universite-de-lorraine.svg", width=120)
-with c3:
-    st.image("png/LOGO LRGP avec texte sur 4 lignes.png", width=120)
 st.divider()
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
