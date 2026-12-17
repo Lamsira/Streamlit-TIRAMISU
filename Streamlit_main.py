@@ -70,7 +70,7 @@ with c_contact:
         <a href="mailto:roda.bounaceur@univ-lorraine.fr">roda.bounaceur@univ-lorraine.fr</a>
         </div>
         """, unsafe_allow_html=True)
-    st.image("png/LOGOS.svg", width=120)
+    st.image("png/LOGOS.svg", width=500)
 with c_auth:
     st.markdown(
         """
