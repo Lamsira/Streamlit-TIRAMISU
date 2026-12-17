@@ -91,7 +91,7 @@ def render_header():
             [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
             """
         )
-
+    st.divider()
     # --- Remet les alertes Streamlit par défaut pour le reste de la page ---
     st.markdown(
         """
