@@ -454,9 +454,10 @@ def page_reverse_rate():
                 if rr_results:
                     lines = []
                     for r in selected:
-                        rk = f"{parse_reaction(r)[0]}#{id(r)}"
+                        reac_clean = parse_reaction(r)[0]
+                        rk = f"{reac_clean}#{id(r)}"
                         if rk in rr_results:
-                            lines.append(format_reverse_reaction(rk, rr_results[rk]))
+                            lines.append(format_reverse_reaction(reac_clean, rr_results[rk]))
                     st.download_button("📥 Download reverse rates (.txt)", "\n\n".join(lines),
                                        file_name="reverse_rate_constants.txt", mime="text/plain",
                                        help="Downloads all computed reverse rate constants, "
