@@ -377,14 +377,26 @@ def page_translation():
                         status_index = confidence
                         if user_presets and str(sub_group) in user_presets:
                             preset = user_presets[str(sub_group)]
+                            trans_key = f"trans_{name}_{sub_group}"
+                            status_key = f"status_{name}_{sub_group}"
                             if preset == "*to_remove*":
                                 status_index = STATUS_OPTIONS.index("Remove species")
+                                st.session_state[status_key] = STATUS_OPTIONS[status_index]
                             elif preset in ("", "None"):
                                 index_default_translation = 0
                                 status_index = STATUS_OPTIONS.index("User preset")
-                            elif preset in [x.species for x in iso_groups.model2_species]:
-                                index_default_translation = [x.species for x in iso_groups.model2_species].index(preset) + 1
-                                status_index = STATUS_OPTIONS.index("User preset")
+                                st.session_state[trans_key] = "no translation"
+                                st.session_state[status_key] = STATUS_OPTIONS[status_index]
+                            else:
+                                match = next((x for x in iso_groups.model2_species
+                                              if x.species.lower() == preset.lower()), None)
+                                if match is not None:
+                                    index_default_translation = [x.species for x in iso_groups.model2_species].index(match.species) + 1
+                                    status_index = STATUS_OPTIONS.index("User preset")
+                                    st.session_state[trans_key] = match
+                                    st.session_state[status_key] = STATUS_OPTIONS[status_index]
+                                else:
+                                    st.warning(f"Preset '{preset}' for {sub_group}: no matching species in target mechanism — ignored.")
 
                         col_key, col_sel, col_status, col_plot = st.columns([2, 2, 2, 4])
                         with col_key:
