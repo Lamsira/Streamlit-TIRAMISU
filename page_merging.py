@@ -14,6 +14,7 @@ import io, zipfile
 
 
 def page_merging():
+    render_header()
     st.title("🤝 Mechanism merging")
     st.warning(
         "⚠️ It is highly advised to merge a mechanism with a translated mechanism, "
