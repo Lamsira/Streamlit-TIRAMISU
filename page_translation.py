@@ -212,13 +212,21 @@ def page_translation():
         translate_clicked = st.button("🔀 Translate", key="tr_translate")
     with col_reset:
         reset_clicked = st.button("🔄 Reset", key="tr_reset")
-    with col_chk:
-        collapse_done = st.checkbox(
-            "Collapse completed groups",
-            value=False,
-            help="When checked, isomer groups whose statuses are all done are shown collapsed.",
-            key="tr_collapse",
-        )
+      with col_chk:
+        if "tr_collapse" not in st.session_state:
+            st.session_state["tr_collapse"] = False
+        c_col, c_exp = st.columns(2)
+        with c_col:
+            if st.button("🗂️ Collapse done", key="tr_collapse_btn",
+                         help="Collapse all completed (green) isomer groups."):
+                st.session_state["tr_collapse"] = True
+                st.rerun()
+        with c_exp:
+            if st.button("🗂️ Expand all", key="tr_expand_btn",
+                         help="Expand all isomer groups again."):
+                st.session_state["tr_collapse"] = False
+                st.rerun()
+    collapse_done = st.session_state["tr_collapse"]
     st.markdown("""**Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
