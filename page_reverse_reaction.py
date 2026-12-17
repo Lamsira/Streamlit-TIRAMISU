@@ -23,6 +23,8 @@ def lnk_calc(T, A, b, E):
 
 def _fit_krev(shared_T, krev, two_param=False):
     R = 1.987
+    if not np.all(np.isfinite(krev)) or np.any(krev <= 0):
+        return None
     lnkrev = np.log(krev)
     if two_param:
         def lnk2(T, A, E):
@@ -38,7 +40,7 @@ def _fit_krev(shared_T, krev, two_param=False):
             except Exception:
                 continue
         if best is None:
-            raise Exception("Fit failed for all starting points.")
+            return None
         err, (A_f, Ea_f) = best
         return np.exp(lnk2(shared_T, A_f, Ea_f)), A_f, 0.0, Ea_f, err
     best = None
@@ -52,7 +54,7 @@ def _fit_krev(shared_T, krev, two_param=False):
         except Exception:
             continue
     if best is None:
-        raise Exception("Fit failed for all starting points.")
+        return None
     err, (A_f, n_f, Ea_f) = best
     return np.exp(lnk_calc(shared_T, A_f, n_f, Ea_f)), A_f, n_f, Ea_f, err
 
@@ -124,7 +126,13 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
                      for A_p, n_p, Ea_p in vals)
             krev = calc_krev(size, shared_T, k1, Kp)
             k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev, two_param=two_param)
-            results.append({"P": P, "krev": krev, "k_fwd": k1, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err})
+            if fit is None:
+                results.append({"P": P, "krev": krev, "k_fwd": k1, "k_fit": None,
+                                "A": None, "n": None, "Ea": None, "err": None, "fit_failed": True})
+            else:
+                k_fit, A_f, n_f, Ea_f, err = fit
+                results.append({"P": P, "krev": krev, "k_fwd": k1, "k_fit": k_fit,
+                                "A": A_f, "n": n_f, "Ea": Ea_f, "err": err, "fit_failed": False})
         return shared_T, results
 
     if mods and "A" in mods:
@@ -133,8 +141,13 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
         A, n, Ea = float(A), float(n), float(Ea)
     k1 = A * shared_T ** n * np.exp(-Ea / (R * shared_T))
     krev = calc_krev(size, shared_T, k1, Kp)
-    k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev, two_param=two_param)
-    return shared_T, [{"P": None, "krev": krev, "k_fwd": k1, "k_fit": k_fit, "A": A_f, "n": n_f, "Ea": Ea_f, "err": err}]
+    fit = _fit_krev(shared_T, krev, two_param=two_param)
+    if fit is None:
+        return shared_T, [{"P": None, "krev": krev, "k_fwd": k1, "k_fit": None,
+                           "A": None, "n": None, "Ea": None, "err": None, "fit_failed": True}]
+    k_fit, A_f, n_f, Ea_f, err = fit
+    return shared_T, [{"P": None, "krev": krev, "k_fwd": k1, "k_fit": k_fit,
+                       "A": A_f, "n": n_f, "Ea": Ea_f, "err": err, "fit_failed": False}]
 
 
 def format_reverse_reaction(reac, results):
@@ -142,10 +155,17 @@ def format_reverse_reaction(reac, results):
     left, right = parts[0].strip(), parts[1].strip()
     rev = f"{right}={left}"
     base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
-    lines = [f"{rev:<45} {base['A']:.3e} {base['n']:.3f} {base['Ea']:.1f}"]
+    base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
+    if base.get("fit_failed"):
+        lines = [f"{rev:<45} ! fit failed"]
+    else:
+        lines = [f"{rev:<45} {base['A']:.3e} {base['n']:.3f} {base['Ea']:.1f}"]
     for res in results:
         if res["P"] not in (None, float("inf")):
-            lines.append(f"PLOG / {res['P']:.6e} {res['A']:.3e} {res['n']:.3f} {res['Ea']:.1f} /")
+            if res.get("fit_failed"):
+                lines.append(f"PLOG / {res['P']:.6e} ! fit failed /")
+            else:
+                lines.append(f"PLOG / {res['P']:.6e} {res['A']:.3e} {res['n']:.3f} {res['Ea']:.1f} /")
     return "\n".join(lines)
 
 
@@ -190,6 +210,11 @@ def _reaction_table(reactions, key_prefix):
 
 
 def _show_results(shared_T, results, show_forward=False):
+    for res in results:
+        if res.get("fit_failed"):
+            label = f"P={res['P']:.3g}" if res["P"] not in (None, float("inf")) else "base (P=inf)"
+            st.warning(f"⚠️ Arrhenius fit failed for {label} — no parameters estimated, branch skipped in the plot.")
+    ok = [res for res in results if not res.get("fit_failed")]
     rows = []
     for res in results:
         name = f"P={res['P']}" if res["P"] else "k_rev"
@@ -310,10 +335,14 @@ def _selected_container(i, r, reac_key, model, t_min, t_max):
                 nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
                 mini = st.session_state.get("rr_mini", {}).get(reac_key)
                 model_obj = mini if mini is not None else model
-                shared_T, results = compute_reverse(model_obj, r, t_min, t_max, mods, nasa, two_param=two_param_i)
-                st.session_state.setdefault("rr_results", {})[reac_key] = [
-                    {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
-                st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
+                try:
+                    shared_T, results = compute_reverse(model_obj, r, t_min, t_max, mods, nasa, two_param=two_param_i)
+                except Exception as e:
+                    st.error(f"Computation failed for {reac_key}: {e}")
+                else:
+                    st.session_state.setdefault("rr_results", {})[reac_key] = [...]
+                    st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
+                    
         with c_fwd:
             show_fwd = st.checkbox("Plot forward too", key=f"rr_fwd_{i}")
 
@@ -481,7 +510,11 @@ def page_reverse_rate():
                 mini = st.session_state.get("rr_mini", {}).get(reac_key)
                 model_obj = mini if mini is not None else model
                 with st.spinner(f"Computing {reac_key} ..."):
-                    shared_T, results = compute_reverse(model_obj, r, t_min, t_max, mods, nasa, two_param=two_param_all)
+                    try:
+                        shared_T, results = compute_reverse(model_obj, r, t_min, t_max, mods, nasa, two_param=two_param_all)
+                    except Exception as e:
+                        st.warning(f"⚠️ {reac_key}: computation failed ({e}) — skipped.")
+                        continue
                 st.session_state.setdefault("rr_results", {})[reac_key] = [
                     {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
                 st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
