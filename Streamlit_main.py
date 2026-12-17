@@ -67,8 +67,7 @@ with c_contact:
         🔬 <b>Institution:</b> Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France<br>
         📧 <b>Inquiries &amp; Feedback:</b>
         <a href="mailto:timotheefages@gmail.com">timotheefages@gmail.com</a>,
-        <a href="mailto:roda.bounaceur@univ-lorraine.fr">roda.bounaceur@univ-lorraine.fr</a>  
-        <br>
+        <a href="mailto:roda.bounaceur@univ-lorraine.fr">roda.bounaceur@univ-lorraine.fr</a> 
         <img src="data:image/png;base64,{png64}" style="width:100%; height:auto; display:block; margin-top:0.5rem;">
         </div>
         """, unsafe_allow_html=True)
