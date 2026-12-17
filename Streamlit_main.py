@@ -40,7 +40,7 @@ nav[data-testid="stTopNav"], div[data-testid="stTopNav"] {
     width: 100% !important;
     background: transparent !important;
     border-bottom: 2px solid #C9D1D9 !important;
-    padding: 0.5rem 1rem 0 1rem !important;
+    padding: 0.2rem 1rem 0 1rem !important;
     margin: 0 !important;
 }
 /* parents de la nav : transparents, gardent le séparateur */
@@ -52,14 +52,38 @@ div:has(> [data-testid="stTopNav"]) {
     border-bottom: 2px solid #C9D1D9 !important;
     box-shadow: none !important;
 }
-/* ===== conteneur flex interne (rc-overflow) : retour à la ligne autorisé ===== */
-[data-testid="stTopNav"] > div {
+/* header compact : remonte la bannière sous la nav */
+header[data-testid="stHeader"] {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    background: transparent !important;
+}
+/* contenu de page : moins d'espace au-dessus */
+.block-container {
+    padding-top: 0.5rem !important;
+}
+/* ===== la nav elle-même : conteneur flex qui wrappe ===== */
+[data-testid="stTopNav"] {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
     gap: 4px;
     align-items: flex-end;
 }
+/* les onglets "cachés" par rc-overflow restent visibles et wrappés */
+[data-testid="stTopNav"] .rc-overflow-item,
+[data-testid="stTopNav"] [aria-hidden="true"] {
+    display: flex !important;
+    visibility: visible !important;
+}
+/* ===== on cache le compteur « N more » ===== */
+[data-testid="stTopNav"] .rc-overflow-rest,
+[data-testid="stTopNav"] [data-testid="stTopNavSection"] {
+    display: none !important;
+}
+/* ===== conteneur de chaque onglet ===== */
 [data-testid="stTopNavLinkContainer"] {
     display: flex !important;
 }
@@ -82,7 +106,7 @@ a[data-testid="stTopNavLink"] {
 }
 /* le texte est dans des enfants du lien : on réduit aussi leur taille */
 a[data-testid="stTopNavLink"] * {
-    font-size: 0.75rem !important;
+    font-size: 0.85rem !important;
 }
 /* si l'icône est un svg, elle ne suit pas font-size : on la cale sur 1em */
 a[data-testid="stTopNavLink"] svg {
@@ -116,6 +140,5 @@ pg = st.navigation(
     ],
     position="top",
 )
-st.divider()
 pg.run()
 
