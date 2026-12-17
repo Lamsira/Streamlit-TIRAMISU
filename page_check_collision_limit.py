@@ -159,7 +159,7 @@ def page_collision_limit():
             hits = [(d, label, k, lim) for d, lst in curves.items() for label, k, lim in lst if np.any(k > lim)]
             if hits:
                 flagged.append((reac, shared_T, hits, mol))
-            neg_hits = [(d, label, k) for d, lst in curves.items() for label, k in lst if np.any(k < 0)]
+            neg_hits = [(d, label, k) for d, lst in curves.items() for label, k, lim in lst if np.any(k < 0)]
             if neg_hits:
                 neg_flagged.append((reac, shared_T, neg_hits, mol))
 
