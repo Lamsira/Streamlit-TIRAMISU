@@ -35,24 +35,24 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* la top nav elle-même (élément nav avec data-testid="stTopNav") */
+/* la top nav : transparente, juste une ligne de séparation en dessous */
 nav[data-testid="stTopNav"], div[data-testid="stTopNav"] {
     width: 100% !important;
-    background: #F1F3F5 !important;
+    background: transparent !important;
     border-bottom: 2px solid #C9D1D9 !important;
     padding: 0.5rem 1rem 0 1rem !important;
     margin: 0 !important;
 }
-/* conteneurs parents (header, etc.) : pleine largeur, fond gris, séparateur */
+/* parents : transparents aussi, mais gardent le séparateur */
 header:has([data-testid="stTopNav"]),
 div:has(> [data-testid="stTopNav"]) {
     width: 100% !important;
     max-width: 100% !important;
-    background: #F1F3F5 !important;
+    background: transparent !important;
     border-bottom: 2px solid #C9D1D9 !important;
     box-shadow: none !important;
 }
-/* conteneur flex interne (rc-overflow) : autoriser le retour à la ligne */
+/* conteneur flex interne (rc-overflow) : wrap autorisé */
 [data-testid="stTopNav"] > div {
     display: flex !important;
     flex-direction: row !important;
@@ -60,24 +60,31 @@ div:has(> [data-testid="stTopNav"]) {
     gap: 4px;
     align-items: flex-end;
 }
-/* conteneur de chaque onglet */
 [data-testid="stTopNavLinkContainer"] {
     display: flex !important;
 }
-/* onglet inactif */
+/* onglet : emoji + texte sur la même ligne */
 a[data-testid="stTopNavLink"] {
-    display: block !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px;
     padding: 8px 20px !important;
     border: 1px solid #C9D1D9 !important;
     border-bottom: none !important;
     border-radius: 10px 10px 0 0 !important;
-    background: #E4E7EB !important;
+    background: #F3F4F6 !important;
     color: #333 !important;
     text-decoration: none !important;
     font-weight: 500 !important;
     white-space: nowrap;
 }
-/* onglet actif */
+/* l'icône (emoji/span/svg) ne passe pas à la ligne */
+a[data-testid="stTopNavLink"] span,
+a[data-testid="stTopNavLink"] svg {
+    display: inline !important;
+}
+/* onglet actif : blanc, posé sur la ligne de séparation */
 a[data-testid="stTopNavLink"][aria-current="page"] {
     background: #FFFFFF !important;
     font-weight: 700 !important;
