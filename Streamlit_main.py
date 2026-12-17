@@ -35,27 +35,35 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* wrapper de la nav : fond gris + ligne de séparation sous la barre */
-div:has(> nav[data-testid="stNav"]) {
+/* tous les conteneurs autour de la nav : pleine largeur, fond gris, ligne de séparation */
+nav[data-testid="stNav"],
+nav[data-testid="stNav"] *:not(a) { }
+div:has(nav[data-testid="stNav"]) {
     width: 100% !important;
     max-width: 100% !important;
-    background: #F1F3F5 !important;          /* barre grise */
-    border-bottom: 2px solid #C9D1D9 !important;  /* séparateur visible */
+    background: #F1F3F5 !important;
+    border-bottom: 2px solid #C9D1D9 !important;
     box-shadow: none !important;
     padding: 0 !important;
+    margin: 0 !important;
 }
+/* la nav elle-même : c'est elle qui porte le fond + la bordure basse */
 nav[data-testid="stNav"] {
     width: 100% !important;
-    background: transparent !important;
+    background: #F1F3F5 !important;
+    border-bottom: 2px solid #C9D1D9 !important;
+    padding: 0.5rem 1rem 0 1rem !important;
+    margin: 0 !important;
 }
 nav[data-testid="stNav"] ul {
     display: flex !important;
     flex-direction: row !important;
+    flex-wrap: nowrap !important;
     gap: 4px;
-    border-bottom: none !important;   /* la ligne est sur le wrapper maintenant */
+    border-bottom: none !important;
     list-style: none;
     margin: 0;
-    padding: 0.5rem 1rem 0 1rem;
+    padding: 0;
 }
 nav[data-testid="stNav"] li { display: flex; }
 nav[data-testid="stNav"] a[data-testid="stNavLink"] {
@@ -64,13 +72,14 @@ nav[data-testid="stNav"] a[data-testid="stNavLink"] {
     border: 1px solid #C9D1D9 !important;
     border-bottom: none !important;
     border-radius: 10px 10px 0 0 !important;
-    background: #E4E7EB !important;   /* onglets inactifs gris */
+    background: #E4E7EB !important;
     color: #333 !important;
     text-decoration: none !important;
     font-weight: 500;
+    white-space: nowrap;
 }
 nav[data-testid="stNav"] a[data-testid="stNavLink"][aria-current="page"] {
-    background: #FFFFFF !important;   /* onglet actif blanc, posé sur la ligne */
+    background: #FFFFFF !important;
     font-weight: 700 !important;
     border-bottom: 2px solid #FFFFFF !important;
     margin-bottom: -2px !important;
