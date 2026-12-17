@@ -214,7 +214,7 @@ def page_translation():
     with col_btn:
         translate_clicked = st.button("🔀 Translate")
     with col_reset:
-        reset_clicked = st.button("🔄 Reset")
+        reset_clicked = st.button("🔄 Reset", key="tr_reset")
     with col_chk:
         collapse_done = st.checkbox(
             "Collapse completed groups",
