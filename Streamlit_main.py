@@ -63,7 +63,7 @@ c_auth, c_contact = st.columns([2,1])
 with c_contact:
     st.info("""
         \n✍️ **Authors:** Timothée Fages, Roméo Veillet, René Fournet, Baptiste Sirjean, Pierre-Alexandre Glaude
-        \n🔬 **Institution:** Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France
+        \n🔬**Institution:** Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France
         \n📧 **Inquiries & Feedback:** [Contact us](mailto:timotheefages@gmail.com, roda.bounaceur@univ-lorraine.fr)
         """)
 with c_auth:
