@@ -78,7 +78,7 @@ a[data-testid="stTopNavLink"] {
     text-decoration: none !important;
     font-weight: 500 !important;
     white-space: nowrap;
-    font-size: 0.85rem !important;
+    font-size: 0.55rem !important;
 }
 /* le texte est dans des enfants du lien : on réduit aussi leur taille */
 a[data-testid="stTopNavLink"] * {
