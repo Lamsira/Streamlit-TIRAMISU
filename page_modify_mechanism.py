@@ -34,7 +34,7 @@ def _add_species_to_model(model, name, nasa_txt):
 
 
 def page_modify_mechanism():
-    st.title("🛠️ Modify mechanism")
+    st.title("✏️ Modify mechanism")
     models = st.session_state.get("models", {})
     if not models:
         st.info("No mechanism compiled yet. Go to TIRAMISU, add mechanisms and press ⚙️ Process files.")
