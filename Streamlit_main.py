@@ -57,7 +57,7 @@ st.markdown(
     f'TIRAMISU</h1>',
     unsafe_allow_html=True,
 )
-svg64 = base64.b64encode(open("png/LOGOS.svg", "rb").read()).decode()
+png64 = base64.b64encode(open("png/LOGOS.png", "rb").read()).decode()
 # --- Blocs bleus : auteurs + contact ---
 c_auth,c_null, c_contact = st.columns([2,0.15,2])
 with c_contact:
@@ -69,7 +69,7 @@ with c_contact:
         <a href="mailto:timotheefages@gmail.com">timotheefages@gmail.com</a>,
         <a href="mailto:roda.bounaceur@univ-lorraine.fr">roda.bounaceur@univ-lorraine.fr</a>  
         <br>
-        <img src="data:image/svg+xml;base64,{svg64}" style="width:100%; display:block; margin-top:0.5rem;">
+        <img src="data:image/png;base64,{png64}" style="width:100%; height:auto; display:block; margin-top:0.5rem;">
         </div>
         """, unsafe_allow_html=True)
     st.write("")  
