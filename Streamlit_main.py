@@ -82,7 +82,7 @@ with c_auth:
     st.markdown(
         """
         Welcome to **TIRAMISU**, an application for handling
-        combustion kinetic mechanisms (only support CHEMKIN or Cantera format).
+        chemical kinetic mechanisms (only support CHEMKIN or Cantera format).
 
         It allows you to:
         - translate and merge mechanisms, or extract sub-mechanisms;
