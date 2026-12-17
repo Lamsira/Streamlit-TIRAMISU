@@ -75,18 +75,18 @@ nav[data-testid="stNav"] a[data-testid="stNavLink"][aria-current="page"] {
 </style>
 """, unsafe_allow_html=True)
 pg = st.navigation(
-    {
-        "Principal": [
-            st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="📤", default=True),
-            st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
-            st.Page(pe.page_extraction, title="Sub-mechanism extraction", icon="🧩"),
-            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
-            st.Page(prr.page_reverse_rate, title="Reverse reactions", icon="🔁"),
-            st.Page(pccl.page_collision_limit, title="Diagnostics", icon="🧪"),
-            st.Page(pgt.page_generate_transport, title="Generate transport properties", icon="🚚"),
-            st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="✏️"),
-            st.Page(pu.page_utility, title="Utility tools", icon="🛠️"),
-            st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),],
-    }, position="top"
+    [
+        st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="📤", default=True),
+        st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
+        st.Page(pe.page_extraction, title="Sub-mechanism extraction", icon="🧩"),
+        st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
+        st.Page(prr.page_reverse_rate, title="Reverse reactions", icon="🔁"),
+        st.Page(pccl.page_collision_limit, title="Diagnostics", icon="🧪"),
+        st.Page(pgt.page_generate_transport, title="Generate transport properties", icon="🚚"),
+        st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="✏️"),
+        st.Page(pu.page_utility, title="Utility tools", icon="🛠️"),
+        st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),
+    ],
+    position="top",
 )
 pg.run()
