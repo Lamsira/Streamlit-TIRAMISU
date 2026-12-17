@@ -75,7 +75,7 @@ with tab9:
     pu.page_utility()
 
 with tab10:
-    phc.page_how_to_cite()
+    phtc.page_how_to_cite()
 
 
 #pg = st.navigation(
