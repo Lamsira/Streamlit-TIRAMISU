@@ -34,25 +34,33 @@ st.set_page_config(
     layout="wide",
 )
 
+# --- Bannière ---
 st.image("png/B2.png", width="stretch")
+
+# --- Titre centré en bleu avec le logo à côté ---
+b64 = base64.b64encode(open("png/tiramisu_transparent.png", "rb").read()).decode()
 st.markdown(
-    """
-    Welcome to **TIRAMISU**, an application for handling
-    combustion kinetic mechanisms (only support CHEMKIN or Cantera format).
-
-    It allows you to:
-    - translate and merge mechanisms, or extract sub-mechanisms;
-    - reverse reactions;
-    - read NASA polynomials;
-    - generate transport properties;
-    - add or remove species and reactions.
-
-    *Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
-    « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
-    [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
-    """,
+    f'<h1 style="text-align:center; color:#1F4E79;">'
+    f'<img src="data:image/png;base64,{b64}" style="height:1.1em; vertical-align:middle;"> '
+    f'TIRAMISU</h1>',
     unsafe_allow_html=True,
 )
+
+# --- Blocs bleus : auteurs + contact ---
+c_auth, c_contact = st.columns(2)
+with c_auth:
+    st.info(
+        "**Authors:** Timothée Fages, Roméo Veillet, René Fournet, "
+        "Baptiste Sirjean, Pierre-Alexandre Glaude\n\n"
+        "**Laboratory:** LRGP UMR 7274 CNRS, Université de Lorraine"
+    )
+with c_contact:
+    st.info(
+        "**Contact:**\n"
+        "- timothee.fages@**TON_GMAIL**.com\n"          # ← remplace par ton gmail
+        "- roda.bounaceur@univ-lorraine.fr"
+    )
+
 st.divider()
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
