@@ -57,6 +57,11 @@ st.markdown(
     f'TIRAMISU</h1>',
     unsafe_allow_html=True,
 )
+st.markdown(
+    '<p style="text-align:center; color:#202124; font-size:1.05em; margin-top:-0.8em;">'
+    '<i>Thermodynamic Interpretation of Reactions and Automated Merging for Inter-Scheme Union</i></p>',
+    unsafe_allow_html=True,
+)
 png64 = base64.b64encode(open("png/LOGOS_place.png", "rb").read()).decode()
 # --- Blocs bleus : auteurs + contact ---
 c_auth,c_null, c_contact = st.columns([2,0.15,2])
