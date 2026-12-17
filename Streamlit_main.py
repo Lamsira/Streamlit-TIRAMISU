@@ -35,38 +35,42 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* conteneur de la nav en haut, pleine largeur */
+/* wrapper de la nav : fond gris + ligne de séparation sous la barre */
+div:has(> nav[data-testid="stNav"]) {
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #F1F3F5 !important;          /* barre grise */
+    border-bottom: 2px solid #C9D1D9 !important;  /* séparateur visible */
+    box-shadow: none !important;
+    padding: 0 !important;
+}
 nav[data-testid="stNav"] {
     width: 100% !important;
     background: transparent !important;
-    padding: 0.5rem 1rem 0 1rem !important;
 }
-/* la liste horizontale = la barre d'onglets */
 nav[data-testid="stNav"] ul {
     display: flex !important;
     flex-direction: row !important;
     gap: 4px;
-    border-bottom: 2px solid #D0D7DE !important;
+    border-bottom: none !important;   /* la ligne est sur le wrapper maintenant */
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0.5rem 1rem 0 1rem;
 }
 nav[data-testid="stNav"] li { display: flex; }
-/* chaque onglet */
 nav[data-testid="stNav"] a[data-testid="stNavLink"] {
     display: block;
     padding: 8px 20px !important;
-    border: 1px solid #D0D7DE !important;
+    border: 1px solid #C9D1D9 !important;
     border-bottom: none !important;
     border-radius: 10px 10px 0 0 !important;
-    background: #F3F4F6 !important;
+    background: #E4E7EB !important;   /* onglets inactifs gris */
     color: #333 !important;
     text-decoration: none !important;
     font-weight: 500;
 }
-/* onglet actif */
 nav[data-testid="stNav"] a[data-testid="stNavLink"][aria-current="page"] {
-    background: #FFFFFF !important;
+    background: #FFFFFF !important;   /* onglet actif blanc, posé sur la ligne */
     font-weight: 700 !important;
     border-bottom: 2px solid #FFFFFF !important;
     margin-bottom: -2px !important;
