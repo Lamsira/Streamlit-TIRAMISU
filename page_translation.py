@@ -212,7 +212,7 @@ def page_translation():
         translate_clicked = st.button("🔀 Translate", key="tr_translate")
     with col_reset:
         reset_clicked = st.button("🔄 Reset", key="tr_reset")
-      with col_chk:
+    with col_chk:
         if "tr_collapse" not in st.session_state:
             st.session_state["tr_collapse"] = False
         c_col, c_exp = st.columns(2)
