@@ -5,6 +5,8 @@ import altair as alt
 import re as _re
 from read_model_new_streamlit import Thermo
 import numpy as np
+from tiramisu_common import *
+
 
 def _iso_comp(iso):
     # "c1h2o1" -> {"c": 1, "h": 2, "o": 1}
@@ -12,6 +14,7 @@ def _iso_comp(iso):
 
 
 def page_utility():
+    render_header()
     st.title("🛠️ Utility")
     models = st.session_state.get("models", {})
     if not models:
