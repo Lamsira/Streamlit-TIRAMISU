@@ -79,6 +79,17 @@ def _transport_status(model):
     
 def page_collision_limit():
     st.title("💥 Collision limit diagnostic")
+        st.markdown(
+    """
+    **Check bimolecular rate constants against the collision limit.**
+    
+    For each bimolecular reaction of a loaded mechanism, the forward and/or
+    reverse k(T) (including PLOG branches) is compared to a collision limit:
+    either a fixed value or a hard-sphere estimate computed from transport
+    data. Reactions whose k(T) exceeds the limit anywhere in
+    the chosen T range are flagged and plotted (log-scale k vs T, limit as a
+    dashed red line), since such rates are physically unrealistic.
+    """
     st.caption("Checks bimolecular rate constants (forward and/or reverse) against a collision limit.")
     models = st.session_state.get("models", {})
     if not models:
