@@ -80,9 +80,11 @@ header[data-testid="stHeader"] {
     position: static !important;
     pointer-events: auto !important;
 }
-/* cache le compteur « N more » (bon sélecteur rc-overflow) */
+/* ===== cache le « N more » : plusieurs sélecteurs pour être sûr ===== */
 [data-testid="stTopNav"] .rc-overflow-item-suffix,
-[data-testid="stTopNav"] .rc-overflow-suffix {
+[data-testid="stTopNav"] .rc-overflow-suffix,
+[data-testid="stTopNav"] > *:not(.rc-overflow-item),
+[data-testid="stTopNav"] [data-testid="stTopNavSection"] {
     display: none !important;
 }
 /* ===== conteneur de chaque onglet ===== */
