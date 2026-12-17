@@ -47,7 +47,6 @@ pg = st.navigation(
             st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="✏️"),
             st.Page(pu.page_utility, title="Utility tools", icon="🛠️"),
             st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),],
-    }
+    }, position="top
 )
-pg = st.navigation(pages, position="top")
 pg.run()
