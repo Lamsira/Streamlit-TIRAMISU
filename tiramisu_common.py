@@ -17,6 +17,10 @@ DONE_STATUSES = ("Maximum", "Very high", "High", "Remove species", "User preset"
 def render_header():
     # style bleu temporaire pour les alertes de l'en-tête
     st.markdown(
+    "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
+    unsafe_allow_html=True
+    )
+    st.markdown(
         """
         <style>
         div[data-testid="stAlert"] {
