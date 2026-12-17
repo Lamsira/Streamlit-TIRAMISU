@@ -97,9 +97,9 @@ a[data-testid="stTopNavLink"] {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    gap: 0.5px;
+    gap: 0px;
     padding: 6px 14px !important;      /* padding réduit aussi */
-    font-size: 2 rem !important;    /* ← taille du texte (et de l'emoji) */
+    font-size: 0.85 rem !important;    /* ← taille du texte (et de l'emoji) */
 }
 </style>
 """, unsafe_allow_html=True)
