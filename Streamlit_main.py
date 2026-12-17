@@ -33,6 +33,47 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown("""
+<style>
+/* conteneur de la nav en haut, pleine largeur */
+nav[data-testid="stNav"] {
+    width: 100% !important;
+    background: transparent !important;
+    padding: 0.5rem 1rem 0 1rem !important;
+}
+/* la liste horizontale = la barre d'onglets */
+nav[data-testid="stNav"] ul {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 4px;
+    border-bottom: 2px solid #D0D7DE !important;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+nav[data-testid="stNav"] li { display: flex; }
+/* chaque onglet */
+nav[data-testid="stNav"] a[data-testid="stNavLink"] {
+    display: block;
+    padding: 8px 20px !important;
+    border: 1px solid #D0D7DE !important;
+    border-bottom: none !important;
+    border-radius: 10px 10px 0 0 !important;
+    background: #F3F4F6 !important;
+    color: #333 !important;
+    text-decoration: none !important;
+    font-weight: 500;
+}
+/* onglet actif */
+nav[data-testid="stNav"] a[data-testid="stNavLink"][aria-current="page"] {
+    background: #FFFFFF !important;
+    font-weight: 700 !important;
+    border-bottom: 2px solid #FFFFFF !important;
+    margin-bottom: -2px !important;
+    color: #1F4E79 !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 pg = st.navigation(
     [
