@@ -140,5 +140,6 @@ pg = st.navigation(
     ],
     position="top",
 )
+st.divider()
 pg.run()
 
