@@ -7,6 +7,7 @@ Created on Mon Dec 7 2026
 
 import matplotlib.pyplot as plt
 import streamlit as st
+import base64
 
 RESET_LABEL = "↺ reset to default"
 COLOR_PALETTE = list(plt.cm.tab20.colors) + list(plt.cm.Set3.colors)
