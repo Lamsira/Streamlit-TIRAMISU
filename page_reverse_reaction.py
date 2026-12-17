@@ -125,7 +125,7 @@ def compute_reverse(model, r, t_min, t_max, mods=None, nasa=None, two_param=Fals
             k1 = sum(A_p * shared_T ** n_p * np.exp(-Ea_p / (R * shared_T))
                      for A_p, n_p, Ea_p in vals)
             krev = calc_krev(size, shared_T, k1, Kp)
-            k_fit, A_f, n_f, Ea_f, err = _fit_krev(shared_T, krev, two_param=two_param)
+            fit = _fit_krev(shared_T, krev, two_param=two_param)
             if fit is None:
                 results.append({"P": P, "krev": krev, "k_fwd": k1, "k_fit": None,
                                 "A": None, "n": None, "Ea": None, "err": None, "fit_failed": True})
@@ -154,7 +154,6 @@ def format_reverse_reaction(reac, results):
     parts = re.split(r"<=>|=>|->|=", reac)
     left, right = parts[0].strip(), parts[1].strip()
     rev = f"{right}={left}"
-    base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
     base = next((x for x in results if x["P"] in (None, float("inf"))), results[0])
     if base.get("fit_failed"):
         lines = [f"{rev:<45} ! fit failed"]
@@ -216,7 +215,7 @@ def _show_results(shared_T, results, show_forward=False):
             st.warning(f"⚠️ Arrhenius fit failed for {label} — no parameters estimated, branch skipped in the plot.")
     ok = [res for res in results if not res.get("fit_failed")]
     rows = []
-    for res in results:
+    for res in ok:
         name = f"P={res['P']}" if res["P"] else "k_rev"
         for T, kr, kf in zip(shared_T, res["krev"], res["k_fit"]):
             rows.append({"T": T, "k": kr, "k fit": name, "type": "data"})
@@ -235,7 +234,7 @@ def _show_results(shared_T, results, show_forward=False):
         st.markdown("**Reverse direction**")
         st.altair_chart(chart, width="stretch")
     with col_s:
-        for res in results:
+        for res in ok:
             if res["P"] and res["P"] != float("inf"):
                 label = f"P = {res['P']:.3g} bar — "
             elif res["P"]:
@@ -247,7 +246,7 @@ def _show_results(shared_T, results, show_forward=False):
 
     if show_forward:
         rows_f = []
-        for res in results:
+        for res in ok:
             name = f"P={res['P']}" if res["P"] else "k_fwd"
             for T, kf in zip(shared_T, res["k_fwd"]):
                 rows_f.append({"T": T, "k": kf, "k fit": name})
@@ -340,7 +339,8 @@ def _selected_container(i, r, reac_key, model, t_min, t_max):
                 except Exception as e:
                     st.error(f"Computation failed for {reac_key}: {e}")
                 else:
-                    st.session_state.setdefault("rr_results", {})[reac_key] = [...]
+                    st.session_state.setdefault("rr_results", {})[reac_key] = [
+                        {k: v for k, v in res.items() if k not in ("krev", "k_fit")} for res in results]
                     st.session_state.setdefault("rr_full", {})[reac_key] = (shared_T, results)
                     
         with c_fwd:
