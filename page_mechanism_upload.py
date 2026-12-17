@@ -42,14 +42,16 @@ def page_mechanism_upload():
         
         Drag and drop a CHEMKIN or Cantera mechanism file (with its thermodynamic and
         transport data if available), then press Upload. Once loaded, its species and
-        reactions become available in every other tab of the application.
-        
-        **Privacy note:** uploaded mechanisms are processed in memory and kept only as
-        temporary files for the duration of your session. Nothing is stored in a
-        database, saved on the server, or shared with third parties. All temporary
-        files are deleted when the application is closed.
-        """
+        reactions become available in every other tab of the application."""
         )
+        
+        st.info(
+            "**Privacy note:** uploaded mechanisms are processed in memory and kept only "
+            "as temporary files for the duration of your session. Nothing is stored in a "
+            "database, saved on the server, or shared with third parties. All temporary "
+            "files are deleted when the application is closed."
+        )
+        
     
     upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
     os.makedirs(upload_dir, exist_ok=True)
