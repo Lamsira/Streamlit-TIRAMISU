@@ -35,9 +35,7 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* tous les conteneurs autour de la nav : pleine largeur, fond gris, ligne de séparation */
-nav[data-testid="stNav"],
-nav[data-testid="stNav"] *:not(a) { }
+/* conteneurs autour de la nav : pleine largeur, fond gris, séparateur */
 div:has(nav[data-testid="stNav"]) {
     width: 100% !important;
     max-width: 100% !important;
@@ -47,7 +45,7 @@ div:has(nav[data-testid="stNav"]) {
     padding: 0 !important;
     margin: 0 !important;
 }
-/* la nav elle-même : c'est elle qui porte le fond + la bordure basse */
+/* la nav elle-même */
 nav[data-testid="stNav"] {
     width: 100% !important;
     background: #F1F3F5 !important;
@@ -55,10 +53,11 @@ nav[data-testid="stNav"] {
     padding: 0.5rem 1rem 0 1rem !important;
     margin: 0 !important;
 }
+/* liste des onglets : horizontale, avec wrap si plus de place */
 nav[data-testid="stNav"] ul {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     gap: 4px;
     border-bottom: none !important;
     list-style: none;
@@ -66,6 +65,7 @@ nav[data-testid="stNav"] ul {
     padding: 0;
 }
 nav[data-testid="stNav"] li { display: flex; }
+/* onglet inactif */
 nav[data-testid="stNav"] a[data-testid="stNavLink"] {
     display: block;
     padding: 8px 20px !important;
@@ -78,6 +78,7 @@ nav[data-testid="stNav"] a[data-testid="stNavLink"] {
     font-weight: 500;
     white-space: nowrap;
 }
+/* onglet actif */
 nav[data-testid="stNav"] a[data-testid="stNavLink"][aria-current="page"] {
     background: #FFFFFF !important;
     font-weight: 700 !important;
