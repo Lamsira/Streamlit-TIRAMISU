@@ -38,7 +38,7 @@ st.markdown("""
 <style>
 div[data-testid="stAlert"] {
     background-color: #E8F0FE !important;
-    border-left: 6px solid #1A73E8 !important;
+    border-left: 6px solid #2E75B6 !important;
     border-radius: 8px;
     color: #202124;
 }
