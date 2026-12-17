@@ -35,7 +35,7 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* la top nav : transparente, juste une ligne de séparation en dessous */
+/* ===== la top nav : transparente, avec ligne de séparation en dessous ===== */
 nav[data-testid="stTopNav"], div[data-testid="stTopNav"] {
     width: 100% !important;
     background: transparent !important;
@@ -43,7 +43,7 @@ nav[data-testid="stTopNav"], div[data-testid="stTopNav"] {
     padding: 0.5rem 1rem 0 1rem !important;
     margin: 0 !important;
 }
-/* parents : transparents aussi, mais gardent le séparateur */
+/* parents de la nav : transparents, gardent le séparateur */
 header:has([data-testid="stTopNav"]),
 div:has(> [data-testid="stTopNav"]) {
     width: 100% !important;
@@ -52,7 +52,7 @@ div:has(> [data-testid="stTopNav"]) {
     border-bottom: 2px solid #C9D1D9 !important;
     box-shadow: none !important;
 }
-/* conteneur flex interne (rc-overflow) : wrap autorisé */
+/* ===== conteneur flex interne (rc-overflow) : retour à la ligne autorisé ===== */
 [data-testid="stTopNav"] > div {
     display: flex !important;
     flex-direction: row !important;
@@ -63,13 +63,13 @@ div:has(> [data-testid="stTopNav"]) {
 [data-testid="stTopNavLinkContainer"] {
     display: flex !important;
 }
-/* onglet : emoji + texte sur la même ligne */
+/* ===== onglet : emoji + texte sur la même ligne, taille réduite ===== */
 a[data-testid="stTopNavLink"] {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    gap: 6px;
-    padding: 8px 20px !important;
+    gap: 4px;
+    padding: 6px 14px !important;
     border: 1px solid #C9D1D9 !important;
     border-bottom: none !important;
     border-radius: 10px 10px 0 0 !important;
@@ -78,28 +78,25 @@ a[data-testid="stTopNavLink"] {
     text-decoration: none !important;
     font-weight: 500 !important;
     white-space: nowrap;
+    font-size: 0.85rem !important;
 }
-/* l'icône (emoji/span/svg) ne passe pas à la ligne */
-a[data-testid="stTopNavLink"] span,
+/* le texte est dans des enfants du lien : on réduit aussi leur taille */
+a[data-testid="stTopNavLink"] * {
+    font-size: 0.85rem !important;
+}
+/* si l'icône est un svg, elle ne suit pas font-size : on la cale sur 1em */
 a[data-testid="stTopNavLink"] svg {
+    width: 1em !important;
+    height: 1em !important;
     display: inline !important;
 }
-/* onglet actif : blanc, posé sur la ligne de séparation */
+/* ===== onglet actif : blanc, posé sur la ligne de séparation ===== */
 a[data-testid="stTopNavLink"][aria-current="page"] {
     background: #FFFFFF !important;
     font-weight: 700 !important;
     border-bottom: 2px solid #FFFFFF !important;
     margin-bottom: -2px !important;
     color: #1F4E79 !important;
-}
-
-a[data-testid="stTopNavLink"] {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 2px;
-    padding: 6px 10px !important;      /* padding réduit aussi */
-    font-size: 0.25rem !important;    /* ← taille du texte (et de l'emoji) */
 }
 </style>
 """, unsafe_allow_html=True)
