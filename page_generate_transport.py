@@ -2,9 +2,10 @@ import streamlit as st
 import read_model_new_streamlit as rmn
 import make_translation_streamlit as mt
 import add_and_write_mechanism_streamlit as awm
-
+from tiramisu_common import *
 
 def page_generate_transport():
+    render_header()
     st.title("🚚 Generate transport data")
     st.markdown("""Generates Lennard-Jones parameters (Wang & Frenklach 1994 estimation) for species missing transport data.  
                ⚠️ For light molecules (H$_2$, H, CH$_4$...) this estimation is very approximate;
