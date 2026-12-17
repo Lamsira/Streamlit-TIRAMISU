@@ -159,6 +159,7 @@ def parse_translation_file(uploaded):
     return presets
 
 def page_translation():
+    render_header()
     # thick border on every bordered container (top bar + isomer groups)
     st.markdown(
     """
