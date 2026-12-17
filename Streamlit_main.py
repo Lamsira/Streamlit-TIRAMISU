@@ -78,11 +78,11 @@ a[data-testid="stTopNavLink"] {
     text-decoration: none !important;
     font-weight: 500 !important;
     white-space: nowrap;
-    font-size: 0.55rem !important;
+    font-size: 0.85rem !important;
 }
 /* le texte est dans des enfants du lien : on réduit aussi leur taille */
 a[data-testid="stTopNavLink"] * {
-    font-size: 0.55rem !important;
+    font-size: 0.75rem !important;
 }
 /* si l'icône est un svg, elle ne suit pas font-size : on la cale sur 1em */
 a[data-testid="stTopNavLink"] svg {
