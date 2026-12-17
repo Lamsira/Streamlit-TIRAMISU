@@ -66,7 +66,7 @@ with c_contact:
         "Baptiste Sirjean, Pierre-Alexandre Glaude  \n"
         "🔬 **Institution:** Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France  \n"
         "📧 **Inquiries & Feedback:** "
-        "[Contact us](mailto:timotheefages@gmail.com, roda.bounaceur@univ-lorraine.fr)"
+        "[Contact us](mailto: timotheefages@gmail.com, roda.bounaceur@univ-lorraine.fr)"
         
     )
 with c_auth:
