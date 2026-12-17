@@ -65,7 +65,7 @@ with c_contact:
         ✍️ **Authors:** Timothée Fages, Roméo Veillet, René Fournet, Baptiste Sirjean, Pierre-Alexandre Glaude
         🔬 **Institution:** Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France
         📧 **Inquiries & Feedback:** [Contact us](mailto:timotheefages@gmail.com, roda.bounaceur@univ-lorraine.fr)
-        """))
+        """)
 with c_auth:
     st.markdown(
         """
