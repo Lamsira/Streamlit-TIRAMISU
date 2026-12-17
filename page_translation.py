@@ -49,7 +49,7 @@ def _grt_curve(mech_from, mech_to, sp_name):
         model = st.session_state["models"][key]
         for s in model.spe:
             if getattr(s, "species", str(s)) == sp_name:
-                data = s.plot_data()
+                data = model.therm[s].plot_data()
                 g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
                 return list(data["T"]), g
     return [], []
