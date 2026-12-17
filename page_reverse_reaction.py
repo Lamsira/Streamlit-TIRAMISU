@@ -324,6 +324,22 @@ def _selected_container(i, r, reac_key, model, t_min, t_max):
             st.code(format_reverse_reaction(reac, results), language="text")
 
 
+@st.cache_data
+def _match_reactions(_reactions, list1, list2):
+    matches = []
+    for r in _reactions:
+        react = {getattr(s, "species", str(s)) for s in r.species[0]}
+        prod = {getattr(s, "species", str(s)) for s in r.species[1]}
+        if all(s in react for s in list1):
+            other = prod
+        elif all(s in prod for s in list1):
+            other = react
+        else:
+            continue
+        if all(s in other for s in list2):
+            matches.append(r)
+    return matches
+
 def page_reverse_rate():
     st.title("🔁 Reverse rate constants")
     st.caption("⚠️ Only plain Arrhenius reactions and PLOG are reversed for now. "
@@ -364,18 +380,7 @@ def page_reverse_rate():
             st.caption("Select at least one species in list 1.")
             matches = []
         else:
-            matches = []
-            for r in model.rea:
-                react = {getattr(s, "species", str(s)) for s in r.species[0]}
-                prod = {getattr(s, "species", str(s)) for s in r.species[1]}
-                if all(s in react for s in list1):
-                    other = prod
-                elif all(s in prod for s in list1):
-                    other = react
-                else:
-                    continue
-                if all(s in other for s in list2):
-                    matches.append(r)
+            matches = _match_reactions(model.rea, tuple(list1), tuple(list2))
             st.caption(f"{len(matches)} matching reactions")
             _reaction_table(matches, "rr_add")
 
@@ -464,12 +469,12 @@ def page_reverse_rate():
                         st.session_state.pop(k, None)
                     st.rerun()
         for i, r in enumerate(list(selected)):
-            reac_key = parse_reaction(r)[0]
+            reac_key = f"{parse_reaction(r)[0]}#{i}"
             _selected_container(i, r, reac_key, model, t_min, t_max)
 
         if compute_all:
             for i, r in enumerate(list(selected)):
-                reac_key = parse_reaction(r)[0]
+                reac_key = f"{parse_reaction(r)[0]}#{i}"
                 mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
                 nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
                 mini = st.session_state.get("rr_mini", {}).get(reac_key)
