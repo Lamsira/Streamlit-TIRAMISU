@@ -93,7 +93,17 @@ with c_auth:
         """
     )
 st.divider()
-
+st.markdown("""
+<style>
+div[data-testid="stAlert"] {
+    background-color: revert !important;
+    border-left: revert !important;
+    border-radius: revert !important;
+    color: revert !important;
+}
+div[data-testid="stAlert"] p { color: revert !important; }
+</style>
+""", unsafe_allow_html=True)
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "🏠 Mechanism upload",
     "🔀 Translation",
