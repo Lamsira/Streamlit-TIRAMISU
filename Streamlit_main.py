@@ -34,6 +34,16 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown("""
+<style>
+div[data-testid="stAlert"] {
+    background-color: #D6E4F5;          /* fond bleu clair */
+    border-left: 10px solid #1F4E79;   /* barre gauche bleu foncé, bien visible */
+    border-radius: 6px;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # --- Bannière ---
 st.image("png/B2.png", width="stretch")
 
