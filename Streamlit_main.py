@@ -71,9 +71,6 @@ with c_contact:
         <img src="data:image/png;base64,{png64}" style="width:100%; height:auto; display:block; margin-top:0.5rem;">
         </div>
         """, unsafe_allow_html=True)
-    st.write("")  
-    st.write("")
-    st.image("png/LOGOS.svg", width="stretch")
 with c_auth:
     st.markdown(
         """
