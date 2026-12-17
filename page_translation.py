@@ -213,18 +213,32 @@ def page_translation():
     with col_reset:
         reset_clicked = st.button("🔄 Reset", key="tr_reset")
     with col_chk:
-        if "tr_collapse" not in st.session_state:
-            st.session_state["tr_collapse"] = False
         c_col, c_exp = st.columns(2)
         with c_col:
             if st.button("🗂️ Collapse done", key="tr_collapse_btn",
-                         help="Collapse all completed (green) isomer groups."):
-                st.session_state["tr_collapse"] = True
+                         help="Collapse the isomer groups that are completed right now."):
+                res = st.session_state.get("translation_result")
+                done_names = set()
+                if res:
+                    for g in res:
+                        if g.translations == {}:
+                            continue
+                        n = "".join(x + str(y) for x, y in g.atomic_composition)
+                        all_done = True
+                        for sg in g.translations:
+                            st_key = f"status_{n}_{sg}"
+                            status = st.session_state.get(st_key, STATUS_OPTIONS[compute_confidence(g.translations[sg])[0]])
+                            if status not in DONE_STATUSES:
+                                all_done = False
+                                break
+                        if all_done:
+                            done_names.add(n)
+                st.session_state["tr_collapsed_groups"] = done_names
                 st.rerun()
         with c_exp:
             if st.button("🗂️ Expand all", key="tr_expand_btn",
                          help="Expand all isomer groups again."):
-                st.session_state["tr_collapse"] = False
+                st.session_state["tr_collapsed_groups"] = set()
                 st.rerun()
     collapse_done = st.session_state["tr_collapse"]
     st.markdown("""**Translations are grouped per isomer group.**""",
@@ -272,7 +286,7 @@ def page_translation():
                         statuses.append(STATUS_OPTIONS[conf])
                 all_done = all(s in DONE_STATUSES for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
-                use_expander = all_done and collapse_done
+                use_expander = name in st.session_state.get("tr_collapsed_groups", set())
                 if use_expander:
                     ctx = st.expander(f"✅ Isomer group atomic composition: `{name}` (done)", expanded=False)
                 else:
