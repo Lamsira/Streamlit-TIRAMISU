@@ -57,7 +57,7 @@ st.markdown(
     f'TIRAMISU</h1>',
     unsafe_allow_html=True,
 )
-png64 = base64.b64encode(open("png/LOGOS.png", "rb").read()).decode()
+png64 = base64.b64encode(open("png/LOGOS_place.png", "rb").read()).decode()
 # --- Blocs bleus : auteurs + contact ---
 c_auth,c_null, c_contact = st.columns([2,0.15,2])
 with c_contact:
