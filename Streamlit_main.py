@@ -35,8 +35,16 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* conteneurs autour de la nav : pleine largeur, fond gris, séparateur */
-div:has(nav[data-testid="stNav"]) {
+/* nav (les deux sélecteurs possibles selon la version de Streamlit) */
+nav[data-testid="stNav"], nav[aria-label="principal"] {
+    width: 100% !important;
+    background: #F1F3F5 !important;
+    border-bottom: 2px solid #C9D1D9 !important;
+    padding: 0.5rem 1rem 0 1rem !important;
+    margin: 0 !important;
+}
+/* conteneurs parents éventuels */
+div:has(nav[data-testid="stNav"]), div:has(nav[aria-label="principal"]) {
     width: 100% !important;
     max-width: 100% !important;
     background: #F1F3F5 !important;
@@ -45,16 +53,8 @@ div:has(nav[data-testid="stNav"]) {
     padding: 0 !important;
     margin: 0 !important;
 }
-/* la nav elle-même */
-nav[data-testid="stNav"] {
-    width: 100% !important;
-    background: #F1F3F5 !important;
-    border-bottom: 2px solid #C9D1D9 !important;
-    padding: 0.5rem 1rem 0 1rem !important;
-    margin: 0 !important;
-}
-/* liste des onglets : horizontale, avec wrap si plus de place */
-nav[data-testid="stNav"] ul {
+/* liste des onglets : horizontale avec wrap */
+nav[data-testid="stNav"] ul, nav[aria-label="principal"] ul {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
@@ -64,9 +64,9 @@ nav[data-testid="stNav"] ul {
     margin: 0;
     padding: 0;
 }
-nav[data-testid="stNav"] li { display: flex; }
+nav[data-testid="stNav"] li, nav[aria-label="principal"] li { display: flex; }
 /* onglet inactif */
-nav[data-testid="stNav"] a[data-testid="stNavLink"] {
+nav[data-testid="stNav"] a, nav[aria-label="principal"] a {
     display: block;
     padding: 8px 20px !important;
     border: 1px solid #C9D1D9 !important;
@@ -79,7 +79,8 @@ nav[data-testid="stNav"] a[data-testid="stNavLink"] {
     white-space: nowrap;
 }
 /* onglet actif */
-nav[data-testid="stNav"] a[data-testid="stNavLink"][aria-current="page"] {
+nav[data-testid="stNav"] a[aria-current="page"],
+nav[aria-label="principal"] a[aria-current="page"] {
     background: #FFFFFF !important;
     font-weight: 700 !important;
     border-bottom: 2px solid #FFFFFF !important;
@@ -104,4 +105,6 @@ pg = st.navigation(
     ],
     position="top",
 )
+st.divider()
 pg.run()
+
