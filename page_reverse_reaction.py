@@ -415,7 +415,7 @@ def page_reverse_rate():
                         else:
                             r = CustomReaction(left, right, cr_A, cr_n, cr_Ea)
                             st.session_state.setdefault("rr_selected", []).append(r)
-                            reac_key = parse_reaction(r)[0]
+                            reac_key = f"{parse_reaction(r)[0]}#{id(r)}"
                             mini = MiniModel()
                             for sp, txt in nasa_txt.items():
                                 mini.therm[sp] = mini.NASA_to_therm(txt, [300, 3000, 1000])
@@ -454,7 +454,7 @@ def page_reverse_rate():
                 if rr_results:
                     lines = []
                     for r in selected:
-                        rk = parse_reaction(r)[0]
+                        rk = f"{parse_reaction(r)[0]}#{id(r)}"
                         if rk in rr_results:
                             lines.append(format_reverse_reaction(rk, rr_results[rk]))
                     st.download_button("📥 Download reverse rates (.txt)", "\n\n".join(lines),
@@ -469,12 +469,12 @@ def page_reverse_rate():
                         st.session_state.pop(k, None)
                     st.rerun()
         for i, r in enumerate(list(selected)):
-            reac_key = f"{parse_reaction(r)[0]}#{i}"
+            reac_key = f"{parse_reaction(r)[0]}#{id(r)}"
             _selected_container(i, r, reac_key, model, t_min, t_max)
 
         if compute_all:
             for i, r in enumerate(list(selected)):
-                reac_key = f"{parse_reaction(r)[0]}#{i}"
+                reac_key = f"{parse_reaction(r)[0]}#{id(r)}"
                 mods = st.session_state.get("rr_mods", {}).get(reac_key) if st.session_state.get(f"rr_mod_chk_{i}") else None
                 nasa = st.session_state.get("rr_nasa", {}).get(reac_key) if st.session_state.get(f"rr_nasa_chk_{i}") else None
                 mini = st.session_state.get("rr_mini", {}).get(reac_key)
