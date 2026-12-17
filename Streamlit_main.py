@@ -68,6 +68,7 @@ with c_contact:
         📧 <b>Inquiries &amp; Feedback:</b>
         <a href="mailto:timotheefages@gmail.com">timotheefages@gmail.com</a>,
         <a href="mailto:roda.bounaceur@univ-lorraine.fr">roda.bounaceur@univ-lorraine.fr</a> 
+        <br><br><br>
         <img src="data:image/png;base64,{png64}" style="width:100%; height:auto; display:block; margin-top:0.5rem;">
         </div>
         """, unsafe_allow_html=True)
