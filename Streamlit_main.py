@@ -34,20 +34,64 @@ st.set_page_config(
     layout="wide",
 )
 
-pg = st.navigation(
-    {
-        "Principal": [
-            st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
-            st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
-            st.Page(pe.page_extraction, title="Sub-mechanism extraction", icon="🧩"),
-            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
-            st.Page(prr.page_reverse_rate, title="Reverse reactions", icon="🔁"),
-            st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostics", icon="🧪"),
-            st.Page(pgt.page_generate_transport, title="Generate transport properties", icon="🧊"),
-            st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="✏️"),
-            st.Page(pu.page_utility, title="Utility tools", icon="🛠️"),
-            st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),],
-    }
-)
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
+    "🏠 Mechanism upload",
+    "🔀 Translation",
+    "🧩 Extraction",
+    "🤝 Merging",
+    "🔁 Reverse reactions",
+    "🧪 Diagnostics",
+    "🧊 Transport",
+    "🛠️ Modify mechanism",
+    "🔧 Utility",
+    "📖 How to cite",
+])
+
+with tab1:
+    pmu.page_mechanism_upload()
+
+with tab2:
+    pt.page_translation()
+
+with tab3:
+    pe.page_extraction()
+
+with tab4:
+    pm.page_merging()
+
+with tab5:
+    prr.page_reverse_rate()
+
+with tab6:
+    pccl.page_collision_limit()
+
+with tab7:
+    pgt.page_generate_transport()
+
+with tab8:
+    pmm.page_modify_mechanism()
+
+with tab9:
+    pu.page_utility()
+
+with tab10:
+    phc.page_how_to_cite()
+
+
+#pg = st.navigation(
+#    {
+#        "Principal": [
+#            st.Page(pmu.page_mechanism_upload, title="Mechanism upload", icon="🏠", default=True),
+#            st.Page(pt.page_translation, title="Mechanism translation", icon="🔀"),
+#            st.Page(pe.page_extraction, title="Sub-mechanism extraction", icon="🧩"),
+#            st.Page(pm.page_merging, title="Mechanism merging", icon="🤝"),
+#            st.Page(prr.page_reverse_rate, title="Reverse reactions", icon="🔁"),
+#            st.Page(pccl.page_collision_limit, title="Bimolecular reaction diagnostics", icon="🧪"),
+#            st.Page(pgt.page_generate_transport, title="Generate transport properties", icon="🧊"),
+#            st.Page(pmm.page_modify_mechanism, title="Modify mechanism", icon="✏️"),
+#            st.Page(pu.page_utility, title="Utility tools", icon="🛠️"),
+#            st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),],
+#    }
+#)
 
 pg.run()
