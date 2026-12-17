@@ -34,6 +34,27 @@ st.set_page_config(
     layout="wide",
 )
 
+st.image("png/B2.png", width="stretch")
+st.markdown(
+    """
+    Welcome to **TIRAMISU**, an application for handling
+    combustion kinetic mechanisms (only support CHEMKIN or Cantera format).
+
+    It allows you to:
+    - translate and merge mechanisms, or extract sub-mechanisms;
+    - reverse reactions;
+    - read NASA polynomials;
+    - generate transport properties;
+    - add or remove species and reactions.
+
+    *Ref: Automatic translation and merging method: T. Fages, R. Veillet, R. Fournet, B. Sirjean, P.-A. Glaude,
+    « An automatic merging method for large kinetic mechanisms », Chem. Eng. Sci. 302 (2025) 120870.
+    [DOI : 10.1016/j.ces.2024.120870](https://doi.org/10.1016/j.ces.2024.120870)*
+    """,
+    unsafe_allow_html=True,
+)
+st.divider()
+
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "🏠 Mechanism upload",
     "🔀 Translation",
