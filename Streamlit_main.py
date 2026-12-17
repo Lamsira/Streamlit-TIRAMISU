@@ -92,6 +92,15 @@ a[data-testid="stTopNavLink"][aria-current="page"] {
     margin-bottom: -2px !important;
     color: #1F4E79 !important;
 }
+
+a[data-testid="stTopNavLink"] {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px;
+    padding: 6px 14px !important;      /* padding réduit aussi */
+    font-size: 0.85rem !important;    /* ← taille du texte (et de l'emoji) */
+}
 </style>
 """, unsafe_allow_html=True)
 
