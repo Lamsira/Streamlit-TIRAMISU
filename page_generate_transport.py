@@ -7,7 +7,7 @@ import add_and_write_mechanism_streamlit as awm
 def page_generate_transport():
     st.title("🚚 Generate transport data")
     st.markdown("""Generates Lennard-Jones parameters (Wang & Frenklach 1994 estimation) for species missing transport data.  
-               ⚠️ For light molecules (H2, H, CH4...) this estimation is very approximate;
+               ⚠️ For light molecules (H$_2$, H, CH$_4$...) this estimation is very approximate;
                prefer known transport data at least for the core reactions.
 
 *Ref: Transport properties of PAH: H. Wang, M. Frenklach,
