@@ -79,17 +79,19 @@ def _transport_status(model):
     
 def page_collision_limit():
     st.title("💥 Collision limit diagnostic")
-        st.markdown(
-    """
-    **Check bimolecular rate constants against the collision limit.**
-    
-    For each bimolecular reaction of a loaded mechanism, the forward and/or
-    reverse k(T) (including PLOG branches) is compared to a collision limit:
-    either a fixed value or a hard-sphere estimate computed from transport
-    data. Reactions whose k(T) exceeds the limit anywhere in
-    the chosen T range are flagged and plotted (log-scale k vs T, limit as a
-    dashed red line), since such rates are physically unrealistic.
-    """
+    st.markdown(
+        """
+        **Check bimolecular rate constants against the collision limit.**
+
+        For each bimolecular reaction of a loaded mechanism, the forward and/or
+        reverse k(T) (including PLOG branches) is compared to a collision limit:
+        either a fixed value or a hard-sphere estimate computed from transport
+        data. Reactions whose k(T) exceeds the limit anywhere in
+        the chosen T range are flagged and plotted (log-scale k vs T, limit as a
+        dashed red line), since such rates are physically unrealistic.
+        Negative rate constants are also detected and plotted (linear scale).
+        """
+    )
     st.caption("Checks bimolecular rate constants (forward and/or reverse) against a collision limit.")
     models = st.session_state.get("models", {})
     if not models:
@@ -127,6 +129,7 @@ def page_collision_limit():
             st.stop()
         shared_T = np.linspace(t_min, t_max, 500)
         flagged = []
+        neg_flagged = []
         for r in model.rea:
             reac, _, _, _, supinfo = parse_reaction(r)
             mol = [_molecularity(r, 0), _molecularity(r, 1)]
@@ -156,11 +159,21 @@ def page_collision_limit():
             hits = [(d, label, k, lim) for d, lst in curves.items() for label, k, lim in lst if np.any(k > lim)]
             if hits:
                 flagged.append((reac, shared_T, hits, mol))
+            neg_hits = [(d, label, k) for d, lst in curves.items() for label, k in lst if np.any(k < 0)]
+            if neg_hits:
+                neg_flagged.append((reac, shared_T, neg_hits, mol))
 
-        if not flagged:
+        # --- Résultats : d'abord la limite de collision, puis les valeurs négatives en dessous ---
+        if flagged:
+            st.warning(f"{len(flagged)} reaction(s) exceed the collision limit.")
+        else:
             st.success("No bimolecular rate constant exceeds the collision limit.")
-            return
-        st.warning(f"{len(flagged)} reaction(s) exceed the collision limit.")
+        if neg_flagged:
+            st.warning(f"{len(neg_flagged)} reaction(s) have negative rate constant values.")
+        else:
+            st.success("No negative rate constant values.")
+
+        # --- Plots des dépassements de limite de collision (échelle log) ---
         for reac, T, hits, mol in flagged:
             st.subheader(f"{reac}")
             for direction in ("forward", "reverse"):
@@ -171,10 +184,10 @@ def page_collision_limit():
                 rows, lim_rows = [], []
                 for _, label, k, lim in dhits:
                     for Ti, ki, li in zip(T, k, lim):
-                        if direction == "reverse" :
+                        if direction == "reverse":
                             rows.append({"T": Ti, "k_val": ki, "k fit": label})
                             lim_rows.append({"T": Ti, "k_coll": li, "k fit": label})
-                        else :
+                        else:
                             rows.append({"T": Ti, "k_val": ki, "k": label})
                             lim_rows.append({"T": Ti, "k_coll": li, "k": label})
                 df = pd.DataFrame(rows)
@@ -186,3 +199,22 @@ def page_collision_limit():
                 lim_chart = alt.Chart(df_lim).mark_line(strokeDash=[5, 3], color="red", opacity=0.7).encode(
                     x="T:Q", y=alt.Y("k_coll:Q", scale=alt.Scale(type="log")))
                 st.altair_chart(chart + lim_chart, width="stretch")
+
+        # --- Plots des valeurs négatives (échelle linéaire obligatoire, le log ne gère pas k < 0) ---
+        for reac, T, hits, mol in neg_flagged:
+            st.subheader(f"{reac} — negative k")
+            for direction in ("forward", "reverse"):
+                dhits = [h for h in hits if h[0] == direction]
+                if not dhits:
+                    continue
+                st.markdown(f"**{direction.capitalize()} direction**")
+                rows = []
+                for _, label, k in dhits:
+                    for Ti, ki in zip(T, k):
+                        rows.append({"T": Ti, "k_val": ki, "k fit": label})
+                df = pd.DataFrame(rows)
+                chart = alt.Chart(df).mark_line().encode(
+                    x="T:Q",
+                    y=alt.Y("k_val:Q", title="k (cm³ mol⁻¹ s⁻¹)", axis=alt.Axis(format=".1e")),
+                    color="k fit:N")
+                st.altair_chart(chart, width="stretch")
