@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import streamlit as st
-
+from tiramisu_common import *
 BIB_ARTICLE = """@article{fages2025tiramisu,
   author  = {Fages, Timothée and Veillet, Roméo and Fournet, René and Sirjean, Baptiste and Glaude, Pierre-Alexandre},
   title   = {An automatic merging method for large kinetic mechanisms: Application to a surrogate fuel combustion model},
@@ -12,6 +12,7 @@ BIB_ARTICLE = """@article{fages2025tiramisu,
 }"""
 
 def page_how_to_cite():
+    render_header()
     st.title("📖 How to cite")
     st.caption("If you use this application or mechanisms produced with it in your work, "
                "please cite the references below.")
