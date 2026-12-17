@@ -43,7 +43,6 @@ nav[data-testid="stTopNav"], div[data-testid="stTopNav"] {
     padding: 0.2rem 1rem 0 1rem !important;
     margin: 0 !important;
 }
-/* parents de la nav : transparents, gardent le séparateur */
 header:has([data-testid="stTopNav"]),
 div:has(> [data-testid="stTopNav"]) {
     width: 100% !important;
@@ -60,7 +59,6 @@ header[data-testid="stHeader"] {
     padding-bottom: 0 !important;
     background: transparent !important;
 }
-/* contenu de page : moins d'espace au-dessus */
 .block-container {
     padding-top: 0.5rem !important;
 }
@@ -72,7 +70,7 @@ header[data-testid="stHeader"] {
     gap: 4px;
     align-items: flex-end;
 }
-/* ===== onglets "cachés" par rc-overflow : on annule ses styles inline ===== */
+/* onglets "cachés" par rc-overflow : on annule ses styles inline */
 [data-testid="stTopNav"] .rc-overflow-item[aria-hidden="true"] {
     opacity: 1 !important;
     height: auto !important;
@@ -80,7 +78,8 @@ header[data-testid="stHeader"] {
     position: static !important;
     pointer-events: auto !important;
 }
-/* ===== on cache le compteur « N more » (suffix de rc-overflow) ===== */
+/* cache le « N more » : bon sélecteur */
+[data-testid="stTopNav"] .rc-overflow-item-suffix,
 [data-testid="stTopNav"] .rc-overflow-suffix {
     display: none !important;
 }
@@ -88,7 +87,7 @@ header[data-testid="stHeader"] {
 [data-testid="stTopNavLinkContainer"] {
     display: flex !important;
 }
-/* ===== onglet : emoji + texte sur la même ligne, taille réduite ===== */
+/* ===== onglet : transparent, emoji + texte sur la même ligne, taille réduite ===== */
 a[data-testid="stTopNavLink"] {
     display: inline-flex !important;
     flex-direction: row !important;
@@ -98,28 +97,26 @@ a[data-testid="stTopNavLink"] {
     border: 1px solid #C9D1D9 !important;
     border-bottom: none !important;
     border-radius: 10px 10px 0 0 !important;
-    background: #F3F4F6 !important;
+    background: transparent !important;
     color: #333 !important;
     text-decoration: none !important;
     font-weight: 500 !important;
     white-space: nowrap;
     font-size: 0.85rem !important;
 }
-/* le texte est dans des enfants du lien : on réduit aussi leur taille */
 a[data-testid="stTopNavLink"] * {
     font-size: 0.85rem !important;
 }
-/* si l'icône est un svg, elle ne suit pas font-size : on la cale sur 1em */
 a[data-testid="stTopNavLink"] svg {
     width: 1em !important;
     height: 1em !important;
     display: inline !important;
 }
-/* ===== onglet actif : blanc, posé sur la ligne de séparation ===== */
+/* ===== onglet actif : transparent aussi, texte bleu gras ===== */
 a[data-testid="stTopNavLink"][aria-current="page"] {
-    background: #FFFFFF !important;
+    background: transparent !important;
     font-weight: 700 !important;
-    border-bottom: 2px solid #FFFFFF !important;
+    border-bottom: 2px solid #1F4E79 !important;
     margin-bottom: -2px !important;
     color: #1F4E79 !important;
 }
