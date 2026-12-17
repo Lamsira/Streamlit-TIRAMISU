@@ -26,6 +26,7 @@ def detect_enc(path, default="utf-8"):
         return chardet.detect(f.read())["encoding"] or default
 
 def page_mechanism_upload():
+    render_header()
     st.markdown(
     "<style>[data-testid='stMarkdown'] p {text-align: justify;}</style>",
     unsafe_allow_html=True
