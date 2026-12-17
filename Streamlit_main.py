@@ -59,7 +59,7 @@ st.markdown(
 )
 
 # --- Blocs bleus : auteurs + contact ---
-c_auth,c_null, c_contact = st.columns([2,0.3,1.5])
+c_auth,c_null, c_contact = st.columns([2,0.15,2])
 with c_contact:
     st.markdown("""
         <div style="background-color:#E8F0FE; border-left:6px solid #2E75B6; border-radius:8px; padding:1rem 1.2rem; color:#202124;">
