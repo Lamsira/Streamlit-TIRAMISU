@@ -49,5 +49,5 @@ pg = st.navigation(
             st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),],
     }
 )
-
+pg = st.navigation(pages, position="top")
 pg.run()
