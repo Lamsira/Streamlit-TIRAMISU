@@ -35,39 +35,38 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* nav (les deux sélecteurs possibles selon la version de Streamlit) */
-nav[data-testid="stNav"], nav[aria-label="principal"] {
+/* la top nav elle-même (élément nav avec data-testid="stTopNav") */
+nav[data-testid="stTopNav"], div[data-testid="stTopNav"] {
     width: 100% !important;
     background: #F1F3F5 !important;
     border-bottom: 2px solid #C9D1D9 !important;
     padding: 0.5rem 1rem 0 1rem !important;
     margin: 0 !important;
 }
-/* conteneurs parents éventuels */
-div:has(nav[data-testid="stNav"]), div:has(nav[aria-label="principal"]) {
+/* conteneurs parents (header, etc.) : pleine largeur, fond gris, séparateur */
+header:has([data-testid="stTopNav"]),
+div:has(> [data-testid="stTopNav"]) {
     width: 100% !important;
     max-width: 100% !important;
     background: #F1F3F5 !important;
     border-bottom: 2px solid #C9D1D9 !important;
     box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
 }
-/* liste des onglets : horizontale avec wrap */
-nav[data-testid="stNav"] ul, nav[aria-label="principal"] ul {
+/* conteneur flex interne (rc-overflow) : autoriser le retour à la ligne */
+[data-testid="stTopNav"] > div {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
     gap: 4px;
-    border-bottom: none !important;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    align-items: flex-end;
 }
-nav[data-testid="stNav"] li, nav[aria-label="principal"] li { display: flex; }
+/* conteneur de chaque onglet */
+[data-testid="stTopNavLinkContainer"] {
+    display: flex !important;
+}
 /* onglet inactif */
-nav[data-testid="stNav"] a, nav[aria-label="principal"] a {
-    display: block;
+a[data-testid="stTopNavLink"] {
+    display: block !important;
     padding: 8px 20px !important;
     border: 1px solid #C9D1D9 !important;
     border-bottom: none !important;
@@ -75,12 +74,11 @@ nav[data-testid="stNav"] a, nav[aria-label="principal"] a {
     background: #E4E7EB !important;
     color: #333 !important;
     text-decoration: none !important;
-    font-weight: 500;
+    font-weight: 500 !important;
     white-space: nowrap;
 }
 /* onglet actif */
-nav[data-testid="stNav"] a[aria-current="page"],
-nav[aria-label="principal"] a[aria-current="page"] {
+a[data-testid="stTopNavLink"][aria-current="page"] {
     background: #FFFFFF !important;
     font-weight: 700 !important;
     border-bottom: 2px solid #FFFFFF !important;
