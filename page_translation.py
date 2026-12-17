@@ -240,7 +240,6 @@ def page_translation():
                          help="Expand all isomer groups again."):
                 st.session_state["tr_collapsed_groups"] = set()
                 st.rerun()
-    collapse_done = st.session_state["tr_collapse"]
     st.markdown("""**Translations are grouped per isomer group.**""",
         )
     if reset_clicked:
