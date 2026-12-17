@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 from scipy.interpolate import interp1d
 from page_reverse_reaction import parse_reaction, parse_plog_lines, calc_krev
+from tiramisu_common import render_header
 
 def _molecularity(r, side):
     """Nombre effectif de molécules du côté 0 (réactifs) ou 1 (produits)."""
@@ -78,6 +79,7 @@ def _transport_status(model):
     return len(missing) == 0, missing
     
 def page_collision_limit():
+    render_header()
     st.title("💥 Collision limit diagnostic")
     st.markdown(
         """
