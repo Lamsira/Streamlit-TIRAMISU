@@ -74,10 +74,10 @@ def page_mechanism_upload():
 
     col_plus, col_reset = st.columns(2)
     with col_plus:
-        if st.button("➕ Add a mechanism"):
+        if st.button("➕ Add a mechanism", key="mu_add"):
             st.session_state["n_mechanisms"] += 1
     with col_reset:
-        if st.button("🔄 Reset"):
+        if st.button("🔄 Reset", key="mu_reset"):
             st.session_state["n_mechanisms"] = 0
             st.session_state["mechanism_paths"] = {}
             st.session_state["cantera_inputs"] = {}
@@ -146,7 +146,7 @@ def page_mechanism_upload():
     st.session_state["mechanism_paths"] = chemins
 
     # --- Button to process: build a rmn.Model for each mechanism ---
-    if st.button("⚙️ Process files"):
+    if st.button("⚙️ Process files", key="mu_process"):
         # {"mech1": model1, "mech2": model2, ...}, shared with the other pages via session_state
         if "models" not in st.session_state:
             st.session_state["models"] = {}
