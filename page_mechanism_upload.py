@@ -116,7 +116,7 @@ def page_mechanism_upload():
                     with col:
                         name = f"{kind}_{i}"
                         if kind != "mech" :
-                            help="Gas transport data file file is not mandatory." if kind == "trans" else "Thermodynamics data file is not mandatory if thermodynamics data are in the gas-phase kinetics file."
+                            help="Gas transport data file file is not mandatory." if kind == "trans" else "Thermodynamics data file is mandatory. If thermodynamics data are in the gas-phase kinetics file, upload the gas-phase kinetics file here as well."
                             uploaded = st.file_uploader(label, key=f"upload_{name}", help=help)
                         else :
                             uploaded = st.file_uploader(label, key=f"upload_{name}")
