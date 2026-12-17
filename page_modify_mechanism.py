@@ -33,6 +33,7 @@ def _add_species_to_model(model, name, nasa_txt):
     model.isomer_groups = model.get_isomers()
 
 def page_modify_mechanism():
+    render_header()
     st.title("✏️ Modify mechanism")
     st.markdown(
     """
