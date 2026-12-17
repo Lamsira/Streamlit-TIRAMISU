@@ -37,9 +37,10 @@ st.set_page_config(
 st.markdown("""
 <style>
 div[data-testid="stAlert"] {
-    background-color: #D6E4F5;          /* fond bleu clair */
-    border-left: 10px solid #1F4E79;   /* barre gauche bleu foncé, bien visible */
-    border-radius: 6px;
+    background-color: #E8F0FE !important;
+    border-left: 6px solid #1A73E8 !important;
+    border-radius: 8px;
+    color: #202124;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -60,9 +61,12 @@ st.markdown(
 c_auth, c_contact = st.columns(2)
 with c_auth:
     st.info(
-        "**Authors:** Timothée Fages, Roméo Veillet, René Fournet, "
-        "Baptiste Sirjean, Pierre-Alexandre Glaude\n\n"
-        "**Laboratory:** LRGP UMR 7274 CNRS, Université de Lorraine"
+        "✍️ **Authors:** Timothée Fages, Roméo Veillet, René Fournet, "
+        "Baptiste Sirjean, Pierre-Alexandre Glaude  \n"
+        "🔬 **Institution:** Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France  \n"
+        "📧 **Inquiries & Feedback:** "
+        "[Contact us](mailto:timotheefages@gmail.com, roda.bounaceur@univ-lorraine.fr)"
+        
     )
 with c_contact:
     st.info(
