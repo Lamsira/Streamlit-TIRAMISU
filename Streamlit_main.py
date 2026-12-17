@@ -24,7 +24,7 @@ import page_generate_transport as pgt
 import page_utility as pu
 import page_modify_mechanism as pmm
 import page_how_to_cite as phtc
-
+import base64
 
 # Enregistrement dans la navigation (app.py) :
 # st.Page(page_how_to_cite, title="How to cite", icon="📖"),
