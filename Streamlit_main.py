@@ -58,8 +58,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.markdown(
-    '<p style="text-align:center; color:#202124; font-size:1.05em; margin-top:-0.8em;">'
-    '<i>Thermodynamic Interpretation of Reactions and Automated Merging for Inter-Scheme Union</i></p>',
+    '<p style="text-align:center; color:#5F6368; font-size:1.05em; margin-top:-0.8em;">'
+    'Thermodynamic Interpretation of Reactions and Automated Merging for Inter-Scheme Union</p>',
     unsafe_allow_html=True,
 )
 png64 = base64.b64encode(open("png/LOGOS_place.png", "rb").read()).decode()
