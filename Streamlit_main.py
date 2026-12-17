@@ -64,7 +64,7 @@ header[data-testid="stHeader"] {
 .block-container {
     padding-top: 0.5rem !important;
 }
-/* ===== la nav elle-même : conteneur flex qui wrappe ===== */
+/* ===== la nav racine : conteneur flex qui wrappe ===== */
 [data-testid="stTopNav"] {
     display: flex !important;
     flex-direction: row !important;
@@ -72,15 +72,16 @@ header[data-testid="stHeader"] {
     gap: 4px;
     align-items: flex-end;
 }
-/* les onglets "cachés" par rc-overflow restent visibles et wrappés */
-[data-testid="stTopNav"] .rc-overflow-item,
-[data-testid="stTopNav"] [aria-hidden="true"] {
-    display: flex !important;
-    visibility: visible !important;
+/* ===== onglets "cachés" par rc-overflow : on annule ses styles inline ===== */
+[data-testid="stTopNav"] .rc-overflow-item[aria-hidden="true"] {
+    opacity: 1 !important;
+    height: auto !important;
+    overflow-y: visible !important;
+    position: static !important;
+    pointer-events: auto !important;
 }
-/* ===== on cache le compteur « N more » ===== */
-[data-testid="stTopNav"] .rc-overflow-rest,
-[data-testid="stTopNav"] [data-testid="stTopNavSection"] {
+/* ===== on cache le compteur « N more » (suffix de rc-overflow) ===== */
+[data-testid="stTopNav"] .rc-overflow-suffix {
     display: none !important;
 }
 /* ===== conteneur de chaque onglet ===== */
