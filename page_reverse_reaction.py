@@ -370,6 +370,7 @@ def _match_reactions(_reactions, list1, list2):
     return matches
 
 def page_reverse_rate():
+    render_header()
     st.title("🔁 Reverse rate constants")
     st.caption("⚠️ Only plain Arrhenius reactions and PLOG are reversed for now. "
                "LOW / TROE / HIGH / Chebyshev or other type of reactions are not supported yet.")
