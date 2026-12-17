@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 Created on Mon Dec 7 2026
 
@@ -14,6 +15,51 @@ import chardet
 import numpy as np
 import pandas as pd
 from tiramisu_common import *
+
+
+# ---------- Cached helpers (recomputed only when their string keys change) ----------
+
+@st.cache_data(show_spinner=False)
+def _conf_cached(mech_from, mech_to, max_perm, group_name, sub_group_str):
+    result = st.session_state["translation_result"]
+    iso = next(g for g in result
+               if "".join(x + str(y) for x, y in g.atomic_composition) == group_name)
+    sg = next(k for k in iso.translations if str(k) == sub_group_str)
+    return compute_confidence(iso.translations[sg])
+
+
+@st.cache_data(show_spinner=False)
+def _gdiff_cached(mech_from, mech_to, max_perm, group_name, sub_group_str, choice_str):
+    result = st.session_state["translation_result"]
+    iso = next(g for g in result
+               if "".join(x + str(y) for x, y in g.atomic_composition) == group_name)
+    spe1 = iso.return_species(sub_group_str, 1)
+    spe2 = iso.return_species(choice_str, 2)
+    low = max(spe1.temp_list[0], spe2.temp_list[0])
+    high = min(spe1.temp_list[2], spe2.temp_list[2])
+    temp = np.linspace(low, high, 350)
+    g1 = np.array([x for x, _ in zip(spe1.G_new(temp), temp)])
+    g2 = np.array([x for x, _ in zip(spe2.G_new(temp), temp)])
+    return temp, g1 - g2
+
+
+@st.cache_data(show_spinner=False)
+def _grt_curve(mech_from, mech_to, sp_name):
+    for key in (mech_from, mech_to):
+        model = st.session_state["models"][key]
+        for s in model.spe:
+            if getattr(s, "species", str(s)) == sp_name:
+                data = s.plot_data()
+                g = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
+                return list(data["T"]), g
+    return [], []
+
+
+def _clear_caches():
+    _conf_cached.clear()
+    _gdiff_cached.clear()
+    _grt_curve.clear()
+
 
 def compute_confidence(tmp_translation):
     """Return (confidence_index, default_translation) from a raw translations entry."""
@@ -206,7 +252,7 @@ def page_translation():
     )
     user_presets = parse_translation_file(uploaded_trans) if (uploaded_trans is not None and use_presets) else {}
 
-    # --- Translate button + Reset button + checkbox to collapse the completed groups ---
+    # --- Translate button + Reset button + collapse/expand buttons ---
     col_btn, col_reset, col_chk = st.columns([3, 2, 2])
     with col_btn:
         translate_clicked = st.button("🔀 Translate", key="tr_translate")
@@ -227,7 +273,9 @@ def page_translation():
                         all_done = True
                         for sg in g.translations:
                             st_key = f"status_{n}_{sg}"
-                            status = st.session_state.get(st_key, STATUS_OPTIONS[compute_confidence(g.translations[sg])[0]])
+                            status = st.session_state.get(
+                                st_key,
+                                STATUS_OPTIONS[_conf_cached(mech_from, mech_to, max_perm, n, str(sg))[0]])
                             if status not in DONE_STATUSES:
                                 all_done = False
                                 break
@@ -249,18 +297,22 @@ def page_translation():
                 key.startswith(("trans_", "status_", "chk_")) and key not in keep
             ):
                 del st.session_state[key]
+        st.session_state.pop("tr_collapsed_groups", None)
+        _clear_caches()
         st.rerun()
     if translate_clicked:
         if not mech_from or not mech_to or mech_from == mech_to:
             st.info("Select two different mechanisms to translate.")
         else:
             try:
+                _clear_caches()
                 result = mt.streamlit_translation(
                     st.session_state["models"][mech_from],
                     st.session_state["models"][mech_to],
                     max_perm,
                 )
                 st.session_state["translation_result"] = result
+                st.session_state.pop("tr_collapsed_groups", None)
                 st.success(
                     f"Translation **{mech_from}** into **{mech_to}** done "
                     f"(maximum number of permutations: {max_perm})."
@@ -281,7 +333,7 @@ def page_translation():
                     if key in st.session_state:
                         statuses.append(st.session_state[key])
                     else:
-                        conf, _ = compute_confidence(iso_groups.translations[sg])
+                        conf, _ = _conf_cached(mech_from, mech_to, max_perm, name, str(sg))
                         statuses.append(STATUS_OPTIONS[conf])
                 all_done = all(s in DONE_STATUSES for s in statuses)
                 color = "#DFF0D8" if all_done else "#F2DEDE"  # green / light red
@@ -304,13 +356,13 @@ def page_translation():
                     with col_sel:
                         st.write('Translation')
                     with col_status:
-                        st.text('Confidence', help=("Confidence levels (NMAD criterion on ΔG°/RT over the whole T range).  "  
-                                                    "\nNMAD1 = NMAD of the best global translation (method 2 best permutation),  "  
-                                                    "\nNMAD2 = NMAD of the second-best permutation.  "  
-                                                    "\n- **Maximum**: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess.  "  
-                                                    "\n- **Very high**: NMAD1/NMAD2 <= 0.1, or 0.1 < NMAD1/NMAD2 <= 0.8 with all three guesses equal or only one translation possible and NMAD < 1.  "  
-                                                    "\n- **High**: 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess = best global guess != second-best global guess, or permutation method not computable but NMAD = 0.  "  
-                                                    "\n- **Low**: NMAD1/NMAD2 > 0.8, or 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess != best global guess.  "  
+                        st.text('Confidence', help=("Confidence levels (NMAD criterion on ΔG°/RT over the whole T range).  "
+                                                    "\nNMAD1 = NMAD of the best global translation (method 2 best permutation),  "
+                                                    "\nNMAD2 = NMAD of the second-best permutation.  "
+                                                    "\n- **Maximum**: best NMAD = 0 (identical NASA polynomials for all isomers), or method-1 NMAD = 0 with a non-null guess.  "
+                                                    "\n- **Very high**: NMAD1/NMAD2 <= 0.1, or 0.1 < NMAD1/NMAD2 <= 0.8 with all three guesses equal or only one translation possible and NMAD < 1.  "
+                                                    "\n- **High**: 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess = best global guess != second-best global guess, or permutation method not computable but NMAD = 0.  "
+                                                    "\n- **Low**: NMAD1/NMAD2 > 0.8, or 0.1 < NMAD1/NMAD2 <= 0.8 with method-1 guess != best global guess.  "
                                                     "\n- **Very low**: permutation method not computable and NMAD > 1."
                                                     ))
                     with col_plot:
@@ -318,7 +370,7 @@ def page_translation():
                     for sub_group in iso_groups.translations:
 
                         tmp_translation = iso_groups.translations[sub_group]
-                        confidence, default_translation = compute_confidence(tmp_translation)
+                        confidence, default_translation = _conf_cached(mech_from, mech_to, max_perm, name, str(sub_group))
 
                         index_default_translation = 0 if default_translation == None or default_translation == '' else [x.species for x in iso_groups.model2_species].index(default_translation) + 1
                         status_index = confidence
@@ -360,16 +412,7 @@ def page_translation():
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
                             if choice != "no translation":
-                                spe1 = iso_groups.return_species(str(sub_group), 1)
-                                spe2 = iso_groups.return_species(str(choice), 2)
-
-                                low_temp = max(spe1.temp_list[0], spe2.temp_list[0])
-                                high_temp = min(spe1.temp_list[2], spe2.temp_list[2])
-                                temp = np.linspace(low_temp, high_temp, 350)
-                                G_model1 = [x for x, y in zip(spe1.G_new(temp), temp)]
-                                G_model2 = [x for x, y in zip(spe2.G_new(temp), temp)]
-                                G_diff = np.array(G_model1) - np.array(G_model2)
-
+                                temp, G_diff = _gdiff_cached(mech_from, mech_to, max_perm, name, str(sub_group), str(choice))
                                 st.line_chart(pd.DataFrame({"ΔG/RT": G_diff}, index=temp), height=150, x_label='T (K)', y_label='G/RT')
                             else:
                                 st.line_chart(
@@ -426,9 +469,8 @@ def page_translation():
                                 r, g, b = COLOR_PALETTE[(offset + j) % len(COLOR_PALETTE)]
                                 color_of[sp.species] = f"rgb({int(r*255)},{int(g*255)},{int(b*255)})"
                                 if st.session_state.get(f"chk_{name}_{sp.species}_{model_idx}", True):
-                                    data = sp.plot_data()
-                                    gvals = [x / 1.987 / y for x, y in zip(data["g"], data["T"])]
-                                    for t, gv in zip(data["T"], gvals):
+                                    T_vals, gvals = _grt_curve(mech_from, mech_to, sp.species)
+                                    for t, gv in zip(T_vals, gvals):
                                         rows.append({"T": t, "G/RT": gv, "species": sp.species})
                         df1 = pd.DataFrame(rows1).rename(columns={"species": "sp1"})
                         df2 = pd.DataFrame(rows2).rename(columns={"species": "sp2"})
@@ -468,7 +510,7 @@ def page_translation():
                 if key in st.session_state:
                     status = st.session_state[key]
                 else:
-                    status = STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]]
+                    status = STATUS_OPTIONS[_conf_cached(mech_from, mech_to, max_perm, name, str(sg))[0]]
                 if status not in DONE_STATUSES:
                     all_groups_done = False
 
@@ -479,7 +521,7 @@ def page_translation():
                 name = "".join(x + str(y) for x, y in iso_groups.atomic_composition)
                 for sg in iso_groups.translations:
                     key = f"status_{name}_{sg}"
-                    status = st.session_state.get(key, STATUS_OPTIONS[compute_confidence(iso_groups.translations[sg])[0]])
+                    status = st.session_state.get(key, STATUS_OPTIONS[_conf_cached(mech_from, mech_to, max_perm, name, str(sg))[0]])
                     choice = st.session_state.get(f"trans_{name}_{sg}", " ")
                     if choice == "no translation" :
                         choice = ""
