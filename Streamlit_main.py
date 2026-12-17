@@ -65,7 +65,9 @@ with c_contact:
         <div style="background-color:#E8F0FE; border-left:6px solid #2E75B6; border-radius:8px; padding:1rem 1.2rem; color:#202124;">
         ✍️ <b>Authors:</b> Timothée Fages, Roméo Veillet, René Fournet, Baptiste Sirjean, Pierre-Alexandre Glaude<br>
         🔬 <b>Institution:</b> Université de Lorraine, CNRS, LRGP, F-54000 Nancy, France<br>
-        📧 <b>Inquiries &amp; Feedback:</b> <b>mailto: timotheefages@gmail.com,roda.bounaceur@univ-lorraine.fr</b>
+        📧 <b>Inquiries &amp; Feedback:</b>
+        <a href="mailto:timotheefages@gmail.com">timotheefages@gmail.com</a>,
+        <a href="mailto:roda.bounaceur@univ-lorraine.fr">roda.bounaceur@univ-lorraine.fr</a>
         </div>
         """, unsafe_allow_html=True)
 with c_auth:
