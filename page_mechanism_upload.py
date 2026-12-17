@@ -45,12 +45,12 @@ def page_mechanism_upload():
         reactions become available in every other tab of the application."""
         )
         
-        st.info(
-            "**Privacy note:** uploaded mechanisms are processed in memory and kept only "
-            "as temporary files for the duration of your session. Nothing is stored in a "
-            "database, saved on the server, or shared with third parties. All temporary "
-            "files are deleted when the application is closed."
-        )
+    st.info(
+        "**Privacy note:** uploaded mechanisms are processed in memory and kept only "
+        "as temporary files for the duration of your session. Nothing is stored in a "
+        "database, saved on the server, or shared with third parties. All temporary "
+        "files are deleted when the application is closed."
+    )
         
     
     upload_dir = os.path.join(tempfile.gettempdir(), "tiramisu_uploads")
