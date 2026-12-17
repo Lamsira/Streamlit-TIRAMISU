@@ -338,7 +338,7 @@ def page_translation():
                             )
                         with col_plot:
                             choice = st.session_state.get(f"trans_{name}_{sub_group}", " ")
-                            if choice != " ":
+                            if choice != "no translation":
                                 spe1 = iso_groups.return_species(str(sub_group), 1)
                                 spe2 = iso_groups.return_species(str(choice), 2)
 
