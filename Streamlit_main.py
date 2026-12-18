@@ -47,6 +47,6 @@ pg = st.navigation(
         st.Page(phtc.page_how_to_cite, title="How to cite", icon="📖"),
     ],
 )
-st.divider()
+
 pg.run()
 
